@@ -1,0 +1,3100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMÜ-411 Arena Sınav Pratik Stüdyosu</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --create: #38bdf8;
+      --assign: #a78bfa;
+      --process: #fbbf24;
+      --decide: #f472b6;
+      --dispose: #34d399;
+      --record: #2dd4bf;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 13px;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .mode-pill {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+    }
+    .mode-fill { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; border-color: #8b5cf6; }
+    .mode-draw { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border-color: #0ea5e9; }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    select, input[type="text"], input[type="number"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+    select:focus, input:focus { border-color: var(--primary); }
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    button:hover { border-color: var(--muted); }
+    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    button.primary:hover { background: var(--primary-hover); }
+    button.success { background: #15803d; border-color: #16a34a; color: #fff; }
+    button.success:hover { background: #16a34a; }
+    button.warn { background: #b45309; border-color: #d97706; color: #fff; }
+    button.warn:hover { background: #d97706; }
+    button.danger { background: transparent; border-color: var(--danger); color: var(--danger); }
+    button.danger:hover { background: rgba(239, 68, 68, 0.15); }
+    button.chip {
+      padding: 3px 7px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+    }
+    button.chip:hover { background: rgba(59, 130, 246, 0.25); }
+
+    /* Hikaye Bandı */
+    .story-bar {
+      background: #162033;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .story-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .story-text { line-height: 1.5; color: #e2e8f0; font-size: 12.5px; flex: 1; }
+    .story-text strong { color: #fff; }
+    .story-hint {
+      padding: 6px 10px;
+      background: rgba(59, 130, 246, 0.12);
+      border-left: 3px solid var(--primary);
+      border-radius: 4px;
+      color: #bfdbfe;
+      font-size: 12px;
+      display: none;
+    }
+    .story-hint.show { display: block; }
+
+    /* Resource & Run Setup Çubuğu */
+    .setup-bar {
+      background: #111b2e;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 14px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+    .setup-bar.show { display: flex; }
+    .setup-group { display: flex; align-items: center; gap: 6px; }
+    .setup-group label { color: var(--muted); font-weight: 600; font-size: 11px; }
+
+    .workspace { flex: 1; display: flex; min-height: 0; position: relative; }
+    .canvas-col { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+    .canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: auto;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    #canvas { position: relative; width: 1450px; height: 820px; }
+    #edgesSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    #edgesSvg path.edge-hit { pointer-events: stroke; cursor: pointer; }
+
+    .empty-guide {
+      position: absolute;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      color: var(--muted);
+      pointer-events: none;
+      max-width: 460px;
+      line-height: 1.6;
+    }
+    .empty-guide h3 { color: var(--text); margin-bottom: 6px; font-size: 15px; }
+
+    /* Düğümler */
+    .node {
+      position: absolute;
+      width: 162px;
+      user-select: none;
+      cursor: grab;
+      z-index: 5;
+    }
+    .node:active { cursor: grabbing; }
+    .node.selected .node-shape { filter: drop-shadow(0 0 9px rgba(59, 130, 246, 0.85)); }
+    .node.needs-fill .node-shape { filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.75)); }
+    .node-badge {
+      position: absolute;
+      top: -10px;
+      right: 6px;
+      background: var(--warn);
+      color: #000;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+      pointer-events: none;
+    }
+    .node-label {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+      pointer-events: none;
+      width: 126px;
+    }
+    .node-title {
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .node-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .node-sub.empty-val { color: #fbbf24; font-weight: 700; }
+
+    /* Portlar */
+    .port {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      cursor: crosshair;
+      z-index: 10;
+      transition: transform 0.12s;
+    }
+    .port:hover { transform: scale(1.3); }
+    .port-in { left: -7px; top: 50%; margin-top: -6.5px; background: #94a3b8; }
+    .port-out { right: -7px; top: 50%; margin-top: -6.5px; background: var(--success); }
+    .port-false { left: 50%; bottom: -7px; margin-left: -6.5px; background: var(--warn); }
+    .port.connecting { box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.5); transform: scale(1.35); }
+
+    /* Alt Düzenleyici */
+    .inspector {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      min-height: 86px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 7px;
+    }
+    .inspector-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+    .inspector-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+    .inspector-empty { color: var(--muted); font-size: 12px; }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    /* Sağ Panel */
+    aside.palette {
+      width: 226px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      z-index: 15;
+    }
+    .palette-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .palette-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: grab;
+      transition: 0.15s;
+    }
+    .palette-item:hover { border-color: var(--primary); transform: translateX(-2px); }
+    .palette-info { display: flex; flex-direction: column; }
+    .palette-name { font-weight: 700; font-size: 12.5px; }
+    .palette-desc { font-size: 10.5px; color: var(--muted); }
+
+    .cheat-box {
+      margin-top: auto;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .cheat-box strong { color: var(--text); }
+    .cheat-box code { color: #93c5fd; font-family: ui-monospace, monospace; }
+
+    /* Puanlama & Kağıt Çıktısı Modalları */
+    .feedback-banner {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 360px;
+      max-width: calc(100% - 24px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      z-index: 30;
+      display: none;
+    }
+    .feedback-banner.show { display: block; }
+    .fb-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .fb-score { font-size: 16px; font-weight: 800; }
+    .fb-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      line-height: 1.4;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .fb-ok { color: #86efac; }
+    .fb-err { color: #fca5a5; }
+    .fb-tip { color: #fde68a; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      width: 640px;
+      max-width: 100%;
+      max-height: 82vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      color: #e2e8f0;
+      background: var(--surface-2);
+    }
+
+    /* CANLI ARENA SİMÜLASYON HUD & ANİMASYON */
+    .sim-hud {
+      position: sticky;
+      top: 10px;
+      left: 10px;
+      margin: 10px;
+      width: fit-content;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--success);
+      border-radius: 10px;
+      padding: 7px 12px;
+      display: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      z-index: 35;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      font-size: 12px;
+    }
+    .sim-hud.show { display: flex; }
+    .sim-clock {
+      font-family: ui-monospace, monospace;
+      font-weight: 800;
+      color: #4ade80;
+      font-size: 13px;
+    }
+    #simLayer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+    }
+    .sim-dot {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #0f172a;
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+    }
+    .node-counter {
+      position: absolute;
+      bottom: -14px;
+      right: 6px;
+      background: #0b1220;
+      border: 1px solid #334155;
+      color: #4ade80;
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      pointer-events: none;
+      z-index: 14;
+    }
+    .rep-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 12px; }
+    .rep-table th, .rep-table td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .rep-table th { color: var(--muted); font-weight: 600; }
+    .rep-section { font-weight: 800; color: #38bdf8; margin: 10px 0 4px; font-size: 13px; font-family: sans-serif; }
+  </style>
+</head>
+<body>
+
+  <!-- ÜST BAR -->
+  <header>
+    <div class="brand">
+      <span>Arena Sınav Stüdyosu</span>
+      <span class="brand-badge">BMÜ-411</span>
+      <span id="modePill" class="mode-pill mode-fill">İçini Doldur</span>
+    </div>
+    <div class="toolbar">
+      <select id="storySelect" title="Sınav Sorusu Seç" style="max-width:300px;"></select>
+      <button id="simRunBtn" class="success" style="background:#059669;border-color:#10b981;">▶ Çalıştır</button>
+      <a href="sinav_defteri.html" target="_blank" style="text-decoration:none;"><button type="button" style="border-color:#a78bfa;color:#c4b5fd;">Sınav Defteri</button></a>
+      <a href="8_kalip_sorular.html" target="_blank" style="text-decoration:none;"><button type="button" style="border-color:#38bdf8;color:#7dd3fc;">8 Kalıp</button></a>
+      <button id="setupToggleBtn" class="warn">Kaynak &amp; Run Setup</button>
+      <button id="paperBtn">Kağıda Yazılacaklar</button>
+      <button id="hintBtn">İpucu</button>
+      <button id="checkBtn" class="success">Kontrol Et</button>
+      <button id="solveBtn" class="primary">Çözümü Göster</button>
+      <button id="clearBtn" class="danger">Sıfırla</button>
+    </div>
+  </header>
+
+  <!-- HİKAYE BANDI -->
+  <div class="story-bar">
+    <div class="story-top">
+      <div class="story-text" id="storyContent"></div>
+    </div>
+    <div id="storyHint" class="story-hint"></div>
+  </div>
+
+  <!-- RESOURCE KAPASİTE & RUN SETUP BAR (40 Puanlık Sınav Soruları İçin) -->
+  <div class="setup-bar" id="setupBar">
+    <div class="setup-group">
+      <label>Resource Kapasite (ör. Veznedar:2, Temsilci:1):</label>
+      <input id="resCapInput" type="text" style="width:210px" placeholder="Veznedar:2, Temsilci:1" />
+    </div>
+    <div class="setup-group">
+      <label>Tekrar (Replications):</label>
+      <input id="repCountInput" type="number" min="1" style="width:65px" placeholder="10" />
+    </div>
+    <div class="setup-group">
+      <label>Süre (Length):</label>
+      <input id="repLenInput" type="text" style="width:90px" placeholder="8 Hours" />
+    </div>
+    <div class="setup-group">
+      <label>Base Time:</label>
+      <select id="baseTimeInput">
+        <option value="Minutes">Minutes</option>
+        <option value="Hours">Hours</option>
+        <option value="Seconds">Seconds</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ANA ÇALIŞMA ALANI -->
+  <div class="workspace">
+    <div class="canvas-col">
+      <div class="canvas-wrap" id="canvasWrap">
+        <!-- CANLI ARENA ÇALIŞTIRMA HUD -->
+        <div class="sim-hud" id="simHud">
+          <span class="sim-clock" id="simClock">TNOW: 00:00 / 08:00</span>
+          <span>Giren: <strong id="simIn">0</strong></span>
+          <span>Çıkan: <strong id="simOut">0</strong></span>
+          <button id="simSpeed1" class="primary" style="padding:3px 8px;">1x</button>
+          <button id="simSpeed5" style="padding:3px 8px;">5x</button>
+          <button id="simFastBtn" class="warn" style="padding:3px 9px;">⏭ Hızlı Bitir &amp; Rapor</button>
+          <button id="simStopBtn" class="danger" style="padding:3px 8px;">■ Durdur</button>
+        </div>
+
+        <div id="canvas">
+          <div id="simLayer"></div>
+          <svg id="edgesSvg">
+            <defs>
+              <marker id="arrow-normal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+              </marker>
+              <marker id="arrow-true" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e" />
+              </marker>
+              <marker id="arrow-false" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+              </marker>
+            </defs>
+          </svg>
+          <div class="empty-guide" id="emptyGuide">
+            <h3>Sağdan kutuları sürükle veya tıkla!</h3>
+            <p>1. Modülleri sahneye bırak.<br/>
+               2. <strong style="color:#22c55e">Yeşil (True)</strong> veya <strong style="color:#f59e0b">turuncu (False)</strong> noktaya tıklayıp diğer kutuya bağla.<br/>
+               3. Kutuya tıklayıp alttan içini (Properties) doldur, gerekirse <strong>Kaynak &amp; Run Setup</strong>'ı açıp kapasiteleri gir ve <strong>Kontrol Et</strong>'e bas!</p>
+          </div>
+        </div>
+
+        <!-- Puanlama Kartı -->
+        <div class="feedback-banner" id="feedbackBanner">
+          <div class="fb-head">
+            <span class="fb-score" id="fbScore">Puan: 0/100</span>
+            <button id="fbClose" style="padding:2px 8px;">✕</button>
+          </div>
+          <ul class="fb-list" id="fbList"></ul>
+        </div>
+      </div>
+
+      <!-- ALT ÖZELLİK DÜZENLEYİCİ -->
+      <div class="inspector" id="inspector">
+        <span class="inspector-empty">İçini doldurmak için sahnedeki bir kutuya tıkla. (Sarı "DOLDUR" etiketli kutular sınavda sorulan boş kutulardır!)</span>
+      </div>
+    </div>
+
+    <!-- SAĞ PANEL -->
+    <aside class="palette">
+      <div class="palette-title">Arena Modülleri</div>
+
+      <div class="palette-item" draggable="true" data-type="create">
+        <svg width="42" height="28" viewBox="0 0 60 36">
+          <polygon points="4,4 44,4 56,18 44,32 4,32" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" />
+        </svg>
+        <div class="palette-info">
+          <span class="palette-name" style="color:var(--create)">Create</span>
+          <span class="palette-desc">Giriş (Geliyor)</span>
+        </div>
+      </div>
+
+      <div class="palette-item" draggable="true" data-type="assign">
+        <svg width="42" height="28" viewBox="0 0 60 36">
+          <rect x="6" y="4" width="48" height="28" rx="3" fill="#0f172a" stroke="#a78bfa" stroke-width="2.5" />
+        </svg>
+        <div class="palette-info">
+          <span class="palette-name" style="color:var(--assign)">Assign</span>
+          <span class="palette-desc">Attribute / Variable</span>
+        </div>
+      </div>
+
+      <div class="palette-item" draggable="true" data-type="process">
+        <svg width="42" height="28" viewBox="0 0 60 36">
+          <line x1="12" y1="4" x2="48" y2="4" stroke="#fbbf24" stroke-width="2" />
+          <line x1="48" y1="1" x2="48" y2="7" stroke="#fbbf24" stroke-width="2" />
+          <rect x="6" y="10" width="48" height="22" rx="3" fill="#0f172a" stroke="#fbbf24" stroke-width="2.5" />
+        </svg>
+        <div class="palette-info">
+          <span class="palette-name" style="color:var(--process)">Process</span>
+          <span class="palette-desc">Seize / Delay / Release</span>
+        </div>
+      </div>
+
+      <div class="palette-item" draggable="true" data-type="decide">
+        <svg width="42" height="28" viewBox="0 0 60 36">
+          <polygon points="30,2 56,18 30,34 4,18" fill="#0f172a" stroke="#f472b6" stroke-width="2.5" />
+        </svg>
+        <div class="palette-info">
+          <span class="palette-name" style="color:var(--decide)">Decide</span>
+          <span class="palette-desc">Chance / Condition</span>
+        </div>
+      </div>
+
+      <div class="palette-item" draggable="true" data-type="record">
+        <svg width="42" height="28" viewBox="0 0 60 36">
+          <rect x="6" y="4" width="48" height="28" rx="3" fill="#0f172a" stroke="#2dd4bf" stroke-width="2.5" />
+          <line x1="14" y1="25" x2="46" y2="25" stroke="#2dd4bf" stroke-width="1.8" stroke-dasharray="4 3" />
+        </svg>
+        <div class="palette-info">
+          <span class="palette-name" style="color:var(--record)">Record</span>
+          <span class="palette-desc">Süre / Sayaç Ölç</span>
+        </div>
+      </div>
+
+      <div class="palette-item" draggable="true" data-type="dispose">
+        <svg width="42" height="28" viewBox="0 0 60 36">
+          <polygon points="4,4 46,4 56,18 46,32 4,32 12,18" fill="#0f172a" stroke="#34d399" stroke-width="2.5" />
+        </svg>
+        <div class="palette-info">
+          <span class="palette-name" style="color:var(--dispose)">Dispose</span>
+          <span class="palette-desc">Çıkış (Bitir)</span>
+        </div>
+      </div>
+
+      <div class="cheat-box" id="cheatBox" style="display:none;">
+        <strong>Assign Kopya Kağıdı:</strong><br/>
+        • Bileklik (kişiye özel): <code>Attribute</code><br/>
+        • Duvar tabelası (toplam): <code>Variable</code><br/>
+        • Şu anki saat: <code>TNOW</code><br/>
+        • Geçen süre: <code>TNOW - Gelis</code><br/>
+        • Sayaç: <code>Sayac + 1</code><br/>
+        • Ortalama: <code>Toplam / Adet</code><br/>
+        • Yüzdeli tip: <code>DISC(0.7,1,1.0,2)</code>
+      </div>
+    </aside>
+  </div>
+
+  <!-- KAĞIDA YAZILACAKLAR MODALI -->
+  <div class="modal-backdrop" id="paperModal">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Kağıt Sınavında Yazacağın Properties Özeti</span>
+        <button id="paperClose">Kapat</button>
+      </div>
+      <div class="modal-body" id="paperBody"></div>
+    </div>
+  </div>
+
+  <!-- ARENA CATEGORY OVERVIEW SONUÇ RAPORU MODALI -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal" style="width:720px;">
+      <div class="modal-head">
+        <span>ARENA — Category Overview (Simülasyon Sonuç Raporu)</span>
+        <button id="reportClose">Kapat</button>
+      </div>
+      <div class="modal-body" id="reportBody" style="white-space:normal;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;"></div>
+    </div>
+  </div>
+
+  <script>
+    // ====================================================
+    // 11 GERÇEK SINAV TARZI SORU (BMÜ-411 FORMATINDA!)
+    // ====================================================
+    const STORIES = [
+      // --- HIZLI ANTRENMAN: BAŞTAN SONA TÜM KUTULARIN İÇİNİ DOLDUR ---
+      {
+        id: "doldur-01-berber",
+        mode: "fill",
+        title: "★ DOLDUR 01 (Baştan Sona): Berber + Geliş Saati + Kasa",
+        text: "<strong>[Baştan Sona Doldur]</strong> Berbere ortalama 10 dakikada bir müşteri gelir. Girişte her müşterinin geliş saati kaydedilir. Berber saç kesimini 12 ile 20 dakika arasında yapar. Kesim bitince kasadaki toplam gelir 300 TL artırılarak müşteri ayrılır. <strong>Görev:</strong> Sarı tüm kutuların içini doldurunuz.",
+        hint: "Create: EXPO(10) | Assign 1: Attribute Gelis=TNOW | Process: Seize Delay Release + UNIF(12,20) | Assign 2: Variable Kasa=Kasa+300.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 120, name: "Musteri Gelis", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 2, type: "assign", x: 230, y: 120, name: "Assign 1", dist: "Variable", varName: "", val: "", needsFill: true },
+            { id: 3, type: "process", x: 430, y: 120, name: "Sac Kesimi", action: "Delay", resource: "", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 4, type: "assign", x: 630, y: 120, name: "Assign 2", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 5, type: "dispose", x: 830, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 1, label: "Create (Geliş)", mustDist: "EXPO", valIncludes: ["10"], tip: "Create: EXPO(10) dk olmalı." },
+          { nodeId: 2, label: "Assign 1 (Geliş saati)", mustDist: "Attribute", valIncludes: ["tnow"], tip: "Her müşterinin geliş saati ayrı: Attribute + TNOW!" },
+          { nodeId: 3, label: "Process (Saç kesimi)", mustAction: "Seize Delay Release", mustDist: "UNIF", valIncludes: ["12", "20"], tip: "Normal tek kutu: Seize Delay Release + UNIF(12, 20)!" },
+          { nodeId: 4, label: "Assign 2 (Kasa +300)", mustDist: "Variable", valIncludes: ["+", "300"], tip: "Ortak toplam gelir: Variable + 'Kasa + 300'!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 120, name: "Musteri Gelis", dist: "EXPO", val: "10", unit: "dk" },
+            { id: 2, type: "assign", x: 230, y: 120, name: "Assign 1", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 430, y: 120, name: "Sac Kesimi", action: "Seize Delay Release", resource: "Berber", dist: "UNIF", val: "12, 20", unit: "dk" },
+            { id: 4, type: "assign", x: 630, y: 120, name: "Assign 2", dist: "Variable", varName: "Kasa", val: "Kasa + 300" },
+            { id: 5, type: "dispose", x: 830, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "doldur-02-kargo",
+        mode: "fill",
+        title: "★ DOLDUR 02 (Baştan Sona): Kargo Tipi (DISC) + 2 Bant",
+        text: "<strong>[Baştan Sona Doldur]</strong> Kargo şubesine ortalama 4 dakikada bir paket gelir. Paketlerin %40'ı Hızlı (Tip 1), %60'ı Normal (Tip 2) olarak etiketlenir. Tip 1 olanlar Ekspres banda (sabit 3 dk), diğerleri Standart banda (en az 5, genelde 8, en çok 12 dk) gidip çıkar. <strong>Görev:</strong> Sarı tüm kutuların içini doldurunuz.",
+        hint: "Create: EXPO(4) | Assign: Attribute Tip=DISC(0.4,1,1.0,2) | Decide: by Condition Tip==1 | Ekspres: Constant(3) | Standart: TRIA(5,8,12).",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Paket Gelis", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 2, type: "assign", x: 220, y: 120, name: "Tip Ata", dist: "Variable", varName: "", val: "", needsFill: true },
+            { id: 3, type: "decide", x: 415, y: 120, name: "Hizli mi?", dist: "by Chance", val: "", needsFill: true },
+            { id: 4, type: "process", x: 620, y: 50, name: "Ekspres Bant", action: "Delay", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 5, type: "process", x: 620, y: 200, name: "Standart Bant", action: "Delay", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 6, type: "dispose", x: 830, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 1, label: "Create", mustDist: "EXPO", valIncludes: ["4"], tip: "Create: EXPO(4) dk olmalı." },
+          { nodeId: 2, label: "Assign (DISC)", mustDist: "Attribute", valIncludes: ["disc", "0.4", "1.0"], tip: "Her pakete özel tip: Attribute + DISC(0.4, 1, 1.0, 2)!" },
+          { nodeId: 3, label: "Decide (Koşul)", mustDist: "by Condition", valIncludes: ["==", "1"], tip: "Etikete göre ayır: by Condition + Tip == 1!" },
+          { nodeId: 4, label: "Ekspres Bant", mustAction: "Seize Delay Release", mustDist: "Constant", valIncludes: ["3"], tip: "Ekspres: Seize Delay Release + Constant(3)!" },
+          { nodeId: 5, label: "Standart Bant", mustAction: "Seize Delay Release", mustDist: "TRIA", valIncludes: ["5", "8", "12"], tip: "3 sayı var: Seize Delay Release + TRIA(5, 8, 12)!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Paket Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "assign", x: 220, y: 120, name: "Tip Ata", dist: "Attribute", varName: "Tip", val: "DISC(0.4, 1, 1.0, 2)" },
+            { id: 3, type: "decide", x: 415, y: 120, name: "Hizli mi?", dist: "by Condition", val: "Tip == 1" },
+            { id: 4, type: "process", x: 620, y: 50, name: "Ekspres Bant", action: "Seize Delay Release", resource: "Ekspres", dist: "Constant", val: "3", unit: "dk" },
+            { id: 5, type: "process", x: 620, y: 200, name: "Standart Bant", action: "Seize Delay Release", resource: "Standart", dist: "TRIA", val: "5, 8, 12", unit: "dk" },
+            { id: 6, type: "dispose", x: 830, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "doldur-03-acil-ort",
+        mode: "fill",
+        title: "★ DOLDUR 03 (Baştan Sona): Acil Servis Ortalama Süre (6 Kutu)",
+        text: "<strong>[Baştan Sona Doldur]</strong> Acile ortalama 6 dakikada bir hasta gelir. Doktor muayenesi en az 4, genelde 7, en çok 15 dk sürer. <strong>Görev:</strong> Sarı tüm kutuları doldurarak <strong>hastaların ortalama acilde kalış süresini</strong> hesaplayınız.",
+        hint: "Create: EXPO(6) | Assign 1: Attribute Gelis=TNOW | Process: Seize Delay Release TRIA(4,7,15) | Assign 2: Variable Sayi+1 | Assign 3: Variable Toplam+(TNOW-Gelis) | Assign 4: Variable Toplam/Sayi.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 55, name: "Hasta Gelis", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 2, type: "assign", x: 240, y: 55, name: "Assign 1", dist: "Variable", varName: "", val: "", needsFill: true },
+            { id: 3, type: "process", x: 450, y: 55, name: "Muayene", action: "Delay", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 4, type: "assign", x: 30, y: 210, name: "Assign 2", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 5, type: "assign", x: 240, y: 210, name: "Assign 3", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 6, type: "assign", x: 450, y: 210, name: "Assign 4", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 7, type: "dispose", x: 660, y: 210, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 1, label: "Create", mustDist: "EXPO", valIncludes: ["6"], tip: "Create: EXPO(6) dk." },
+          { nodeId: 2, label: "Assign 1 (Geliş saati)", mustDist: "Attribute", valIncludes: ["tnow"], tip: "Assign 1: Attribute + TNOW!" },
+          { nodeId: 3, label: "Muayene Process", mustAction: "Seize Delay Release", mustDist: "TRIA", valIncludes: ["4", "7", "15"], tip: "Muayene: Seize Delay Release + TRIA(4, 7, 15)." },
+          { nodeId: 4, label: "Assign 2 (Sayaç +1)", mustDist: "Variable", valIncludes: ["+", "1"], tip: "Assign 2: Variable + Sayi + 1." },
+          { nodeId: 5, label: "Assign 3 (Toplam süre)", mustDist: "Variable", valIncludes: ["tnow", "-"], tip: "Assign 3: Variable + Toplam + (TNOW - Gelis)." },
+          { nodeId: 6, label: "Assign 4 (Ortalama)", mustDist: "Variable", valIncludes: ["/"], tip: "Assign 4: Variable + Toplam / Sayi." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 55, name: "Hasta Gelis", dist: "EXPO", val: "6", unit: "dk" },
+            { id: 2, type: "assign", x: 240, y: 55, name: "Assign 1", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 450, y: 55, name: "Muayene", action: "Seize Delay Release", resource: "Doktor", dist: "TRIA", val: "4, 7, 15", unit: "dk" },
+            { id: 4, type: "assign", x: 30, y: 210, name: "Assign 2", dist: "Variable", varName: "HastaSayi", val: "HastaSayi + 1" },
+            { id: 5, type: "assign", x: 240, y: 210, name: "Assign 3", dist: "Variable", varName: "ToplamSure", val: "ToplamSure + (TNOW - Gelis)" },
+            { id: 6, type: "assign", x: 450, y: 210, name: "Assign 4", dist: "Variable", varName: "OrtSure", val: "ToplamSure / HastaSayi" },
+            { id: 7, type: "dispose", x: 660, y: 210, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "doldur-04-ameliyat",
+        mode: "fill",
+        title: "★ DOLDUR 04 (Baştan Sona): Ameliyathane 3'lü Action Zinciri",
+        text: "<strong>[Baştan Sona Doldur]</strong> Ameliyathaneye ortalama 30 dakikada bir hasta gelir. Tek bir cerrah ekibi hastayı 10 ile 15 dk arası hazırlar, ortalaması 60 dk ve standart sapması 10 dk süren ameliyatı yapar ve sabit 10 dk uyanma tesliminden sonra serbest kalır. <strong>Görev:</strong> Sarı 4 kutunun içini (Action + Süre) doldurunuz.",
+        hint: "Create: EXPO(30) | 1. Kutu: Seize Delay + UNIF(10,15) | 2. Kutu: Delay + NORM(60,10) | 3. Kutu: Delay Release + Constant(10).",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 120, name: "Hasta Gelis", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 2, type: "process", x: 240, y: 120, name: "1. Hazirlik", action: "Seize Delay Release", resource: "", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 3, type: "process", x: 455, y: 120, name: "2. Ameliyat", action: "Seize Delay Release", resource: "", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 4, type: "process", x: 670, y: 120, name: "3. Teslim", action: "Seize Delay Release", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 5, type: "dispose", x: 880, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 1, label: "Create", mustDist: "EXPO", valIncludes: ["30"], tip: "Create: EXPO(30) dk." },
+          { nodeId: 2, label: "1. Hazırlık", mustAction: "Seize Delay", mustDist: "UNIF", valIncludes: ["10", "15"], tip: "1. kutu: Seize Delay + UNIF(10, 15)." },
+          { nodeId: 3, label: "2. Ameliyat", mustAction: "Delay", mustDist: "NORM", valIncludes: ["60", "10"], tip: "2. kutu (ekip zaten yanında): Delay + NORM(60, 10)." },
+          { nodeId: 4, label: "3. Teslim", mustAction: "Delay Release", mustDist: "Constant", valIncludes: ["10"], tip: "3. kutu (serbest bırak): Delay Release + Constant(10)." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 120, name: "Hasta Gelis", dist: "EXPO", val: "30", unit: "dk" },
+            { id: 2, type: "process", x: 240, y: 120, name: "1. Hazirlik", action: "Seize Delay", resource: "CerrahEkibi", dist: "UNIF", val: "10, 15", unit: "dk" },
+            { id: 3, type: "process", x: 455, y: 120, name: "2. Ameliyat", action: "Delay", resource: "", dist: "NORM", val: "60, 10", unit: "dk" },
+            { id: 4, type: "process", x: 670, y: 120, name: "3. Teslim", action: "Delay Release", resource: "CerrahEkibi", dist: "Constant", val: "10", unit: "dk" },
+            { id: 5, type: "dispose", x: 880, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "doldur-05-market-nq",
+        mode: "fill",
+        title: "★ DOLDUR 05 (Baştan Sona): Market Kuyruk Sınırı + 2 Kasa",
+        text: "<strong>[Baştan Sona Doldur]</strong> Markete ortalama 2 dakikada bir müşteri gelir. Kasa1 kuyruğunda 6'dan az kişi varsa içeri girer, yoksa terk eder. İçeri giren müşteri ayrı kuyruklu Kasa1 ve Kasa2'den daha az kişi olanını seçer (eşitse Kasa1). İki kasada da işlem 1 ile 3 dk arası sürer. <strong>Görev:</strong> Sarı 5 kutuyu doldurunuz.",
+        hint: "Create: EXPO(2) | Decide 1: by Condition NQ(Kasa1.Queue)<6 | Decide 2: by Condition NQ(Kasa1.Queue)<=NQ(Kasa2.Queue) | Kasa1 & Kasa2: Seize Delay Release + UNIF(1,3).",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 100, name: "Musteri Gelis", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 2, type: "decide", x: 210, y: 100, name: "Decide 1", dist: "by Chance", val: "", needsFill: true },
+            { id: 3, type: "dispose", x: 210, y: 245, name: "Terk Etti" },
+            { id: 4, type: "decide", x: 410, y: 100, name: "Decide 2", dist: "by Chance", val: "", needsFill: true },
+            { id: 5, type: "process", x: 620, y: 40, name: "Kasa1", action: "Delay", resource: "", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 6, type: "process", x: 620, y: 185, name: "Kasa2", action: "Delay", resource: "", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 7, type: "dispose", x: 830, y: 110, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 4, branch: "out" }, { from: 2, to: 3, branch: "false" },
+            { from: 4, to: 5, branch: "out" }, { from: 4, to: 6, branch: "false" },
+            { from: 5, to: 7, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 1, label: "Create", mustDist: "EXPO", valIncludes: ["2"], tip: "Create: EXPO(2) dk." },
+          { nodeId: 2, label: "Decide 1 (Kuyruk < 6)", mustDist: "by Condition", valIncludes: ["nq", "<", "6"], tip: "Decide 1: by Condition, NQ(Kasa1.Queue) < 6!" },
+          { nodeId: 4, label: "Decide 2 (Kısa Kasa)", mustDist: "by Condition", valIncludes: ["nq", "<="], tip: "Decide 2: by Condition, NQ(Kasa1.Queue) <= NQ(Kasa2.Queue)!" },
+          { nodeId: 5, label: "Kasa1", mustAction: "Seize Delay Release", mustDist: "UNIF", valIncludes: ["1", "3"], tip: "Kasa1: Seize Delay Release + UNIF(1, 3)." },
+          { nodeId: 6, label: "Kasa2", mustAction: "Seize Delay Release", mustDist: "UNIF", valIncludes: ["1", "3"], tip: "Kasa2: Seize Delay Release + UNIF(1, 3)." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 100, name: "Musteri Gelis", dist: "EXPO", val: "2", unit: "dk" },
+            { id: 2, type: "decide", x: 210, y: 100, name: "Kuyruk < 6?", dist: "by Condition", val: "NQ(Kasa1.Queue) < 6" },
+            { id: 3, type: "dispose", x: 210, y: 245, name: "Terk Etti" },
+            { id: 4, type: "decide", x: 410, y: 100, name: "Kasa Sec", dist: "by Condition", val: "NQ(Kasa1.Queue) <= NQ(Kasa2.Queue)" },
+            { id: 5, type: "process", x: 620, y: 40, name: "Kasa1", action: "Seize Delay Release", resource: "Kasiyer1", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 6, type: "process", x: 620, y: 185, name: "Kasa2", action: "Seize Delay Release", resource: "Kasiyer2", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 7, type: "dispose", x: 830, y: 110, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 4, branch: "out" }, { from: 2, to: 3, branch: "false" },
+            { from: 4, to: 5, branch: "out" }, { from: 4, to: 6, branch: "false" },
+            { from: 5, to: 7, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      // --- BÖLÜM 1: HAZIR ŞEMADA KUTU İÇİ DOLDURMA (1. FOTOĞRAF TARZI) ---
+      {
+        id: "gemi-assign",
+        mode: "fill",
+        title: "★ ÇIKMIŞ SORU 1: Boğazdan Gemi Geçişi (4 Assign Doldur)",
+        text: "<strong>[Soru]</strong> Gemiler boğazın Marmara ucuna ortalaması 1 saat olan üstel dağılımla varmaktadır. Kılavuz kaptanın gemiye ulaşması ortalaması 30 dk olan üstel dağılımla, boğazdan geçiş sabit hızda 5 saatte, kaptanın botla merkeze dönüşü ise ortalaması 60 dk ve standart sapması 15 dk olarak gerçekleşmektedir. <strong>Görev:</strong> Sarı <strong>DOLDUR</strong> etiketli 4 Assign kutusunun içeriğini, <strong>gemilerin ortalama geçiş süresi analiz edilebilecek</strong> şekilde doldurunuz.",
+        hint: "Assign 1 (Attribute): GelisZamani = TNOW | Assign 2 (Variable): GemiSayisi = GemiSayisi + 1 | Assign 3 (Variable): ToplamSure = ToplamSure + (TNOW - GelisZamani) | Assign 4 (Variable): OrtalamaSure = ToplamSure / GemiSayisi",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 55, name: "Gemi Gelisleri", dist: "EXPO", val: "1", unit: "saat" },
+            { id: 2, type: "assign", x: 245, y: 55, name: "Assign 1", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 3, type: "process", x: 455, y: 55, name: "Kilavuz Kaptan Bekle", action: "Seize Delay", resource: "KilavuzKaptan", dist: "EXPO", val: "30", unit: "dk" },
+            { id: 4, type: "process", x: 665, y: 55, name: "Bogazdan Gecis", action: "Delay", resource: "", dist: "Constant", val: "5", unit: "saat" },
+            { id: 5, type: "assign", x: 35, y: 215, name: "Assign 2", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 6, type: "assign", x: 245, y: 215, name: "Assign 3", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 7, type: "assign", x: 455, y: 215, name: "Assign 4", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 8, type: "process", x: 665, y: 215, name: "Merkeze Donus", action: "Delay Release", resource: "KilavuzKaptan", dist: "NORM", val: "60, 15", unit: "dk" },
+            { id: 9, type: "dispose", x: 875, y: 215, name: "Dispose 1" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" },
+            { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" },
+            { from: 6, to: 7, branch: "out" },
+            { from: 7, to: 8, branch: "out" },
+            { from: 8, to: 9, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Assign 1 (Geliş saati)", mustDist: "Attribute", valIncludes: ["tnow"], tip: "Assign 1'de Type=Attribute, New Value=TNOW olmalı!" },
+          { nodeId: 5, label: "Assign 2 (Gemi sayacı)", mustDist: "Variable", valIncludes: ["+", "1"], tip: "Assign 2'de Type=Variable, New Value içinde '+ 1' (sayaç artışı) olmalı!" },
+          { nodeId: 6, label: "Assign 3 (Toplam süre)", mustDist: "Variable", valIncludes: ["tnow", "-"], tip: "Assign 3'te Type=Variable, New Value içinde 'TNOW - ...' ile geçen süreyi toplamalısın!" },
+          { nodeId: 7, label: "Assign 4 (Ortalama = Toplam/Adet)", mustDist: "Variable", valIncludes: ["/"], tip: "Assign 4'te Type=Variable, New Value içinde '/' (bölme) ile ToplamSure / GemiSayisi yazmalısın!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 55, name: "Gemi Gelisleri", dist: "EXPO", val: "1", unit: "saat" },
+            { id: 2, type: "assign", x: 245, y: 55, name: "Assign 1", dist: "Attribute", varName: "GelisZamani", val: "TNOW" },
+            { id: 3, type: "process", x: 455, y: 55, name: "Kilavuz Kaptan Bekle", action: "Seize Delay", resource: "KilavuzKaptan", dist: "EXPO", val: "30", unit: "dk" },
+            { id: 4, type: "process", x: 665, y: 55, name: "Bogazdan Gecis", action: "Delay", resource: "", dist: "Constant", val: "5", unit: "saat" },
+            { id: 5, type: "assign", x: 35, y: 215, name: "Assign 2", dist: "Variable", varName: "GemiSayisi", val: "GemiSayisi + 1" },
+            { id: 6, type: "assign", x: 245, y: 215, name: "Assign 3", dist: "Variable", varName: "ToplamSure", val: "ToplamSure + (TNOW - GelisZamani)" },
+            { id: 7, type: "assign", x: 455, y: 215, name: "Assign 4", dist: "Variable", varName: "OrtalamaSure", val: "ToplamSure / GemiSayisi" },
+            { id: 8, type: "process", x: 665, y: 215, name: "Merkeze Donus", action: "Delay Release", resource: "KilavuzKaptan", dist: "NORM", val: "60, 15", unit: "dk" },
+            { id: 9, type: "dispose", x: 875, y: 215, name: "Dispose 1" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" },
+            { from: 7, to: 8, branch: "out" }, { from: 8, to: 9, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "gemi-process",
+        mode: "fill",
+        title: "★ SINAV VARYASYONU: Gemi Sorusu (Create & Process Doldur)",
+        text: "<strong>[Soru]</strong> Gemiler Marmara ucuna ortalaması 1 saat olan üstel dağılımla varır. Merkezde bekleyen kılavuz kaptanlardan birinin gemiye ulaşması ortalaması 30 dk olan üstel dağılımla gerçekleşir. Her gemi boğazı sabit hızda ve deterministik olarak 5 saatte geçer. Geçiş bitince kılavuz kaptanın botla merkeze dönmesi ortalaması 60 dk ve standart sapması 15 dk sürmektedir. <strong>Görev:</strong> Sarı <strong>DOLDUR</strong> etiketli kutuların içini doldurunuz.",
+        hint: "Create: EXPO(1) saat | Kaptan Bekle: Seize Delay + EXPO(30) dk | Boğaz Geçiş: Delay + Constant(5) saat | Merkeze Dönüş: Delay Release + NORM(60, 15) dk.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 110, name: "Gemi Gelisleri", dist: "Constant", val: "", unit: "dk", needsFill: true },
+            { id: 2, type: "process", x: 245, y: 110, name: "Kilavuz Kaptan Bekle", action: "Seize Delay Release", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 3, type: "process", x: 465, y: 110, name: "Bogazdan Gecis", action: "Seize Delay Release", resource: "", dist: "UNIF", val: "", unit: "saat", needsFill: true },
+            { id: 4, type: "process", x: 685, y: 110, name: "Merkeze Donus", action: "Seize Delay Release", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 5, type: "dispose", x: 895, y: 110, name: "Dispose 1" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 1, label: "Gemi Gelisleri (Create)", mustDist: "EXPO", valIncludes: ["1"], tip: "Create içinde EXPO ve Value=1 (saat) olmalı!" },
+          { nodeId: 2, label: "Kilavuz Kaptan Bekle", mustAction: "Seize Delay", mustDist: "EXPO", valIncludes: ["30"], tip: "Kaptanı yakalayıp bırakmadığı için Action='Seize Delay' ve EXPO(30) olmalı!" },
+          { nodeId: 3, label: "Bogazdan Gecis", mustAction: "Delay", mustDist: "Constant", valIncludes: ["5"], tip: "Sadece 5 saat geçiş olduğu için Action='Delay' ve Constant(5) olmalı!" },
+          { nodeId: 4, label: "Merkeze Donus", mustAction: "Delay Release", mustDist: "NORM", valIncludes: ["60", "15"], tip: "Dönüş bitince kaptan serbest kalır: Action='Delay Release' ve NORM(60, 15)!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 110, name: "Gemi Gelisleri", dist: "EXPO", val: "1", unit: "saat" },
+            { id: 2, type: "process", x: 245, y: 110, name: "Kilavuz Kaptan Bekle", action: "Seize Delay", resource: "KilavuzKaptan", dist: "EXPO", val: "30", unit: "dk" },
+            { id: 3, type: "process", x: 465, y: 110, name: "Bogazdan Gecis", action: "Delay", resource: "", dist: "Constant", val: "5", unit: "saat" },
+            { id: 4, type: "process", x: 685, y: 110, name: "Merkeze Donus", action: "Delay Release", resource: "KilavuzKaptan", dist: "NORM", val: "60, 15", unit: "dk" },
+            { id: 5, type: "dispose", x: 895, y: 110, name: "Dispose 1" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "ambulans-assign",
+        mode: "fill",
+        title: "★ BOŞLUK DOLDURMA 3: Özel Klinik & Kasa Ciro Analizi",
+        text: "<strong>[Soru]</strong> Özel kliniğe hastalar ortalama 8 dakikada bir gelmektedir. Muayene sonrası her hasta sabit 500 TL ödeme yapar. <strong>Görev:</strong> Sarı kutuları sırasıyla doldurunuz: 1) Her hastanın geliş saati kaydedilsin, 2) Muayene bitince toplam hasta sayısı 1 artsın, 3) Kasadaki toplam gelir 500 TL artsın, 4) Hastanın klinikte geçirdiği süre hesaplansın.",
+        hint: "Assign 1 (Attribute): Gelis=TNOW | Assign 2 (Variable): HastaSayisi = HastaSayisi + 1 | Assign 3 (Variable): Kasa = Kasa + 500 | Assign 4 (Variable): SonSure = TNOW - Gelis.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 115, name: "Hasta Gelis", dist: "EXPO", val: "8", unit: "dk" },
+            { id: 2, type: "assign", x: 225, y: 115, name: "Assign 1", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 3, type: "process", x: 420, y: 115, name: "Muayene", action: "Seize Delay Release", resource: "Doktor", dist: "TRIA", val: "5, 10, 15", unit: "dk" },
+            { id: 4, type: "assign", x: 615, y: 55, name: "Assign 2", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 5, type: "assign", x: 815, y: 55, name: "Assign 3", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 6, type: "assign", x: 815, y: 205, name: "Assign 4", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 7, type: "dispose", x: 1020, y: 205, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Assign 1 (Geliş saati)", mustDist: "Attribute", valIncludes: ["tnow"], tip: "Assign 1'de Attribute + TNOW olmalı!" },
+          { nodeId: 4, label: "Assign 2 (Hasta sayacı)", mustDist: "Variable", valIncludes: ["+", "1"], tip: "Assign 2'de Variable + '... + 1' olmalı!" },
+          { nodeId: 5, label: "Assign 3 (Toplam ciro +500)", mustDist: "Variable", valIncludes: ["+", "500"], tip: "Assign 3'te Variable + 'Kasa + 500' olmalı!" },
+          { nodeId: 6, label: "Assign 4 (Geçen süre / Ortalama)", mustDist: "Variable", valIncludes: ["tnow", "-"], tip: "Assign 4'te 'TNOW - Gelis' kullanarak süreyi hesaplamalısın!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 115, name: "Hasta Gelis", dist: "EXPO", val: "8", unit: "dk" },
+            { id: 2, type: "assign", x: 225, y: 115, name: "Assign 1 (Gelis)", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 420, y: 115, name: "Muayene", action: "Seize Delay Release", resource: "Doktor", dist: "TRIA", val: "5, 10, 15", unit: "dk" },
+            { id: 4, type: "assign", x: 615, y: 55, name: "Assign 2 (Sayac)", dist: "Variable", varName: "HastaSayisi", val: "HastaSayisi + 1" },
+            { id: 5, type: "assign", x: 815, y: 55, name: "Assign 3 (Ciro)", dist: "Variable", varName: "Kasa", val: "Kasa + 500" },
+            { id: 6, type: "assign", x: 815, y: 205, name: "Assign 4 (Kalis)", dist: "Variable", varName: "SonSure", val: "TNOW - Gelis" },
+            { id: 7, type: "dispose", x: 1020, y: 205, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "disc-assign",
+        mode: "fill",
+        title: "★ BOŞLUK DOLDURMA 4: VIP / Normal Tip Atama & Yönlendirme",
+        text: "<strong>[Soru]</strong> Bankaya gelen müşterilerin %60'ı Tip 1 (VIP), %40'ı Tip 2 (Normal) müşteridir. <strong>Görev:</strong> Girişteki sarı kutuda her müşteriye olasılığa göre Tip değeri atayınız; ardından elmas kutuda müşteri Tip 1 ise VIP Gişeye, değilse Normal Gişeye yönlendiriniz.",
+        hint: "Assign (Attribute): Name=Tip, New Value=DISC(0.6, 1, 1.0, 2) | Decide: Type=by Condition, Koşul=Tip == 1.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 120, name: "Musteri Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "assign", x: 235, y: 120, name: "Assign 1", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 3, type: "decide", x: 435, y: 120, name: "Decide 1", dist: "by Chance", val: "", needsFill: true },
+            { id: 4, type: "process", x: 650, y: 55, name: "VIP Gise", action: "Seize Delay Release", resource: "VIPMemur", dist: "UNIF", val: "2, 4", unit: "dk" },
+            { id: 5, type: "process", x: 650, y: 200, name: "Normal Gise", action: "Seize Delay Release", resource: "Memur", dist: "UNIF", val: "4, 8", unit: "dk" },
+            { id: 6, type: "dispose", x: 865, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Assign (DISC ataması)", mustDist: "Attribute", valIncludes: ["disc", "0.6", "1.0"], tip: "Assign'da Attribute seçip 'DISC(0.6, 1, 1.0, 2)' yazmalısın!" },
+          { nodeId: 3, label: "Decide (Koşullu ayrım)", mustDist: "by Condition", valIncludes: ["=="], tip: "Decide'da 'by Condition' seçip 'Tip == 1' yazmalısın!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 120, name: "Musteri Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "assign", x: 235, y: 120, name: "Tip Ata (DISC)", dist: "Attribute", varName: "Tip", val: "DISC(0.6, 1, 1.0, 2)" },
+            { id: 3, type: "decide", x: 435, y: 120, name: "VIP mi?", dist: "by Condition", val: "Tip == 1" },
+            { id: 4, type: "process", x: 650, y: 55, name: "VIP Gise", action: "Seize Delay Release", resource: "VIPMemur", dist: "UNIF", val: "2, 4", unit: "dk" },
+            { id: 5, type: "process", x: 650, y: 200, name: "Normal Gise", action: "Seize Delay Release", resource: "Memur", dist: "UNIF", val: "4, 8", unit: "dk" },
+            { id: 6, type: "dispose", x: 865, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        }
+      },
+
+      // --- BÖLÜM 2: SIFIRDAN ÇİZ + PROPERTIES + SETUP (2. FOTOĞRAF TARZI — 40 PUAN!) ---
+      {
+        id: "banka-40p",
+        mode: "draw",
+        title: "★ ÇIKMIŞ SORU 2 (40p): Banka Şubesi Tasarla",
+        text: "<strong>[40 Puan]</strong> Bir banka şubesinin Arena simülasyonunu çiziniz. Şubeye ait parametreleri tamamen siz belirlemelisiniz (veznedar sayısı, müşteri geliş sıklığı, müşterilerin hangi işlemleri ortalama kaç dakikada yaptırdığı gibi). Modelin içerisindeki kutuların özelliklerini, çalışan kapasitelerini ve çalıştırma ayarlarını da doldurunuz.",
+        hint: "Create (EXPO) → Assign (Gelis=TNOW) → Decide (by Chance %70) → 2 Process (Vezne + Bireysel, Seize Delay Release) → Dispose. Üstten 'Kaynak & Run Setup'a Veznedar:2, Tekrar:10, Süre:8 Hours yaz!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, assign: 1, process: 2, decide: 1, dispose: 1 },
+          dists: ["EXPO"],
+          decideTypes: ["by Chance"],
+          minEdges: 6
+        },
+        solution: {
+          setup: { resCap: "Veznedar:2, MusteriTemsilcisi:1", repCount: "10", repLen: "8 Hours", baseTime: "Minutes" },
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 120, name: "Musteri Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "assign", x: 225, y: 120, name: "Kayit & Sayac", dist: "Attribute", varName: "GelisZamani", val: "TNOW" },
+            { id: 3, type: "decide", x: 420, y: 120, name: "Islem Turu?", dist: "by Chance", val: "70" },
+            { id: 4, type: "process", x: 635, y: 55, name: "Vezne Islemi", action: "Seize Delay Release", resource: "Veznedar", dist: "UNIF", val: "3, 7", unit: "dk" },
+            { id: 5, type: "process", x: 635, y: 200, name: "Bireysel Islem", action: "Seize Delay Release", resource: "MusteriTemsilcisi", dist: "TRIA", val: "5, 10, 15", unit: "dk" },
+            { id: 6, type: "dispose", x: 855, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "havalimani-40p",
+        mode: "draw",
+        title: "SINAV PROVA (40p): Havalimanı Pasaport & Güvenlik",
+        text: "<strong>[Soru]</strong> Bir havalimanı terminaline yolcular ortalama 3 dakikada bir gelmektedir. Girişte her yolcunun geliş saati kaydedilir. Önce X-Ray güvenlik kontrolü 1 ile 3 dakika arasında sürmektedir. Kontrol sonrası yolcuların %80'i normal pasaport gişesine (en az 2, genelde 4, en çok 7 dk), %20'si ise otomatik e-pasaport kapısına (sabit 1 dk) giderek terminalden ayrılır. Kapasite ve çalıştırma ayarlarını da belirleyiniz.",
+        hint: "Create (EXPO 3) → Assign (Attribute: TNOW) → Process 1 (X-Ray, UNIF 1,3) → Decide (%80 by Chance) → Process 2 (Normal, TRIA 2,4,7) & Process 3 (E-Pasaport, Constant 1) → Dispose + Setup!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, assign: 1, process: 3, decide: 1, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA", "Constant"],
+          assignTypes: ["Attribute"],
+          decideTypes: ["by Chance"],
+          minEdges: 7
+        },
+        solution: {
+          setup: { resCap: "XRay:2, PasaportMemuru:3, EPasaport:2", repCount: "10", repLen: "12 Hours", baseTime: "Minutes" },
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Yolcu Gelis", dist: "EXPO", val: "3", unit: "dk" },
+            { id: 2, type: "assign", x: 215, y: 120, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 405, y: 120, name: "X-Ray Guvenlik", action: "Seize Delay Release", resource: "XRay", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 4, type: "decide", x: 600, y: 120, name: "Normal mi?", dist: "by Chance", val: "80" },
+            { id: 5, type: "process", x: 805, y: 55, name: "Normal Pasaport", action: "Seize Delay Release", resource: "PasaportMemuru", dist: "TRIA", val: "2, 4, 7", unit: "dk" },
+            { id: 6, type: "process", x: 805, y: 205, name: "E-Pasaport", action: "Seize Delay Release", resource: "EPasaport", dist: "Constant", val: "1", unit: "dk" },
+            { id: 7, type: "dispose", x: 1015, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 4, to: 6, branch: "false" }, { from: 5, to: 7, branch: "out" },
+            { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "telefon-final",
+        mode: "draw",
+        title: "FİNAL SORUSU: Telefon Üretim, Tamir & Geri Dönüş",
+        text: "<strong>[Soru]</strong> Kontrol hattına ortalama 6 dakikada bir telefon gelmektedir. Girişte her telefonun geliş saati kaydedilir. Test Uzmanı telefonu 2 ile 5 dakika arasında test eder. Telefonların %80'i sağlam çıkıp Paketleme Makinesinde tam 3 dakikada paketlenir; ardından toplam sağlam telefon sayacı 1 artırılarak sevkiyata gönderilir. %20'si hatalı çıkıp Tamir Masasına gider (en az 5, genelde 8, en çok 14 dk). Tamirden çıkanların %70'i tekrar teste döner, %30'u hurdaya ayrılıp sistemden çıkar.",
+        hint: "Create (EXPO 6) → Assign (Attribute) → Process (Test, UNIF 2,5) → Decide 1 (%80) → Paketleme (Constant 3) → Assign (Variable +1) → Dispose. False → Tamir (TRIA 5,8,14) → Decide 2 (%70 geri Teste, %30 Hurda Dispose).",
+        expected: {
+          counts: { create: 1, assign: 2, process: 3, decide: 2, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA", "Constant"],
+          assignTypes: ["Attribute", "Variable"],
+          decideTypes: ["by Chance"],
+          minEdges: 9
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 80, name: "Telefon Gelis", dist: "EXPO", val: "6", unit: "dk" },
+            { id: 2, type: "assign", x: 215, y: 80, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 405, y: 80, name: "Test", action: "Seize Delay Release", resource: "Test Uzmani", dist: "UNIF", val: "2, 5", unit: "dk" },
+            { id: 4, type: "decide", x: 595, y: 80, name: "Saglam mi?", dist: "by Chance", val: "80" },
+            { id: 5, type: "process", x: 795, y: 80, name: "Paketleme", action: "Seize Delay Release", resource: "Paket Mak.", dist: "Constant", val: "3", unit: "dk" },
+            { id: 6, type: "assign", x: 985, y: 80, name: "Sayac +1", dist: "Variable", varName: "Saglam", val: "Saglam + 1" },
+            { id: 7, type: "dispose", x: 1175, y: 80, name: "Sevkiyat" },
+            { id: 8, type: "process", x: 595, y: 245, name: "Tamir", action: "Seize Delay Release", resource: "Tamir Ustasi", dist: "TRIA", val: "5, 8, 14", unit: "dk" },
+            { id: 9, type: "decide", x: 405, y: 245, name: "Kurtuldu mu?", dist: "by Chance", val: "70" },
+            { id: 10, type: "dispose", x: 205, y: 245, name: "Hurda Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" },
+            { from: 4, to: 8, branch: "false" }, { from: 8, to: 9, branch: "out" },
+            { from: 9, to: 3, branch: "out" }, { from: 9, to: 10, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "hastane-acil",
+        mode: "draw",
+        title: "ORTA-ZOR: Hastane Acil Servisi",
+        text: "<strong>[Soru]</strong> Acil servise ortalama 10 dakikada bir hasta gelmektedir. Girişte her hastanın geliş saati kaydedilir. Hemşire 2 ile 5 dakika arasında ön muayene yapar. Muayene sonunda hastaların %70'i poliklinik doktoruna (ortalama 8 dk), %30'u ise müdahale odasına (en az 10, en olası 15, en çok 20 dk) gönderilir. İşlemi biten hastalar hastaneden ayrılır.",
+        hint: "Create (EXPO 10) → Assign (Attribute) → Process (Ön Muayene, UNIF 2,5) → Decide (%70) → Poliklinik (EXPO 8) & Müdahale (TRIA 10,15,20) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 1, process: 3, decide: 1, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA"],
+          assignTypes: ["Attribute"],
+          decideTypes: ["by Chance"],
+          minEdges: 7
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 120, name: "Hasta Gelis", dist: "EXPO", val: "10", unit: "dk" },
+            { id: 2, type: "assign", x: 220, y: 120, name: "Kayit Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 410, y: 120, name: "On Muayene", action: "Seize Delay Release", resource: "Hemsire", dist: "UNIF", val: "2, 5", unit: "dk" },
+            { id: 4, type: "decide", x: 600, y: 120, name: "Normal mi?", dist: "by Chance", val: "70" },
+            { id: 5, type: "process", x: 805, y: 55, name: "Poliklinik", action: "Seize Delay Release", resource: "Doktor", dist: "EXPO", val: "8", unit: "dk" },
+            { id: 6, type: "process", x: 805, y: 205, name: "Mudahale", action: "Seize Delay Release", resource: "Acil Ekip", dist: "TRIA", val: "10, 15, 20", unit: "dk" },
+            { id: 7, type: "dispose", x: 1015, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 4, to: 6, branch: "false" }, { from: 5, to: 7, branch: "out" },
+            { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "kargo-cond",
+        mode: "draw",
+        title: "ORTA: Kargo Şubesi",
+        text: "<strong>[Soru]</strong> Bir kargo şubesine ortalama 5 dakikada bir paket gelmektedir. Girişte her pakete %40 ihtimalle Tip 1 (Ekspres), %60 ihtimalle Tip 2 (Standart) etiketi verilir. Ardından paketin tipine bakılarak Tip 1 olanlar Ekspres Kuryeye (sabit 4 dk), diğerleri Standart Kuryeye (en az 6, genelde 9, en çok 12 dk) yönlendirilir ve sistemden çıkar.",
+        hint: "Create (EXPO 5) → Assign (Attribute: Tip = DISC(0.4, 1, 1.0, 2)) → Decide (by Condition: Tip == 1) → Ekspres (Constant 4) & Standart (TRIA 6,9,12) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 1, process: 2, decide: 1, dispose: 1 },
+          dists: ["EXPO", "Constant", "TRIA"],
+          assignTypes: ["Attribute"],
+          decideTypes: ["by Condition"],
+          minEdges: 6
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 120, name: "Paket Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "assign", x: 230, y: 120, name: "Tip Ata", dist: "Attribute", varName: "Tip", val: "DISC(0.4, 1, 1.0, 2)" },
+            { id: 3, type: "decide", x: 430, y: 120, name: "Tip == 1?", dist: "by Condition", val: "Tip == 1" },
+            { id: 4, type: "process", x: 640, y: 55, name: "Ekspres Kurye", action: "Seize Delay Release", resource: "Ekspres", dist: "Constant", val: "4", unit: "dk" },
+            { id: 5, type: "process", x: 640, y: 205, name: "Standart Kurye", action: "Seize Delay Release", resource: "Standart", dist: "TRIA", val: "6, 9, 12", unit: "dk" },
+            { id: 6, type: "dispose", x: 855, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "berber-kolay",
+        mode: "draw",
+        title: "ISINMA (Kolay): Berber Dükkanı",
+        text: "<strong>[Soru]</strong> Bir berbere ortalama 12 dakikada bir müşteri gelmektedir. Berber saç kesimini 10 ile 20 dakika arasında tamamlamakta ve müşteri dükkandan ayrılmaktadır.",
+        hint: "Sadece 3 kutu: Create (EXPO 12) → Process (Berber, UNIF 10,20) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 0, process: 1, decide: 0, dispose: 1 },
+          dists: ["EXPO", "UNIF"],
+          minEdges: 2
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 60, y: 140, name: "Musteri Gelis", dist: "EXPO", val: "12", unit: "dk" },
+            { id: 2, type: "process", x: 290, y: 140, name: "Sac Kesimi", action: "Seize Delay Release", resource: "Berber", dist: "UNIF", val: "10, 20", unit: "dk" },
+            { id: 3, type: "dispose", x: 520, y: 140, name: "Cikis" }
+          ],
+          edges: [{ from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }]
+        }
+      },
+      // ====================================================
+      // 20 BİRBİRİNDEN BAĞIMSIZ YENİ ZOR SINAV SORUSU
+      // ====================================================
+      {
+        id: "zor-01-liman",
+        mode: "fill",
+        title: "ZOR 01 (Doldur): Liman Konteyner Vinci (3 Aşamalı Kaynak)",
+        text: "<strong>[Zor 01]</strong> Limana ortalama 2 saatte bir üstel dağılımla konteyner gemisi gelir. Tek bir vinç operatörü vardır. Operatörün rıhtıma gitmesi ortalama 15 dk (üstel), konteyner yüklemesi sabit 90 dk, yükleme bitince vincin bakım kontrolü yapılıp serbest kalması ortalaması 20 dk ve standart sapması 5 dk sürmektedir. <strong>Görev:</strong> Sarı kutuların içini doldurunuz.",
+        hint: "Create: EXPO(2) saat | Rıhtıma Git: Seize Delay + EXPO(15) dk | Yükleme: Delay + Constant(90) dk | Bakım & Bırak: Delay Release + NORM(20, 5) dk.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 115, name: "Gemi Gelis", dist: "Constant", val: "", unit: "saat", needsFill: true },
+            { id: 2, type: "process", x: 245, y: 115, name: "Rihtima Git", action: "Seize Delay Release", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 3, type: "process", x: 465, y: 115, name: "Yukleme", action: "Seize Delay Release", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 4, type: "process", x: 685, y: 115, name: "Bakim & Birak", action: "Seize Delay Release", resource: "", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 5, type: "dispose", x: 895, y: 115, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 1, label: "Gemi Gelis", mustDist: "EXPO", valIncludes: ["2"], tip: "Create: EXPO ve 2 (saat) olmalı." },
+          { nodeId: 2, label: "Rihtima Git", mustAction: "Seize Delay", mustDist: "EXPO", valIncludes: ["15"], tip: "Operatörü tutup bırakmadığı için Seize Delay ve EXPO(15) olmalı." },
+          { nodeId: 3, label: "Yukleme", mustAction: "Delay", mustDist: "Constant", valIncludes: ["90"], tip: "Sadece sabit 90 dk yükleme: Delay ve Constant(90)." },
+          { nodeId: 4, label: "Bakim & Birak", mustAction: "Delay Release", mustDist: "NORM", valIncludes: ["20", "5"], tip: "İşlem sonunda serbest bırakır: Delay Release ve NORM(20, 5)." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 115, name: "Gemi Gelis", dist: "EXPO", val: "2", unit: "saat" },
+            { id: 2, type: "process", x: 245, y: 115, name: "Rihtima Git", action: "Seize Delay", resource: "VincOperatoru", dist: "EXPO", val: "15", unit: "dk" },
+            { id: 3, type: "process", x: 465, y: 115, name: "Yukleme", action: "Delay", resource: "", dist: "Constant", val: "90", unit: "dk" },
+            { id: 4, type: "process", x: 685, y: 115, name: "Bakim & Birak", action: "Delay Release", resource: "VincOperatoru", dist: "NORM", val: "20, 5", unit: "dk" },
+            { id: 5, type: "dispose", x: 895, y: 115, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-02-otoyol",
+        mode: "fill",
+        title: "ZOR 02 (Doldur): Otoyol Gişe Ortalama Süre (4 Assign)",
+        text: "<strong>[Zor 02]</strong> Otoyol gişesine araçlar ortalama 1 dakikada bir gelir. Gişe ödemesi 20 ile 40 sn arası sürer. Ödeme sonrası bariyer açılıp aracın sensörden uzaklaşması sabit 10 sn sürer. <strong>Görev:</strong> Sarı 4 Assign kutusunu öyle doldurunuz ki, <strong>sensör süresi hariç araçların gişeden ortalama geçiş süresi</strong> hesaplanabilsin.",
+        hint: "Assign 1 (Attribute): Gelis=TNOW | Assign 2 (Variable): AracSayisi = AracSayisi + 1 | Assign 3 (Variable): Toplam = Toplam + (TNOW - Gelis) | Assign 4 (Variable): Ort = Toplam / AracSayisi.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 55, name: "Arac Gelis", dist: "EXPO", val: "1", unit: "dk" },
+            { id: 2, type: "assign", x: 235, y: 55, name: "Assign 1", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 3, type: "process", x: 440, y: 55, name: "Gise Odeme", action: "Seize Delay Release", resource: "Gise", dist: "UNIF", val: "0.3, 0.7", unit: "dk" },
+            { id: 4, type: "assign", x: 30, y: 210, name: "Assign 2", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 5, type: "assign", x: 235, y: 210, name: "Assign 3", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 6, type: "assign", x: 440, y: 210, name: "Assign 4", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 7, type: "process", x: 645, y: 210, name: "Sensor Cikisi", action: "Delay", resource: "", dist: "Constant", val: "0.16", unit: "dk" },
+            { id: 8, type: "dispose", x: 850, y: 210, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }, { from: 7, to: 8, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Assign 1", mustDist: "Attribute", valIncludes: ["tnow"], tip: "Assign 1: Attribute + TNOW olmalı." },
+          { nodeId: 4, label: "Assign 2", mustDist: "Variable", valIncludes: ["+", "1"], tip: "Assign 2: Variable + araç sayacı (+1) olmalı." },
+          { nodeId: 5, label: "Assign 3", mustDist: "Variable", valIncludes: ["tnow", "-"], tip: "Assign 3: Variable + Toplam + (TNOW - Gelis) olmalı." },
+          { nodeId: 6, label: "Assign 4", mustDist: "Variable", valIncludes: ["/"], tip: "Assign 4: Variable + Toplam / AracSayisi olmalı." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 30, y: 55, name: "Arac Gelis", dist: "EXPO", val: "1", unit: "dk" },
+            { id: 2, type: "assign", x: 235, y: 55, name: "Assign 1", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 440, y: 55, name: "Gise Odeme", action: "Seize Delay Release", resource: "Gise", dist: "UNIF", val: "0.3, 0.7", unit: "dk" },
+            { id: 4, type: "assign", x: 30, y: 210, name: "Assign 2", dist: "Variable", varName: "AracSayisi", val: "AracSayisi + 1" },
+            { id: 5, type: "assign", x: 235, y: 210, name: "Assign 3", dist: "Variable", varName: "ToplamSure", val: "ToplamSure + (TNOW - Gelis)" },
+            { id: 6, type: "assign", x: 440, y: 210, name: "Assign 4", dist: "Variable", varName: "OrtSure", val: "ToplamSure / AracSayisi" },
+            { id: 7, type: "process", x: 645, y: 210, name: "Sensor Cikisi", action: "Delay", resource: "", dist: "Constant", val: "0.16", unit: "dk" },
+            { id: 8, type: "dispose", x: 850, y: 210, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }, { from: 7, to: 8, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-03-fabrika-oran",
+        mode: "fill",
+        title: "ZOR 03 (Doldur): Fabrika Sağlam Oranı & Ciro (4 Assign)",
+        text: "<strong>[Zor 03]</strong> Fabrikada üretilen her sağlam parça 250 TL kazandırıyor. <strong>Görev:</strong> Sarı 4 kutuyu doldurunuz: 1) Üretime giren toplam parça sayısını 1 artır, 2) Sağlam çıkan parça sayısını 1 artır, 3) Toplam ciroyu 250 TL artır, 4) Sağlam parça oranını (Sağlam / Toplam) hesapla!",
+        hint: "4 kutu da Variable! Assign 1: Toplam = Toplam + 1 | Assign 2: Saglam = Saglam + 1 | Assign 3: Ciro = Ciro + 250 | Assign 4: Oran = Saglam / Toplam.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 110, name: "Parca Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "assign", x: 215, y: 110, name: "Assign 1", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 3, type: "process", x: 405, y: 110, name: "Kalite Test", action: "Seize Delay Release", resource: "Testci", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 4, type: "decide", x: 595, y: 110, name: "Saglam mi?", dist: "by Chance", val: "85" },
+            { id: 5, type: "assign", x: 790, y: 40, name: "Assign 2", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 6, type: "assign", x: 980, y: 40, name: "Assign 3", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 7, type: "assign", x: 980, y: 185, name: "Assign 4", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 8, type: "dispose", x: 1175, y: 185, name: "Sevkiyat" },
+            { id: 9, type: "dispose", x: 595, y: 250, name: "Hurda" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" },
+            { from: 7, to: 8, branch: "out" }, { from: 4, to: 9, branch: "false" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Assign 1 (Toplam parça)", mustDist: "Variable", valIncludes: ["+", "1"], tip: "Assign 1: Variable, Toplam = Toplam + 1 olmalı." },
+          { nodeId: 5, label: "Assign 2 (Sağlam sayısı)", mustDist: "Variable", valIncludes: ["+", "1"], tip: "Assign 2: Variable, Saglam = Saglam + 1 olmalı." },
+          { nodeId: 6, label: "Assign 3 (Ciro +250)", mustDist: "Variable", valIncludes: ["+", "250"], tip: "Assign 3: Variable, Ciro = Ciro + 250 olmalı." },
+          { nodeId: 7, label: "Assign 4 (Sağlam oranı)", mustDist: "Variable", valIncludes: ["/"], tip: "Assign 4: Variable, Oran = Saglam / Toplam olmalı." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 110, name: "Parca Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "assign", x: 215, y: 110, name: "Assign 1", dist: "Variable", varName: "Toplam", val: "Toplam + 1" },
+            { id: 3, type: "process", x: 405, y: 110, name: "Kalite Test", action: "Seize Delay Release", resource: "Testci", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 4, type: "decide", x: 595, y: 110, name: "Saglam mi?", dist: "by Chance", val: "85" },
+            { id: 5, type: "assign", x: 790, y: 40, name: "Assign 2", dist: "Variable", varName: "Saglam", val: "Saglam + 1" },
+            { id: 6, type: "assign", x: 980, y: 40, name: "Assign 3", dist: "Variable", varName: "Ciro", val: "Ciro + 250" },
+            { id: 7, type: "assign", x: 980, y: 185, name: "Assign 4", dist: "Variable", varName: "Oran", val: "Saglam / Toplam" },
+            { id: 8, type: "dispose", x: 1175, y: 185, name: "Sevkiyat" },
+            { id: 9, type: "dispose", x: 595, y: 250, name: "Hurda" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" },
+            { from: 7, to: 8, branch: "out" }, { from: 4, to: 9, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-04-ehliyet-nq",
+        mode: "fill",
+        title: "ZOR 04 (Doldur): Ehliyet Merkezi 3 Decide Koşulu (NQ)",
+        text: "<strong>[Zor 04]</strong> Sınava girmek için bekleyen sayısı 10'dan az ise müşteri alınır, yoksa terk eder. Müşterilerin %13'ü sınavı geçemeyip kitapçık alarak çıkar. Geçenler ayrı kuyruklu 2 fotoğraf kabininden en az kişi olanını seçer; kuyruklar eşitse 1. kabine gider. <strong>Görev:</strong> Sarı 3 Decide kutusunu doldurunuz!",
+        hint: "Decide 1 (by Condition): NQ(Sinav.Queue) < 10 | Decide 2 (by Chance): 87 | Decide 3 (by Condition): NQ(Kabin1.Queue) <= NQ(Kabin2.Queue).",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 95, name: "Musteri Gelis", dist: "EXPO", val: "2", unit: "dk" },
+            { id: 2, type: "decide", x: 205, y: 95, name: "Decide 1", dist: "by Chance", val: "", needsFill: true },
+            { id: 3, type: "dispose", x: 205, y: 245, name: "Terk Etti" },
+            { id: 4, type: "process", x: 395, y: 95, name: "Sinav", action: "Seize Delay Release", resource: "TestMakinesi", dist: "EXPO", val: "8", unit: "dk" },
+            { id: 5, type: "decide", x: 585, y: 95, name: "Decide 2", dist: "by Condition", val: "", needsFill: true },
+            { id: 6, type: "dispose", x: 585, y: 245, name: "Kitapcik/Cik" },
+            { id: 7, type: "decide", x: 775, y: 95, name: "Decide 3", dist: "by Chance", val: "", needsFill: true },
+            { id: 8, type: "process", x: 980, y: 35, name: "Kabin1", action: "Seize Delay Release", resource: "Kabin1", dist: "TRIA", val: "2.5, 3.6, 4.3", unit: "dk" },
+            { id: 9, type: "process", x: 980, y: 175, name: "Kabin2", action: "Seize Delay Release", resource: "Kabin2", dist: "TRIA", val: "2.5, 3.6, 4.3", unit: "dk" },
+            { id: 10, type: "dispose", x: 1185, y: 105, name: "Ehliyet Aldi" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 4, branch: "out" }, { from: 2, to: 3, branch: "false" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 7, branch: "out" }, { from: 5, to: 6, branch: "false" },
+            { from: 7, to: 8, branch: "out" }, { from: 7, to: 9, branch: "false" },
+            { from: 8, to: 10, branch: "out" }, { from: 9, to: 10, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Decide 1 (Kuyruk < 10)", mustDist: "by Condition", valIncludes: ["nq", "<", "10"], tip: "Decide 1: by Condition, NQ(Sinav.Queue) < 10 olmalı." },
+          { nodeId: 5, label: "Decide 2 (%87 Geçti)", mustDist: "by Chance", valIncludes: ["87"], tip: "Decide 2: by Chance, Percent True = 87 olmalı (%13 kaldı)." },
+          { nodeId: 7, label: "Decide 3 (Kabin seçimi)", mustDist: "by Condition", valIncludes: ["nq", "<="], tip: "Decide 3: by Condition, NQ(Kabin1.Queue) <= NQ(Kabin2.Queue) olmalı." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 95, name: "Musteri Gelis", dist: "EXPO", val: "2", unit: "dk" },
+            { id: 2, type: "decide", x: 205, y: 95, name: "Kuyruk < 10?", dist: "by Condition", val: "NQ(Sinav.Queue) < 10" },
+            { id: 3, type: "dispose", x: 205, y: 245, name: "Terk Etti" },
+            { id: 4, type: "process", x: 395, y: 95, name: "Sinav", action: "Seize Delay Release", resource: "TestMakinesi", dist: "EXPO", val: "8", unit: "dk" },
+            { id: 5, type: "decide", x: 585, y: 95, name: "Gecti mi?", dist: "by Chance", val: "87" },
+            { id: 6, type: "dispose", x: 585, y: 245, name: "Kitapcik/Cik" },
+            { id: 7, type: "decide", x: 775, y: 95, name: "Kabin Sec", dist: "by Condition", val: "NQ(Kabin1.Queue) <= NQ(Kabin2.Queue)" },
+            { id: 8, type: "process", x: 980, y: 35, name: "Kabin1", action: "Seize Delay Release", resource: "Kabin1", dist: "TRIA", val: "2.5, 3.6, 4.3", unit: "dk" },
+            { id: 9, type: "process", x: 980, y: 175, name: "Kabin2", action: "Seize Delay Release", resource: "Kabin2", dist: "TRIA", val: "2.5, 3.6, 4.3", unit: "dk" },
+            { id: 10, type: "dispose", x: 1185, y: 105, name: "Ehliyet Aldi" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 4, branch: "out" }, { from: 2, to: 3, branch: "false" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 7, branch: "out" }, { from: 5, to: 6, branch: "false" },
+            { from: 7, to: 8, branch: "out" }, { from: 7, to: 9, branch: "false" },
+            { from: 8, to: 10, branch: "out" }, { from: 9, to: 10, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-05-ogrenci-disc",
+        mode: "fill",
+        title: "ZOR 05 (Doldur): Öğrenci İşleri 3 Tip DISC & Koşul",
+        text: "<strong>[Zor 05]</strong> Öğrenci işlerine gelenlerin %50'si Lisans (Tip 1), %30'u Yüksek Lisans (Tip 2), %20'si Doktora (Tip 3) öğrencisidir. <strong>Görev:</strong> 1) İlk sarı kutuda olasılığa göre 3 tipten birini atayınız. 2) Elmas kutuda Lisans öğrencilerini (Tip 1) Lisans Memuruna, diğerlerini Lisansüstü Memuruna yönlendiriniz. 3) Son sarı kutuda geçen toplam öğrenci sayısını ölçünüz.",
+        hint: "Assign (Attribute): Tip = DISC(0.5, 1, 0.8, 2, 1.0, 3) | Decide (by Condition): Tip == 1 | Record (Count): ToplamOgrenci.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Ogrenci Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "assign", x: 220, y: 120, name: "Assign 1", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 3, type: "decide", x: 415, y: 120, name: "Decide 1", dist: "by Chance", val: "", needsFill: true },
+            { id: 4, type: "process", x: 620, y: 55, name: "Lisans Memuru", action: "Seize Delay Release", resource: "Memur1", dist: "UNIF", val: "3, 6", unit: "dk" },
+            { id: 5, type: "process", x: 620, y: 205, name: "Lisansustu", action: "Seize Delay Release", resource: "Memur2", dist: "TRIA", val: "4, 7, 12", unit: "dk" },
+            { id: 6, type: "record", x: 830, y: 125, name: "Record 1", dist: "Time Interval", val: "", needsFill: true },
+            { id: 7, type: "dispose", x: 1030, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Assign (3'lü DISC)", mustDist: "Attribute", valIncludes: ["disc", "0.5", "0.8", "1.0"], tip: "3 tip için birikimli yaz: DISC(0.5, 1, 0.8, 2, 1.0, 3)!" },
+          { nodeId: 3, label: "Decide (Tip == 1)", mustDist: "by Condition", valIncludes: ["==", "1"], tip: "Decide: by Condition, Tip == 1 olmalı." },
+          { nodeId: 6, label: "Record (Sayaç)", mustDist: "Count", valIncludes: [], tip: "Geçen toplam öğrenci sayısını ölçmek için Record → Count seçilmeli." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Ogrenci Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "assign", x: 220, y: 120, name: "Tip Ata", dist: "Attribute", varName: "Tip", val: "DISC(0.5, 1, 0.8, 2, 1.0, 3)" },
+            { id: 3, type: "decide", x: 415, y: 120, name: "Lisans mi?", dist: "by Condition", val: "Tip == 1" },
+            { id: 4, type: "process", x: 620, y: 55, name: "Lisans Memuru", action: "Seize Delay Release", resource: "Memur1", dist: "UNIF", val: "3, 6", unit: "dk" },
+            { id: 5, type: "process", x: 620, y: 205, name: "Lisansustu", action: "Seize Delay Release", resource: "Memur2", dist: "TRIA", val: "4, 7, 12", unit: "dk" },
+            { id: 6, type: "record", x: 830, y: 125, name: "Ogrenci Say", dist: "Count", val: "ToplamOgrenci" },
+            { id: 7, type: "dispose", x: 1030, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-06-ehliyet-ciz",
+        mode: "draw",
+        title: "ZOR 06 (Çiz): Ehliyet Sınavı Merkezi (Tam Sıfırdan)",
+        text: "<strong>[Zor 06]</strong> Ehliyet merkezine müşteriler ortalama 2 dakikada bir gelir. Sınav kuyruğunda bekleyen 10'dan az ise 5 elektronik test makinesinden birinde ortalama 8 dakikada sınava girer, değilse merkezi terk eder. %13'ü testi geçemeyip kitapçık alarak ayrılır. Geçenler ayrı kuyruklu 2 fotoğraf kabininden en az kişi olanını seçer (eşitse 1. kabin, süre en az 2.5, genelde 3.6, en çok 4.3 dk) ve ehliyet alıp çıkar. Merkez 8+1=9 saat çalışır; kapasiteleri ve çalıştırma ayarını da giriniz.",
+        hint: "Create (EXPO 2) → Decide 1 (by Condition: NQ(Sinav.Queue)<10) → Process Sinav (EXPO 8) → Decide 2 (by Chance 87) → Decide 3 (by Condition: NQ(Kabin1.Queue)<=NQ(Kabin2.Queue)) → Kabin1 & Kabin2 (TRIA 2.5,3.6,4.3) → Dispose. Setup: TestMakinesi:5, Kabin1:1, Kabin2:1, 9 Hours!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, assign: 0, process: 3, decide: 3, dispose: 3 },
+          dists: ["EXPO", "TRIA"],
+          decideTypes: ["by Condition", "by Chance"],
+          minEdges: 10
+        },
+        solution: {
+          setup: { resCap: "TestMakinesi:5, Kabin1:1, Kabin2:1", repCount: "10", repLen: "9 Hours", baseTime: "Minutes" },
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 95, name: "Musteri Gelis", dist: "EXPO", val: "2", unit: "dk" },
+            { id: 2, type: "decide", x: 205, y: 95, name: "Kuyruk < 10?", dist: "by Condition", val: "NQ(Sinav.Queue) < 10" },
+            { id: 3, type: "dispose", x: 205, y: 245, name: "Terk Etti" },
+            { id: 4, type: "process", x: 395, y: 95, name: "Sinav", action: "Seize Delay Release", resource: "TestMakinesi", dist: "EXPO", val: "8", unit: "dk" },
+            { id: 5, type: "decide", x: 585, y: 95, name: "Gecti mi?", dist: "by Chance", val: "87" },
+            { id: 6, type: "dispose", x: 585, y: 245, name: "Kitapcik/Cik" },
+            { id: 7, type: "decide", x: 775, y: 95, name: "Kabin Sec", dist: "by Condition", val: "NQ(Kabin1.Queue) <= NQ(Kabin2.Queue)" },
+            { id: 8, type: "process", x: 980, y: 35, name: "Kabin1", action: "Seize Delay Release", resource: "Kabin1", dist: "TRIA", val: "2.5, 3.6, 4.3", unit: "dk" },
+            { id: 9, type: "process", x: 980, y: 175, name: "Kabin2", action: "Seize Delay Release", resource: "Kabin2", dist: "TRIA", val: "2.5, 3.6, 4.3", unit: "dk" },
+            { id: 10, type: "dispose", x: 1185, y: 105, name: "Ehliyet Aldi" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 4, branch: "out" }, { from: 2, to: 3, branch: "false" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 7, branch: "out" }, { from: 5, to: 6, branch: "false" },
+            { from: 7, to: 8, branch: "out" }, { from: 7, to: 9, branch: "false" },
+            { from: 8, to: 10, branch: "out" }, { from: 9, to: 10, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-07-tren",
+        mode: "draw",
+        title: "ZOR 07 (Çiz): Hızlı Tren Garı Biletleme & Turnike",
+        text: "<strong>[Zor 07]</strong> Tren garına yolcular ortalama 2 dakikada bir gelir. Bilet gişesinde bekleyen 8 kişiden azsa gişede 1 ile 3 dk arası bilet alır, değilse online uygulamadan alıp istasyon dışı çıkar. Bilet alanların %25'i bavul tartımından (sabit 2 dk) geçer, %75'i direkt geçer. Son olarak tüm yolcular turnikeden (sabit 0.5 dk) geçip perona (çıkış) ulaşır.",
+        hint: "Create (EXPO 2) → Decide 1 (by Condition: NQ(Gise.Queue)<8) → False: Dispose | True: Process Gise (UNIF 1,3) → Decide 2 (by Chance 25) → True: Process Bavul (Constant 2) → Process Turnike (Constant 0.5) → Dispose. False direkt Turnikeye!",
+        expected: {
+          counts: { create: 1, assign: 0, process: 3, decide: 2, dispose: 2 },
+          dists: ["EXPO", "UNIF", "Constant"],
+          decideTypes: ["by Condition", "by Chance"],
+          minEdges: 8
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 100, name: "Yolcu Gelis", dist: "EXPO", val: "2", unit: "dk" },
+            { id: 2, type: "decide", x: 205, y: 100, name: "Kuyruk < 8?", dist: "by Condition", val: "NQ(Gise.Queue) < 8" },
+            { id: 3, type: "dispose", x: 205, y: 245, name: "Online Terk" },
+            { id: 4, type: "process", x: 395, y: 100, name: "Gise", action: "Seize Delay Release", resource: "GiseMemuru", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 5, type: "decide", x: 585, y: 100, name: "Bavul var mi?", dist: "by Chance", val: "25" },
+            { id: 6, type: "process", x: 785, y: 40, name: "Bavul Tartim", action: "Seize Delay Release", resource: "Tartim", dist: "Constant", val: "2", unit: "dk" },
+            { id: 7, type: "process", x: 985, y: 115, name: "Turnike", action: "Seize Delay Release", resource: "Turnike", dist: "Constant", val: "0.5", unit: "dk" },
+            { id: 8, type: "dispose", x: 1185, y: 115, name: "Peron Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 4, branch: "out" }, { from: 2, to: 3, branch: "false" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" },
+            { from: 5, to: 7, branch: "false" }, { from: 7, to: 8, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-08-muayene",
+        mode: "draw",
+        title: "ZOR 08 (Çiz): Araç Muayene, Tamir & Geri Dönüş + Record",
+        text: "<strong>[Zor 08]</strong> Araç muayene istasyonuna ortalama 7 dakikada bir araç gelir ve geliş saati kaydedilir. Fren-egzoz testi en az 8, genelde 12, en çok 18 dk sürer. Araçların %75'i geçer, geçenlerin toplam süresi kaydedilerek (Record) çıkışa gider. %25'i ağır kusurlu çıkıp tamirhaneye (ortalama 20 dk, standart sapma 4 dk) gider. Tamirden çıkanların %80'i tekrar muayeneye döner, %20'si trafikten men edilip sistemden çıkar.",
+        hint: "Create (EXPO 7) → Assign (Attribute: Gelis=TNOW) → Process Muayene (TRIA 8,12,18) → Decide 1 (%75) → Record (Time Interval) → Dispose. False → Process Tamir (NORM 20,4) → Decide 2 (%80 geri Muayeneye, %20 Men Dispose).",
+        expected: {
+          counts: { create: 1, assign: 1, process: 2, decide: 2, record: 1, dispose: 2 },
+          dists: ["EXPO", "TRIA", "NORM"],
+          assignTypes: ["Attribute"],
+          decideTypes: ["by Chance"],
+          minEdges: 9
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 80, name: "Arac Gelis", dist: "EXPO", val: "7", unit: "dk" },
+            { id: 2, type: "assign", x: 215, y: 80, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 405, y: 80, name: "Muayene", action: "Seize Delay Release", resource: "Teknisyen", dist: "TRIA", val: "8, 12, 18", unit: "dk" },
+            { id: 4, type: "decide", x: 595, y: 80, name: "Gecti mi?", dist: "by Chance", val: "75" },
+            { id: 5, type: "record", x: 790, y: 80, name: "Sure Olc", dist: "Time Interval", val: "MuayeneSuresi" },
+            { id: 6, type: "dispose", x: 985, y: 80, name: "Onayli Cikis" },
+            { id: 7, type: "process", x: 595, y: 245, name: "Tamirhane", action: "Seize Delay Release", resource: "Tamirci", dist: "NORM", val: "20, 4", unit: "dk" },
+            { id: 8, type: "decide", x: 405, y: 245, name: "Duzeldi mi?", dist: "by Chance", val: "80" },
+            { id: 9, type: "dispose", x: 205, y: 245, name: "Trafikten Men" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 4, to: 7, branch: "false" },
+            { from: 7, to: 8, branch: "out" }, { from: 8, to: 3, branch: "out" }, { from: 8, to: 9, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-09-eticaret",
+        mode: "draw",
+        title: "ZOR 09 (Çiz): E-Ticaret Depo (Ağır/Hafif DISC + Sayaç)",
+        text: "<strong>[Zor 09]</strong> E-ticaret deposuna ortalama 3 dakikada bir sipariş düşer. Girişte siparişlerin %35'i Ağır (Tip 1), %65'i Hafif (Tip 2) olarak işaretlenir. Tip 1 olanlar Ağır Paketleme bandına (en az 4, genelde 6, en çok 10 dk), diğerleri Hızlı Paketleme bandına (1 ile 3 dk arası) gönderilir. Paketleme bitince toplam paketlenen kargo sayacı 1 artırılarak sevkiyata çıkar.",
+        hint: "Create (EXPO 3) → Assign 1 (Attribute: Tip=DISC(0.35,1,1.0,2)) → Decide (by Condition: Tip==1) → 2 Process (TRIA 4,6,10 & UNIF 1,3) → Assign 2 (Variable: Kargo+1) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 2, process: 2, decide: 1, dispose: 1 },
+          dists: ["EXPO", "TRIA", "UNIF"],
+          assignTypes: ["Attribute", "Variable"],
+          decideTypes: ["by Condition"],
+          minEdges: 7
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Siparis Gelis", dist: "EXPO", val: "3", unit: "dk" },
+            { id: 2, type: "assign", x: 215, y: 120, name: "Tip Ata", dist: "Attribute", varName: "Tip", val: "DISC(0.35, 1, 1.0, 2)" },
+            { id: 3, type: "decide", x: 405, y: 120, name: "Agir mi?", dist: "by Condition", val: "Tip == 1" },
+            { id: 4, type: "process", x: 605, y: 50, name: "Agir Bant", action: "Seize Delay Release", resource: "AgirEkip", dist: "TRIA", val: "4, 6, 10", unit: "dk" },
+            { id: 5, type: "process", x: 605, y: 195, name: "Hizli Bant", action: "Seize Delay Release", resource: "HizliEkip", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 6, type: "assign", x: 810, y: 120, name: "Kargo +1", dist: "Variable", varName: "KargoSayisi", val: "KargoSayisi + 1" },
+            { id: 7, type: "dispose", x: 1005, y: 120, name: "Sevkiyat" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-10-disklinigi",
+        mode: "draw",
+        title: "ZOR 10 (Çiz): Diş Kliniği (Röntgen + Tedavi + Kasa Ciro)",
+        text: "<strong>[Zor 10]</strong> Diş kliniğine ortalama 12 dakikada bir hasta gelir. Hastaların %60'ı önce röntgen odasına (sabit 4 dk) girer, %40'ı röntgene girmeden devam eder. Ardından tüm hastalar diş hekimi tarafından tedavi edilir (en az 15, genelde 25, en çok 40 dk). Tedavi sonrası herkes kasada 2 ile 4 dk arası ödeme yapar, kasadaki toplam gelir 800 TL artırılarak hasta ayrılır.",
+        hint: "Create (EXPO 12) → Decide (%60) → True: Process Rontgen (Constant 4) → Process Tedavi (TRIA 15,25,40) (False direkt Tedaviye!) → Process Odeme (UNIF 2,4) → Assign (Variable: Kasa+800) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 1, process: 3, decide: 1, dispose: 1 },
+          dists: ["EXPO", "Constant", "TRIA", "UNIF"],
+          assignTypes: ["Variable"],
+          decideTypes: ["by Chance"],
+          minEdges: 7
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 115, name: "Hasta Gelis", dist: "EXPO", val: "12", unit: "dk" },
+            { id: 2, type: "decide", x: 205, y: 115, name: "Rontgen?", dist: "by Chance", val: "60" },
+            { id: 3, type: "process", x: 400, y: 45, name: "Rontgen", action: "Seize Delay Release", resource: "Rontgen", dist: "Constant", val: "4", unit: "dk" },
+            { id: 4, type: "process", x: 595, y: 115, name: "Dis Tedavi", action: "Seize Delay Release", resource: "DisHekimi", dist: "TRIA", val: "15, 25, 40", unit: "dk" },
+            { id: 5, type: "process", x: 785, y: 115, name: "Kasa Odeme", action: "Seize Delay Release", resource: "Kasiyer", dist: "UNIF", val: "2, 4", unit: "dk" },
+            { id: 6, type: "assign", x: 975, y: 115, name: "Ciro +800", dist: "Variable", varName: "Kasa", val: "Kasa + 800" },
+            { id: 7, type: "dispose", x: 1165, y: 115, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 2, to: 4, branch: "false" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-11-akaryakit",
+        mode: "draw",
+        title: "ZOR 11 (Çiz): Akaryakıt İstasyonu (2 Ayrı Pompa + Market)",
+        text: "<strong>[Zor 11]</strong> Benzinliğe ortalama 3 dakikada bir araç gelir. Ayrı kuyruklara sahip 2 yakıt pompasından (Pompa1 ve Pompa2) sırası daha kısa olanı seçer; kuyruklar eşitse Pompa1'e geçer. Yakıt dolumu her iki pompada 2 ile 5 dk arası sürer. Dolum sonrası %40'ı market kasasına (en az 1, genelde 2, en çok 4 dk) uğrayıp çıkar, %60'ı direkt istasyondan ayrılır.",
+        hint: "Create (EXPO 3) → Decide 1 (by Condition: NQ(Pompa1.Queue)<=NQ(Pompa2.Queue)) → Pompa1 & Pompa2 (UNIF 2,5) → Decide 2 (by Chance 40) → True: Process Market (TRIA 1,2,4) → Dispose. False → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 0, process: 3, decide: 2, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA"],
+          decideTypes: ["by Condition", "by Chance"],
+          minEdges: 8
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Arac Gelis", dist: "EXPO", val: "3", unit: "dk" },
+            { id: 2, type: "decide", x: 215, y: 120, name: "Pompa Sec", dist: "by Condition", val: "NQ(Pompa1.Queue) <= NQ(Pompa2.Queue)" },
+            { id: 3, type: "process", x: 420, y: 50, name: "Pompa1", action: "Seize Delay Release", resource: "Pompa1", dist: "UNIF", val: "2, 5", unit: "dk" },
+            { id: 4, type: "process", x: 420, y: 195, name: "Pompa2", action: "Seize Delay Release", resource: "Pompa2", dist: "UNIF", val: "2, 5", unit: "dk" },
+            { id: 5, type: "decide", x: 630, y: 120, name: "Market?", dist: "by Chance", val: "40" },
+            { id: 6, type: "process", x: 830, y: 55, name: "Market Kasa", action: "Seize Delay Release", resource: "Kasiyer", dist: "TRIA", val: "1, 2, 4", unit: "dk" },
+            { id: 7, type: "dispose", x: 1030, y: 125, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 2, to: 4, branch: "false" },
+            { from: 3, to: 5, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }, { from: 5, to: 7, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-12-cagri",
+        mode: "draw",
+        title: "ZOR 12 (Çiz): 2 Seviyeli Çağrı Merkezi + Record",
+        text: "<strong>[Zor 12]</strong> Çağrı merkezine ortalama 2 dakikada bir telefon gelir ve geliş saati kaydedilir. 1. seviye temsilci ortalama 4 dakikada görüşme yapar. Çağrıların %65'i çözülüp toplam bekleme/görüşme süresi (Record) ölçülerek kapanır. %35'i uzman ekibe aktarılır (en az 6, genelde 10, en çok 18 dk). Uzman ekip %90 çözer (normal kapanış), %10 çözemeyip arıza kaydı açarak ayrı çıkıştan sonlandırır.",
+        hint: "Create (EXPO 2) → Assign (Attribute: Gelis=TNOW) → Process Seviye1 (EXPO 4) → Decide 1 (%65) → True: Record (Time Interval) → Dispose 1. False → Process Uzman (TRIA 6,10,18) → Decide 2 (%90 Record'a/Dispose 1'e, %10 Dispose 2 Arıza Kaydı).",
+        expected: {
+          counts: { create: 1, assign: 1, process: 2, decide: 2, record: 1, dispose: 2 },
+          dists: ["EXPO", "TRIA"],
+          assignTypes: ["Attribute"],
+          decideTypes: ["by Chance"],
+          minEdges: 9
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 90, name: "Cagri Gelis", dist: "EXPO", val: "2", unit: "dk" },
+            { id: 2, type: "assign", x: 205, y: 90, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 395, y: 90, name: "Seviye 1", action: "Seize Delay Release", resource: "Temsilci", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 4, type: "decide", x: 585, y: 90, name: "Cozuldu mu?", dist: "by Chance", val: "65" },
+            { id: 5, type: "record", x: 800, y: 90, name: "Sure Kayit", dist: "Time Interval", val: "CagriSuresi" },
+            { id: 6, type: "dispose", x: 995, y: 90, name: "Cozulen Cikis" },
+            { id: 7, type: "process", x: 585, y: 245, name: "Uzman Ekip", action: "Seize Delay Release", resource: "Uzman", dist: "TRIA", val: "6, 10, 18", unit: "dk" },
+            { id: 8, type: "decide", x: 800, y: 245, name: "Uzman Cozdu?", dist: "by Chance", val: "90" },
+            { id: 9, type: "dispose", x: 995, y: 245, name: "Ariza Kaydi" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" },
+            { from: 4, to: 7, branch: "false" }, { from: 7, to: 8, branch: "out" },
+            { from: 8, to: 5, branch: "out" }, { from: 8, to: 9, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-13-ameliyat",
+        mode: "draw",
+        title: "ZOR 13 (Çiz): Ameliyathane (Seize Delay → Delay → Delay Release)",
+        text: "<strong>[Zor 13]</strong> Acil ameliyathaneye ortalama 45 dakikada bir hasta gelir. Ameliyat ekibi hastayı 10 ile 20 dk arası anesteziyle hazırlar (ekip hastayı tutar, bırakmaz). Ardından ameliyat ortalaması 90 dk ve standart sapması 15 dk sürer. Son olarak ekip hastayı uyanma odasına sabit 15 dk'da teslim edip serbest kalır ve hasta çıkış yapar. Kapasite ve 24 saatlik Setup ayarını da giriniz.",
+        hint: "Create (EXPO 45) → Process 1 Hazırlık (Seize Delay, UNIF 10,20) → Process 2 Ameliyat (Delay, NORM 90,15) → Process 3 Teslim (Delay Release, Constant 15) → Dispose + Setup!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, assign: 0, process: 3, decide: 0, dispose: 1 },
+          dists: ["EXPO", "UNIF", "NORM", "Constant"],
+          actions: ["Seize Delay", "Delay", "Delay Release"],
+          minEdges: 4
+        },
+        solution: {
+          setup: { resCap: "AmeliyatEkibi:3", repCount: "10", repLen: "24 Hours", baseTime: "Minutes" },
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 120, name: "Hasta Gelis", dist: "EXPO", val: "45", unit: "dk" },
+            { id: 2, type: "process", x: 245, y: 120, name: "Anestezi", action: "Seize Delay", resource: "AmeliyatEkibi", dist: "UNIF", val: "10, 20", unit: "dk" },
+            { id: 3, type: "process", x: 465, y: 120, name: "Ameliyat", action: "Delay", resource: "", dist: "NORM", val: "90, 15", unit: "dk" },
+            { id: 4, type: "process", x: 685, y: 120, name: "Uyanma Teslim", action: "Delay Release", resource: "AmeliyatEkibi", dist: "Constant", val: "15", unit: "dk" },
+            { id: 5, type: "dispose", x: 895, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-14-kutuphane",
+        mode: "draw",
+        title: "ZOR 14 (Çiz): Kütüphane İade/Ödünç + Kuyruk Terk + Ceza",
+        text: "<strong>[Zor 14]</strong> Kütüphaneye ortalama 4 dakikada bir öğrenci gelir. Danışma kuyruğunda bekleyen 6 kişiden azsa içeri alınır, değilse çıkar. İçeri girenlerin %70'i kitap iade eder (sabit 1 dk) ve çıkar. %30'u yeni kitap ödünç alır (2 ile 5 dk arası); ödünç alanların %20'sinin gecikme cezası çıktığı için ceza kasası 50 TL artırılarak çıkış yapılır.",
+        hint: "Create (EXPO 4) → Decide 1 (by Condition: NQ(...)<6) → False: Terk | True: Decide 2 (%70) → True: Process Iade (Constant 1) → Dispose | False: Process Odunc (UNIF 2,5) → Decide 3 (%20) → True: Assign (Variable: CezaKasa+50) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 1, process: 2, decide: 3, dispose: 2 },
+          dists: ["EXPO", "Constant", "UNIF"],
+          assignTypes: ["Variable"],
+          decideTypes: ["by Condition", "by Chance"],
+          minEdges: 9
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 95, name: "Ogrenci Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "decide", x: 205, y: 95, name: "Kuyruk < 6?", dist: "by Condition", val: "NQ(Iade.Queue) < 6" },
+            { id: 3, type: "dispose", x: 205, y: 245, name: "Terk Etti" },
+            { id: 4, type: "decide", x: 395, y: 95, name: "Iade mi?", dist: "by Chance", val: "70" },
+            { id: 5, type: "process", x: 590, y: 40, name: "Iade", action: "Seize Delay Release", resource: "Gorevli", dist: "Constant", val: "1", unit: "dk" },
+            { id: 6, type: "process", x: 590, y: 180, name: "Odunc Alma", action: "Seize Delay Release", resource: "Gorevli", dist: "UNIF", val: "2, 5", unit: "dk" },
+            { id: 7, type: "decide", x: 785, y: 180, name: "Ceza var mi?", dist: "by Chance", val: "20" },
+            { id: 8, type: "assign", x: 980, y: 180, name: "Ceza +50", dist: "Variable", varName: "CezaKasa", val: "CezaKasa + 50" },
+            { id: 9, type: "dispose", x: 1170, y: 105, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 4, branch: "out" }, { from: 2, to: 3, branch: "false" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 9, branch: "out" },
+            { from: 4, to: 6, branch: "false" }, { from: 6, to: 7, branch: "out" },
+            { from: 7, to: 8, branch: "out" }, { from: 8, to: 9, branch: "out" }, { from: 7, to: 9, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-15-restoran",
+        mode: "draw",
+        title: "ZOR 15 (Çiz): Restoran Paket Servis (Geri Dönüş + Kurye + Record)",
+        text: "<strong>[Zor 15]</strong> Paket servis mutfağına ortalama 5 dakikada bir sipariş düşer ve geliş saati kaydedilir. Aşçı yemeği en az 8, genelde 12, en çok 20 dk'da pişirir. Şef kontrolünde %90 onaylanır ve kurye 10 ile 18 dk arası teslim eder; teslim süresi (Record) ölçülerek sistemden çıkar. %10 yanık/eksik çıkıp tekrar aşçıya geri döner.",
+        hint: "Create (EXPO 5) → Assign (Attribute: Gelis=TNOW) → Process Asci (TRIA 8,12,20) → Decide (%90) → True: Process Kurye (UNIF 10,18) → Record (Time Interval) → Dispose. False → Asci'ya geri ok!",
+        expected: {
+          counts: { create: 1, assign: 1, process: 2, decide: 1, record: 1, dispose: 1 },
+          dists: ["EXPO", "TRIA", "UNIF"],
+          assignTypes: ["Attribute"],
+          decideTypes: ["by Chance"],
+          minEdges: 7
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 100, name: "Siparis Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "assign", x: 205, y: 100, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 395, y: 100, name: "Asci Pisirme", action: "Seize Delay Release", resource: "Asci", dist: "TRIA", val: "8, 12, 20", unit: "dk" },
+            { id: 4, type: "decide", x: 585, y: 100, name: "Sef Onay?", dist: "by Chance", val: "90" },
+            { id: 5, type: "process", x: 785, y: 100, name: "Kurye Teslim", action: "Seize Delay Release", resource: "Kurye", dist: "UNIF", val: "10, 18", unit: "dk" },
+            { id: 6, type: "record", x: 975, y: 100, name: "Teslim Sure", dist: "Time Interval", val: "TeslimSuresi" },
+            { id: 7, type: "dispose", x: 1165, y: 100, name: "Teslim Edildi" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" },
+            { from: 4, to: 3, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-16-pcservis",
+        mode: "draw",
+        title: "ZOR 16 (Çiz): Bilgisayar Teknik Servis (Tip + Garanti + Ciro)",
+        text: "<strong>[Zor 16]</strong> Teknik servise ortalama 20 dakikada bir arızalı laptop gelir. Girişte %50 yazılım (Tip 1), %50 donanım (Tip 2) etiketi verilir. Tip 1 ise teknisyen 15 ile 30 dk arası format/yazılım atar; değilse mühendis en az 30, genelde 45, en çok 75 dk donanım tamiri yapar. Tamir sonrası cihazların %60'ı garanti dışı olduğundan kasaya 600 TL eklenerek çıkış yapılır, %40'ı ücretsiz çıkar.",
+        hint: "Create (EXPO 20) → Assign 1 (Attribute: Tip=DISC(0.5,1,1.0,2)) → Decide 1 (by Condition: Tip==1) → 2 Process (UNIF 15,30 & TRIA 30,45,75) → Decide 2 (by Chance 60) → True: Assign 2 (Variable: Kasa+600) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 2, process: 2, decide: 2, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA"],
+          assignTypes: ["Attribute", "Variable"],
+          decideTypes: ["by Condition", "by Chance"],
+          minEdges: 9
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 120, name: "Laptop Gelis", dist: "EXPO", val: "20", unit: "dk" },
+            { id: 2, type: "assign", x: 205, y: 120, name: "Ariza Tipi", dist: "Attribute", varName: "Tip", val: "DISC(0.5, 1, 1.0, 2)" },
+            { id: 3, type: "decide", x: 395, y: 120, name: "Yazilim mi?", dist: "by Condition", val: "Tip == 1" },
+            { id: 4, type: "process", x: 590, y: 50, name: "Yazilim", action: "Seize Delay Release", resource: "Teknisyen", dist: "UNIF", val: "15, 30", unit: "dk" },
+            { id: 5, type: "process", x: 590, y: 195, name: "Donanim", action: "Seize Delay Release", resource: "Muhendis", dist: "TRIA", val: "30, 45, 75", unit: "dk" },
+            { id: 6, type: "decide", x: 785, y: 120, name: "Ucretli mi?", dist: "by Chance", val: "60" },
+            { id: 7, type: "assign", x: 980, y: 60, name: "Kasa +600", dist: "Variable", varName: "Kasa", val: "Kasa + 600" },
+            { id: 8, type: "dispose", x: 1170, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "false" },
+            { from: 4, to: 6, branch: "out" }, { from: 5, to: 6, branch: "out" },
+            { from: 6, to: 7, branch: "out" }, { from: 7, to: 8, branch: "out" }, { from: 6, to: 8, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-17-noter",
+        mode: "draw",
+        title: "ZOR 17 (Çiz - 40p): Noter İşlemleri (Evrak + İmza + Vezne + Setup)",
+        text: "<strong>[Zor 17]</strong> Notere ortalama 6 dakikada bir vatandaş gelir. Katip evrakı en az 4, genelde 7, en çok 12 dk'da hazırlar. %15 eksik evrak nedeniyle işlemsiz ayrılır. Evrakı tam olanlar notere imza için girer (sabit 2 dk), ardından vezneye geçip 1 ile 3 dk arası ödeme yaparak ayrılır. Kapasiteleri (ör. 3 katip, 1 noter, 1 veznedar) ve 8 saatlik simülasyon ayarını da doldurunuz.",
+        hint: "Create (EXPO 6) → Process Katip (TRIA 4,7,12) → Decide (%85) → False: Eksik Evrak Dispose | True: Process Noter (Constant 2) → Process Vezne (UNIF 1,3) → Dispose + Setup!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, assign: 0, process: 3, decide: 1, dispose: 2 },
+          dists: ["EXPO", "TRIA", "Constant", "UNIF"],
+          decideTypes: ["by Chance"],
+          minEdges: 6
+        },
+        solution: {
+          setup: { resCap: "Katip:3, Noter:1, Veznedar:1", repCount: "10", repLen: "8 Hours", baseTime: "Minutes" },
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 100, name: "Vatandas Gelis", dist: "EXPO", val: "6", unit: "dk" },
+            { id: 2, type: "process", x: 220, y: 100, name: "Katip Evrak", action: "Seize Delay Release", resource: "Katip", dist: "TRIA", val: "4, 7, 12", unit: "dk" },
+            { id: 3, type: "decide", x: 415, y: 100, name: "Evrak Tam?", dist: "by Chance", val: "85" },
+            { id: 4, type: "dispose", x: 415, y: 245, name: "Eksik Evrak" },
+            { id: 5, type: "process", x: 615, y: 100, name: "Noter Imza", action: "Seize Delay Release", resource: "Noter", dist: "Constant", val: "2", unit: "dk" },
+            { id: 6, type: "process", x: 810, y: 100, name: "Vezne", action: "Seize Delay Release", resource: "Veznedar", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 7, type: "dispose", x: 1005, y: 100, name: "Islem Tamam" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 5, branch: "out" }, { from: 3, to: 4, branch: "false" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "zor-18-camasir",
+        mode: "draw",
+        title: "ZOR 18 (Çiz): Çamaşırhane (Yıkama + Kurutma + Leke Geri Dönüş + Ütü)",
+        text: "<strong>[Zor 18]</strong> Çamaşırhaneye ortalama 10 dakikada bir çamaşır poşeti gelir. Önce yıkama makinesinde sabit 30 dk yıkanır, ardından kurutma makinesinde 15 ile 25 dk arası kurutulur. Kontrolde %15 leke çıkmadığı için tekrar yıkama makinesine geri gönderilir. %85 temiz çıkıp ütüye (en az 5, genelde 8, en çok 14 dk) girer, toplam teslim sayacı 1 artırılarak müşteriye verilir.",
+        hint: "Create (EXPO 10) → Process Yikama (Constant 30) → Process Kurutma (UNIF 15,25) → Decide (%85) → True: Process Utu (TRIA 5,8,14) → Assign (Variable: Teslim+1) → Dispose. False → Yikama'ya geri ok!",
+        expected: {
+          counts: { create: 1, assign: 1, process: 3, decide: 1, dispose: 1 },
+          dists: ["EXPO", "Constant", "UNIF", "TRIA"],
+          assignTypes: ["Variable"],
+          decideTypes: ["by Chance"],
+          minEdges: 7
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 100, name: "Poset Gelis", dist: "EXPO", val: "10", unit: "dk" },
+            { id: 2, type: "process", x: 205, y: 100, name: "Yikama", action: "Seize Delay Release", resource: "YikamaMak", dist: "Constant", val: "30", unit: "dk" },
+            { id: 3, type: "process", x: 395, y: 100, name: "Kurutma", action: "Seize Delay Release", resource: "KurutmaMak", dist: "UNIF", val: "15, 25", unit: "dk" },
+            { id: 4, type: "decide", x: 585, y: 100, name: "Temiz mi?", dist: "by Chance", val: "85" },
+            { id: 5, type: "process", x: 785, y: 100, name: "Utu", action: "Seize Delay Release", resource: "Utucu", dist: "TRIA", val: "5, 8, 14", unit: "dk" },
+            { id: 6, type: "assign", x: 975, y: 100, name: "Sayac +1", dist: "Variable", varName: "Teslim", val: "Teslim + 1" },
+            { id: 7, type: "dispose", x: 1165, y: 100, name: "Teslim Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" },
+            { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" },
+            { from: 4, to: 2, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-19-bagaj",
+        mode: "draw",
+        title: "ZOR 19 (Çiz): Havalimanı Bagaj X-Ray (2 Ayrı Bant + Elle Arama)",
+        text: "<strong>[Zor 19]</strong> Valizler ortalama 1 dakikada bir gelir. Ayrı kuyruklu 2 X-Ray bandından (Bant1 ve Bant2) kısa olanına girer (eşitse Bant1, tarama sabit 0.5 dk). Valizlerin %88'i temiz çıkıp uçağa (çıkış) gider. %12'si şüpheli çıkıp elle arama masasına (en az 3, genelde 5, en çok 9 dk) alınır; burada %95 temiz çıkıp uçağa gider, %5 yasaklı madde nedeniyle el konularak ayrı çıkışa yönlendirilir.",
+        hint: "Create (EXPO 1) → Decide 1 (by Condition: NQ(Bant1.Queue)<=NQ(Bant2.Queue)) → Bant1 & Bant2 (Constant 0.5) → Decide 2 (%88 Uçak) → False: Process ElleArama (TRIA 3,5,9) → Decide 3 (%95 Uçak, %5 El Koyma Dispose).",
+        expected: {
+          counts: { create: 1, assign: 0, process: 3, decide: 3, dispose: 2 },
+          dists: ["EXPO", "Constant", "TRIA"],
+          decideTypes: ["by Condition", "by Chance"],
+          minEdges: 10
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 115, name: "Valiz Gelis", dist: "EXPO", val: "1", unit: "dk" },
+            { id: 2, type: "decide", x: 205, y: 115, name: "Bant Sec", dist: "by Condition", val: "NQ(Bant1.Queue) <= NQ(Bant2.Queue)" },
+            { id: 3, type: "process", x: 400, y: 45, name: "Bant1", action: "Seize Delay Release", resource: "XRay1", dist: "Constant", val: "0.5", unit: "dk" },
+            { id: 4, type: "process", x: 400, y: 185, name: "Bant2", action: "Seize Delay Release", resource: "XRay2", dist: "Constant", val: "0.5", unit: "dk" },
+            { id: 5, type: "decide", x: 595, y: 115, name: "Temiz mi?", dist: "by Chance", val: "88" },
+            { id: 6, type: "process", x: 595, y: 260, name: "Elle Arama", action: "Seize Delay Release", resource: "Guvenlik", dist: "TRIA", val: "3, 5, 9", unit: "dk" },
+            { id: 7, type: "decide", x: 800, y: 260, name: "Onay?", dist: "by Chance", val: "95" },
+            { id: 8, type: "dispose", x: 1010, y: 115, name: "Ucaga Gitti" },
+            { id: 9, type: "dispose", x: 1010, y: 260, name: "El Konuldu" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 2, to: 4, branch: "false" },
+            { from: 3, to: 5, branch: "out" }, { from: 4, to: 5, branch: "out" }, { from: 5, to: 8, branch: "out" },
+            { from: 5, to: 6, branch: "false" }, { from: 6, to: 7, branch: "out" },
+            { from: 7, to: 8, branch: "out" }, { from: 7, to: 9, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "zor-20-avm-40p",
+        mode: "draw",
+        title: "ZOR 20 (Çiz - 40p Final): AVM Otopark & Vale Sistemi Tasarla",
+        text: "<strong>[Zor 20 — 40 Puan Final Tasarımı]</strong> Bir AVM otopark ve vale sistemini sıfırdan kurunuz. Parametreleri kendiniz belirleyiniz (araç geliş sıklığı, vale sayısı, bilet/ödeme süreleri). Araçların bir kısmı vale hizmeti alsın (ücret kasa sayacına eklensin), bir kısmı kendi park etsin, çıkışta ödeme yapsın ve sistemde kalış süresi ölçülsün. Tüm kutu özelliklerini, kaynak kapasitelerini ve 12 saatlik çalıştırma ayarını eksiksiz giriniz!",
+        hint: "Create (EXPO) → Assign 1 (Attribute: Gelis=TNOW) → Decide (by Chance) → Process Vale + Assign 2 (Variable: ValeCiro+150) vs Process KendiPark → Process Odeme → Record (Time Interval) → Dispose + Setup (Vale:4, Kasa:2, 12 Hours)!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, assign: 2, process: 3, decide: 1, record: 1, dispose: 1 },
+          dists: ["EXPO"],
+          assignTypes: ["Attribute", "Variable"],
+          decideTypes: ["by Chance"],
+          minEdges: 8
+        },
+        solution: {
+          setup: { resCap: "Vale:4, OtoparkKasa:2", repCount: "10", repLen: "12 Hours", baseTime: "Minutes" },
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 120, name: "Arac Gelis", dist: "EXPO", val: "2", unit: "dk" },
+            { id: 2, type: "assign", x: 205, y: 120, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "decide", x: 395, y: 120, name: "Vale mi?", dist: "by Chance", val: "30" },
+            { id: 4, type: "process", x: 590, y: 50, name: "Vale Park", action: "Seize Delay Release", resource: "Vale", dist: "TRIA", val: "3, 5, 8", unit: "dk" },
+            { id: 5, type: "assign", x: 785, y: 50, name: "Vale +150 TL", dist: "Variable", varName: "ValeCiro", val: "ValeCiro + 150" },
+            { id: 6, type: "process", x: 590, y: 195, name: "Kendi Park", action: "Delay", resource: "", dist: "UNIF", val: "2, 6", unit: "dk" },
+            { id: 7, type: "process", x: 975, y: 120, name: "Cikis Odeme", action: "Seize Delay Release", resource: "OtoparkKasa", dist: "UNIF", val: "1, 2", unit: "dk" },
+            { id: 8, type: "record", x: 1165, y: 120, name: "Kalis Suresi", dist: "Time Interval", val: "AVMKalis" },
+            { id: 9, type: "dispose", x: 1165, y: 245, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }, { from: 5, to: 7, branch: "out" },
+            { from: 3, to: 6, branch: "false" }, { from: 6, to: 7, branch: "out" },
+            { from: 7, to: 8, branch: "out" }, { from: 8, to: 9, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "serbest",
+        mode: "draw",
+        title: "SERBEST MOD: Kendi Sınav Sorunu Çiz & Kağıda Dök",
+        text: "<strong>Serbest Çalışma:</strong> Aklındaki veya hocanın verdiği herhangi bir modeli çiz, üstten <strong>Kağıda Yazılacaklar</strong> butonuna basıp sınav kağıdı formatında özetini al!",
+        hint: "Sağdan sürükle, ok çiz, kutulara tıklayıp Properties doldur.",
+        expected: null,
+        solution: null
+      }
+    ];
+
+    // ========================
+    // DURUM (STATE)
+    // ========================
+    let nodes = [];
+    let edges = [];
+    let nextId = 1;
+    let selectedNodeId = null;
+    let connectingFrom = null;
+    let currentStory = STORIES[0];
+
+    const canvas = document.getElementById("canvas");
+    const edgesSvg = document.getElementById("edgesSvg");
+    const emptyGuide = document.getElementById("emptyGuide");
+    const inspector = document.getElementById("inspector");
+    const storySelect = document.getElementById("storySelect");
+    const storyContent = document.getElementById("storyContent");
+    const storyHint = document.getElementById("storyHint");
+    const feedbackBanner = document.getElementById("feedbackBanner");
+    const modePill = document.getElementById("modePill");
+    const setupBar = document.getElementById("setupBar");
+    const resCapInput = document.getElementById("resCapInput");
+    const repCountInput = document.getElementById("repCountInput");
+    const repLenInput = document.getElementById("repLenInput");
+    const baseTimeInput = document.getElementById("baseTimeInput");
+
+    STORIES.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s.id;
+      opt.textContent = s.title;
+      storySelect.appendChild(opt);
+    });
+
+    function loadStory(id) {
+      if (typeof stopSim === "function") stopSim();
+      currentStory = STORIES.find(s => s.id === id) || STORIES[0];
+      storyContent.innerHTML = currentStory.text;
+      storyHint.textContent = "İpucu: " + currentStory.hint;
+      storyHint.classList.remove("show");
+      document.getElementById("cheatBox").style.display = "none";
+      feedbackBanner.classList.remove("show");
+
+      if (currentStory.mode === "fill") {
+        modePill.textContent = "Mod: Kutu İçi Doldur";
+        modePill.className = "mode-pill mode-fill";
+      } else {
+        modePill.textContent = "Mod: Sıfırdan Çiz";
+        modePill.className = "mode-pill mode-draw";
+      }
+
+      // Setup barı 40p sorularda otomatik aç
+      resCapInput.value = "";
+      repCountInput.value = "";
+      repLenInput.value = "";
+      baseTimeInput.value = "Minutes";
+      if (currentStory.requireSetup) setupBar.classList.add("show");
+      else setupBar.classList.remove("show");
+
+      if (currentStory.initial) {
+        nodes = JSON.parse(JSON.stringify(currentStory.initial.nodes));
+        edges = JSON.parse(JSON.stringify(currentStory.initial.edges));
+        nextId = Math.max(1, ...nodes.map(n => n.id)) + 1;
+        const firstEmpty = nodes.find(n => n.needsFill);
+        selectedNodeId = firstEmpty ? firstEmpty.id : null;
+      } else {
+        nodes = [];
+        edges = [];
+        nextId = 1;
+        selectedNodeId = null;
+      }
+      connectingFrom = null;
+      renderAll();
+    }
+
+    storySelect.addEventListener("change", e => loadStory(e.target.value));
+    document.getElementById("hintBtn").addEventListener("click", () => {
+      storyHint.classList.toggle("show");
+      const cb = document.getElementById("cheatBox");
+      cb.style.display = storyHint.classList.contains("show") ? "block" : "none";
+    });
+    document.getElementById("setupToggleBtn").addEventListener("click", () => setupBar.classList.toggle("show"));
+    document.getElementById("fbClose").addEventListener("click", () => feedbackBanner.classList.remove("show"));
+
+    // ========================
+    // ŞEKİL SVG ÜRETİCİ
+    // ========================
+    function getNodeSvg(type) {
+      if (type === "create") {
+        return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><polygon points="4,8 134,8 158,36 134,64 4,64" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/></svg>`;
+      }
+      if (type === "assign") {
+        return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><rect x="4" y="8" width="154" height="56" rx="6" fill="#1e293b" stroke="#a78bfa" stroke-width="2.5"/></svg>`;
+      }
+      if (type === "process") {
+        return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><line x1="24" y1="6" x2="138" y2="6" stroke="#fbbf24" stroke-width="2.2"/><line x1="138" y1="1" x2="138" y2="11" stroke="#fbbf24" stroke-width="2.2"/><rect x="4" y="15" width="154" height="52" rx="6" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5"/></svg>`;
+      }
+      if (type === "decide") {
+        return `<svg class="node-shape" width="162" height="78" viewBox="0 0 162 78"><polygon points="81,4 158,39 81,74 4,39" fill="#1e293b" stroke="#f472b6" stroke-width="2.5"/></svg>`;
+      }
+      if (type === "record") {
+        return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><rect x="4" y="8" width="154" height="56" rx="6" fill="#1e293b" stroke="#2dd4bf" stroke-width="2.5"/><line x1="20" y1="55" x2="142" y2="55" stroke="#2dd4bf" stroke-width="1.6" stroke-dasharray="5 3"/></svg>`;
+      }
+      return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><polygon points="4,8 136,8 158,36 136,64 4,64 18,36" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/></svg>`;
+    }
+
+    function defaultNode(type, x, y) {
+      const defaults = {
+        create: { name: "Giris", dist: "EXPO", val: "5", unit: "dk", resource: "" },
+        assign: { name: "Assign", dist: "Attribute", varName: "GelisZamani", val: "TNOW", unit: "" },
+        process: { name: "Islem", action: "Seize Delay Release", dist: "UNIF", val: "2, 5", unit: "dk", resource: "Calisan" },
+        decide: { name: "Karar?", dist: "by Chance", val: "80", unit: "" },
+        record: { name: "Record", dist: "Time Interval", varName: "GelisZamani", val: "GecisSuresi", unit: "" },
+        dispose: { name: "Cikis", dist: "", val: "", unit: "" }
+      };
+      return { id: nextId++, type, x, y, ...defaults[type] };
+    }
+
+    function getNodeSubtitle(n) {
+      if (n.needsFill && !String(n.val || "").trim()) return "⚠ TIKLA & DOLDUR";
+      if (n.type === "create") return `${n.dist}(${n.val}) ${n.unit || ""}`;
+      if (n.type === "assign") return `${n.dist}: ${n.varName ? n.varName + "=" : ""}${n.val}`;
+      if (n.type === "process") return `${n.action === "Delay" ? "Delay" : (n.resource || n.action)} | ${n.dist}(${n.val})`;
+      if (n.type === "decide") return n.dist === "by Chance" ? `True %${n.val}` : n.val;
+      if (n.type === "record") return `${n.dist}: ${n.val}`;
+      return "Sistemden Cikis";
+    }
+
+    // ========================
+    // RENDER
+    // ========================
+    function renderAll() {
+      emptyGuide.style.display = nodes.length === 0 ? "block" : "none";
+      canvas.querySelectorAll(".node").forEach(el => el.remove());
+
+      nodes.forEach(n => {
+        const isUnfilled = n.needsFill && !String(n.val || "").trim();
+        const el = document.createElement("div");
+        el.className = "node" + (n.id === selectedNodeId ? " selected" : "") + (isUnfilled ? " needs-fill" : "");
+        el.style.left = n.x + "px";
+        el.style.top = n.y + "px";
+        el.dataset.id = n.id;
+
+        el.innerHTML = `
+          ${getNodeSvg(n.type)}
+          ${n.needsFill ? `<div class="node-badge">${isUnfilled ? "DOLDUR" : "DOLDURULDU"}</div>` : ""}
+          <div class="node-label">
+            <div class="node-title">${escapeHtml(n.name)}</div>
+            <div class="node-sub ${isUnfilled ? "empty-val" : ""}">${escapeHtml(getNodeSubtitle(n))}</div>
+          </div>
+          ${n.type !== "create" ? '<div class="port port-in" title="Giriş"></div>' : ""}
+          ${n.type !== "dispose" ? `<div class="port port-out ${connectingFrom && connectingFrom.nodeId === n.id && connectingFrom.branch === 'out' ? 'connecting' : ''}" title="${n.type === 'decide' ? 'True (Evet) Çıkışı' : 'Çıkış — Ok çekmek için tıkla'}"></div>` : ""}
+          ${n.type === "decide" ? `<div class="port port-false ${connectingFrom && connectingFrom.nodeId === n.id && connectingFrom.branch === 'false' ? 'connecting' : ''}" title="False (Hayır) Çıkışı"></div>` : ""}
+        `;
+
+        el.addEventListener("mousedown", e => {
+          if (e.target.classList.contains("port")) return;
+          if (connectingFrom && connectingFrom.nodeId !== n.id && n.type !== "create") {
+            addEdge(connectingFrom.nodeId, n.id, connectingFrom.branch);
+            connectingFrom = null;
+            renderAll();
+            return;
+          }
+          selectNode(n.id);
+          const startX = e.clientX, startY = e.clientY, origX = n.x, origY = n.y;
+          function onMove(ev) {
+            n.x = Math.max(10, origX + (ev.clientX - startX));
+            n.y = Math.max(10, origY + (ev.clientY - startY));
+            el.style.left = n.x + "px";
+            el.style.top = n.y + "px";
+            renderEdges();
+          }
+          function onUp() {
+            window.removeEventListener("mousemove", onMove);
+            window.removeEventListener("mouseup", onUp);
+          }
+          window.addEventListener("mousemove", onMove);
+          window.addEventListener("mouseup", onUp);
+        });
+
+        const outPort = el.querySelector(".port-out");
+        if (outPort) outPort.addEventListener("click", e => { e.stopPropagation(); connectingFrom = { nodeId: n.id, branch: "out" }; renderAll(); });
+        const falsePort = el.querySelector(".port-false");
+        if (falsePort) falsePort.addEventListener("click", e => { e.stopPropagation(); connectingFrom = { nodeId: n.id, branch: "false" }; renderAll(); });
+        const inPort = el.querySelector(".port-in");
+        if (inPort) inPort.addEventListener("click", e => {
+          e.stopPropagation();
+          if (connectingFrom && connectingFrom.nodeId !== n.id) {
+            addEdge(connectingFrom.nodeId, n.id, connectingFrom.branch);
+            connectingFrom = null;
+            renderAll();
+          }
+        });
+
+        canvas.appendChild(el);
+      });
+
+      renderEdges();
+      renderInspector();
+    }
+
+    function addEdge(from, to, branch) {
+      if (edges.some(e => e.from === from && e.to === to && e.branch === branch)) return;
+      edges.push({ from, to, branch });
+    }
+
+    function renderEdges() {
+      edgesSvg.querySelectorAll("g.edge-group").forEach(g => g.remove());
+      edges.forEach((edge, idx) => {
+        const a = nodes.find(n => n.id === edge.from);
+        const b = nodes.find(n => n.id === edge.to);
+        if (!a || !b) return;
+        const aH = a.type === "decide" ? 78 : 72;
+        const bH = b.type === "decide" ? 78 : 72;
+
+        let x1 = a.x + 162, y1 = a.y + aH / 2;
+        if (edge.branch === "false") { x1 = a.x + 81; y1 = a.y + aH; }
+        const x2 = b.x, y2 = b.y + bH / 2;
+
+        let d = "";
+        if (x2 >= x1 - 10 && edge.branch !== "false") {
+          const mx = (x1 + x2) / 2;
+          d = `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+        } else if (edge.branch === "false") {
+          const midY = Math.max(y1 + 26, y2);
+          d = x2 >= x1
+            ? `M ${x1} ${y1} L ${x1} ${y2} L ${x2} ${y2}`
+            : `M ${x1} ${y1} L ${x1} ${midY} L ${x2 - 22} ${midY} L ${x2 - 22} ${y2} L ${x2} ${y2}`;
+        } else {
+          // Üst satırdan alt satırın başına veya geriye dönüş oku
+          const midY = (a.y + aH + b.y) / 2;
+          if (b.y > a.y + 80) {
+            d = `M ${x1} ${y1} L ${x1 + 20} ${y1} L ${x1 + 20} ${midY} L ${x2 - 22} ${midY} L ${x2 - 22} ${y2} L ${x2} ${y2}`;
+          } else {
+            const loopY = Math.max(a.y + aH, b.y + bH) + 36;
+            d = `M ${x1} ${y1} L ${x1 + 18} ${y1} L ${x1 + 18} ${loopY} L ${x2 - 20} ${loopY} L ${x2 - 20} ${y2} L ${x2} ${y2}`;
+          }
+        }
+
+        const isDecide = a.type === "decide";
+        const color = edge.branch === "false" ? "#f59e0b" : (isDecide ? "#22c55e" : "#94a3b8");
+        const marker = edge.branch === "false" ? "url(#arrow-false)" : (isDecide ? "url(#arrow-true)" : "url(#arrow-normal)");
+
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("class", "edge-group");
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d); path.setAttribute("fill", "none");
+        path.setAttribute("stroke", color); path.setAttribute("stroke-width", "2.4");
+        path.setAttribute("marker-end", marker);
+
+        const hit = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hit.setAttribute("d", d); hit.setAttribute("fill", "none");
+        hit.setAttribute("stroke", "transparent"); hit.setAttribute("stroke-width", "14");
+        hit.setAttribute("class", "edge-hit");
+        hit.addEventListener("click", () => { edges.splice(idx, 1); renderEdges(); });
+
+        g.appendChild(path); g.appendChild(hit);
+        if (isDecide) {
+          const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          txt.setAttribute("x", edge.branch === "false" ? x1 + 24 : x1 + 20);
+          txt.setAttribute("y", edge.branch === "false" ? y1 + 18 : y1 - 8);
+          txt.setAttribute("fill", color); txt.setAttribute("font-size", "11"); txt.setAttribute("font-weight", "700");
+          txt.textContent = edge.branch === "false" ? "False" : "True";
+          g.appendChild(txt);
+        }
+        edgesSvg.appendChild(g);
+      });
+    }
+
+    // ========================
+    // ALT ÖZELLİK DÜZENLEYİCİ
+    // ========================
+    function selectNode(id) { selectedNodeId = id; renderAll(); }
+
+    function renderInspector() {
+      const n = nodes.find(x => x.id === selectedNodeId);
+      if (!n) {
+        inspector.innerHTML = `<span class="inspector-empty">${connectingFrom ? 'Şimdi bağlamak istediğin kutuya tıkla (iptal için boşluğa tıkla).' : 'İçini doldurmak için sahnedeki bir kutuya tıkla. (Sarı DOLDUR etiketli kutuları doldurup Kontrol Et\'e bas!)'}</span>`;
+        return;
+      }
+
+      let extra = "";
+      let chipsHtml = "";
+
+      if (n.type === "create") {
+        extra = `
+          <div class="field"><label>Dağılım</label>
+            <select id="fDist">
+              <option value="EXPO" ${n.dist === "EXPO" ? "selected" : ""}>EXPO (Üstel)</option>
+              <option value="Constant" ${n.dist === "Constant" ? "selected" : ""}>Constant (Sabit)</option>
+              <option value="UNIF" ${n.dist === "UNIF" ? "selected" : ""}>UNIF (Uniform)</option>
+              <option value="TRIA" ${n.dist === "TRIA" ? "selected" : ""}>TRIA (Üçgen)</option>
+            </select>
+          </div>
+          <div class="field"><label>Değer</label><input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:90px" placeholder="ör. 1" /></div>
+          <div class="field"><label>Birim</label>
+            <select id="fUnit">
+              <option value="dk" ${n.unit === "dk" ? "selected" : ""}>Dakika</option>
+              <option value="saat" ${n.unit === "saat" ? "selected" : ""}>Saat</option>
+            </select>
+          </div>`;
+      } else if (n.type === "assign") {
+        extra = `
+          <div class="field"><label>Type</label>
+            <select id="fDist">
+              <option value="Attribute" ${n.dist === "Attribute" ? "selected" : ""}>Attribute (Bileklik)</option>
+              <option value="Variable" ${n.dist === "Variable" ? "selected" : ""}>Variable (Duvar Tabelası)</option>
+              <option value="Picture" ${n.dist === "Picture" ? "selected" : ""}>Entity Picture</option>
+              <option value="EntityType" ${n.dist === "EntityType" ? "selected" : ""}>Entity Type</option>
+            </select>
+          </div>
+          <div class="field"><label>${n.dist === "Variable" ? "Variable Name" : "Attribute Name"}</label>
+            <input id="fVarName" type="text" value="${escapeHtml(n.varName || "")}" style="width:135px" placeholder="ör. GelisZamani" />
+          </div>
+          <div class="field"><label>New Value</label>
+            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:230px" placeholder="ör. TNOW veya Toplam / Adet" />
+          </div>`;
+        chipsHtml = "";
+      } else if (n.type === "process") {
+        extra = `
+          <div class="field"><label>Action</label>
+            <select id="fAction">
+              <option value="Seize Delay Release" ${n.action === "Seize Delay Release" ? "selected" : ""}>Seize Delay Release</option>
+              <option value="Seize Delay" ${n.action === "Seize Delay" ? "selected" : ""}>Seize Delay (Tut, Bırakma)</option>
+              <option value="Delay" ${n.action === "Delay" ? "selected" : ""}>Delay (Sadece Süre)</option>
+              <option value="Delay Release" ${n.action === "Delay Release" ? "selected" : ""}>Delay Release (İşle &amp; Bırak)</option>
+            </select>
+          </div>
+          <div class="field"><label>Resource (Kaynak)</label>
+            <input id="fRes" type="text" value="${escapeHtml(n.resource || "")}" style="width:120px" placeholder="ör. Veznedar" />
+          </div>
+          <div class="field"><label>Delay Type</label>
+            <select id="fDist">
+              <option value="UNIF" ${n.dist === "UNIF" ? "selected" : ""}>UNIF (2 sayı)</option>
+              <option value="TRIA" ${n.dist === "TRIA" ? "selected" : ""}>TRIA (3 sayı)</option>
+              <option value="EXPO" ${n.dist === "EXPO" ? "selected" : ""}>EXPO (Ortalama)</option>
+              <option value="Constant" ${n.dist === "Constant" ? "selected" : ""}>Constant (Sabit)</option>
+              <option value="NORM" ${n.dist === "NORM" ? "selected" : ""}>NORM (Ort, SS)</option>
+            </select>
+          </div>
+          <div class="field"><label>Değer</label><input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:95px" placeholder="ör. 60, 15" /></div>
+          <div class="field"><label>Birim</label>
+            <select id="fUnit">
+              <option value="dk" ${n.unit === "dk" ? "selected" : ""}>Dakika</option>
+              <option value="saat" ${n.unit === "saat" ? "selected" : ""}>Saat</option>
+            </select>
+          </div>`;
+      } else if (n.type === "decide") {
+        extra = `
+          <div class="field"><label>Type</label>
+            <select id="fDist">
+              <option value="by Chance" ${n.dist === "by Chance" ? "selected" : ""}>2-way by Chance (%)</option>
+              <option value="by Condition" ${n.dist === "by Condition" ? "selected" : ""}>2-way by Condition (Koşul)</option>
+            </select>
+          </div>
+          <div class="field"><label>${n.dist === "by Chance" ? "Percent True (%)" : "Koşul (Condition)"}</label>
+            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:140px" placeholder="${n.dist === 'by Chance' ? 'ör. 70' : 'ör. Tip == 1'}" />
+          </div>`;
+      } else if (n.type === "record") {
+        extra = `
+          <div class="field"><label>Record Type</label>
+            <select id="fDist">
+              <option value="Time Interval" ${n.dist === "Time Interval" ? "selected" : ""}>Time Interval (Süre Ölç)</option>
+              <option value="Count" ${n.dist === "Count" ? "selected" : ""}>Count (Sayaç)</option>
+            </select>
+          </div>
+          <div class="field"><label>Tally / Counter Adı</label>
+            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:150px" placeholder="ör. GecisSuresi" />
+          </div>`;
+      }
+
+      inspector.innerHTML = `
+        <div class="inspector-row">
+          <div class="field"><label>Kutu Adı</label><input id="fName" type="text" value="${escapeHtml(n.name)}" style="width:130px" /></div>
+          ${extra}
+          <button id="delNodeBtn" class="danger" style="margin-left:auto;">Kutuyu Sil</button>
+        </div>
+        ${chipsHtml}
+      `;
+
+      document.getElementById("fName").addEventListener("input", e => { n.name = e.target.value; updateNodeText(n); });
+      const fDist = document.getElementById("fDist");
+      if (fDist) fDist.addEventListener("change", e => { n.dist = e.target.value; renderAll(); });
+      const fAction = document.getElementById("fAction");
+      if (fAction) fAction.addEventListener("change", e => { n.action = e.target.value; updateNodeText(n); });
+      const fVarName = document.getElementById("fVarName");
+      if (fVarName) fVarName.addEventListener("input", e => { n.varName = e.target.value; updateNodeText(n); });
+      const fVal = document.getElementById("fVal");
+      if (fVal) fVal.addEventListener("input", e => { n.val = e.target.value; updateNodeText(n); });
+      const fUnit = document.getElementById("fUnit");
+      if (fUnit) fUnit.addEventListener("change", e => { n.unit = e.target.value; updateNodeText(n); });
+      const fRes = document.getElementById("fRes");
+      if (fRes) fRes.addEventListener("input", e => { n.resource = e.target.value; updateNodeText(n); });
+
+      inspector.querySelectorAll("button.chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          n.val = btn.dataset.ins;
+          renderAll();
+        });
+      });
+
+      document.getElementById("delNodeBtn").addEventListener("click", () => {
+        nodes = nodes.filter(x => x.id !== n.id);
+        edges = edges.filter(e => e.from !== n.id && e.to !== n.id);
+        selectedNodeId = null;
+        renderAll();
+      });
+    }
+
+    function updateNodeText(n) {
+      const el = canvas.querySelector(`.node[data-id="${n.id}"]`);
+      if (!el) return;
+      el.querySelector(".node-title").textContent = n.name;
+      const sub = el.querySelector(".node-sub");
+      sub.textContent = getNodeSubtitle(n);
+      const isUnfilled = n.needsFill && !String(n.val || "").trim();
+      sub.classList.toggle("empty-val", isUnfilled);
+      el.classList.toggle("needs-fill", isUnfilled);
+      const badge = el.querySelector(".node-badge");
+      if (badge) badge.textContent = isUnfilled ? "DOLDUR" : "DOLDURULDU";
+    }
+
+    // ========================
+    // SÜRÜKLE-BIRAK
+    // ========================
+    document.querySelectorAll(".palette-item").forEach(item => {
+      item.addEventListener("dragstart", e => e.dataTransfer.setData("text/plain", item.dataset.type));
+      item.addEventListener("click", () => {
+        const offset = (nodes.length % 4) * 35;
+        const n = defaultNode(item.dataset.type, 45 + (nodes.length * 175) % 880, 75 + offset);
+        nodes.push(n);
+        selectedNodeId = n.id;
+        renderAll();
+      });
+    });
+
+    const canvasWrap = document.getElementById("canvasWrap");
+    canvasWrap.addEventListener("dragover", e => e.preventDefault());
+    canvasWrap.addEventListener("drop", e => {
+      e.preventDefault();
+      const type = e.dataTransfer.getData("text/plain");
+      if (!type) return;
+      const rect = canvas.getBoundingClientRect();
+      const n = defaultNode(type, Math.max(10, e.clientX - rect.left - 81), Math.max(10, e.clientY - rect.top - 36));
+      nodes.push(n);
+      selectedNodeId = n.id;
+      renderAll();
+    });
+
+    canvas.addEventListener("mousedown", e => {
+      if (e.target === canvas || e.target === edgesSvg) {
+        selectedNodeId = null;
+        connectingFrom = null;
+        renderAll();
+      }
+    });
+
+    // ========================
+    // KONTROL ET (HER İKİ SINAV MODU İÇİN)
+    // ========================
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      const list = document.getElementById("fbList");
+      const scoreEl = document.getElementById("fbScore");
+      list.innerHTML = "";
+
+      // MOD 1: KUTU İÇİ DOLDURMA (Gemi Sorusu Tarzı)
+      if (currentStory.mode === "fill" && currentStory.fillChecks) {
+        let pts = 0;
+        const maxPts = currentStory.fillChecks.length * 25;
+        const msgs = [];
+
+        currentStory.fillChecks.forEach(chk => {
+          const n = nodes.find(x => x.id === chk.nodeId);
+          if (!n) {
+            msgs.push(`<li class="fb-err">✗ <strong>${chk.label}</strong> kutusunu silmişsin!</li>`);
+            return;
+          }
+          const valLow = String(n.val || "").toLowerCase();
+          let ok = true;
+          if (chk.mustDist && n.dist !== chk.mustDist) ok = false;
+          if (chk.mustAction && n.action !== chk.mustAction) ok = false;
+          if (chk.valIncludes) {
+            chk.valIncludes.forEach(token => {
+              if (!valLow.includes(token)) ok = false;
+            });
+          }
+          if (ok) {
+            pts += 25;
+            msgs.push(`<li class="fb-ok">✓ <strong>${chk.label}</strong> doğru doldurulmuş!</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ <strong>${chk.label}:</strong> ${chk.tip}</li>`);
+          }
+        });
+
+        const finalScore = Math.round((pts / Math.max(1, maxPts)) * 100);
+        scoreEl.textContent = `Puan: ${finalScore} / 100`;
+        scoreEl.style.color = finalScore >= 80 ? "#22c55e" : (finalScore >= 50 ? "#f59e0b" : "#ef4444");
+        list.innerHTML = msgs.join("");
+        feedbackBanner.classList.add("show");
+        return;
+      }
+
+      // SERBEST MOD
+      if (!currentStory.expected) {
+        scoreEl.textContent = "Serbest Mod";
+        scoreEl.style.color = "var(--create)";
+        list.innerHTML = `<li class="fb-tip">${nodes.length} kutu ve ${edges.length} ok çizdin. Üstteki 'Kağıda Yazılacaklar' ile özetini görebilirsin!</li>`;
+        feedbackBanner.classList.add("show");
+        return;
+      }
+
+      // MOD 2: SIFIRDAN ÇİZ + SETUP (40p Banka Tarzı)
+      const exp = currentStory.expected;
+      let points = 0, maxPoints = 0;
+      const msgs = [];
+
+      ["create", "assign", "process", "decide", "record", "dispose"].forEach(t => {
+        const want = exp.counts[t] || 0;
+        const got = nodes.filter(n => n.type === t).length;
+        if (want > 0 || got > 0) {
+          maxPoints += 15;
+          const flexible = currentStory.id === "banka-40p" || currentStory.id === "zor-20-avm-40p";
+          if (got === want || (t === "dispose" && got >= want) || (flexible && got >= want)) {
+            points += 15;
+            msgs.push(`<li class="fb-ok">✓ <strong>${t.toUpperCase()}</strong> sayısı uygun (${got}).</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ <strong>${t.toUpperCase()}</strong>: ${want} tane olmalı (sende ${got}).</li>`);
+          }
+        }
+      });
+
+      if (exp.actions) {
+        exp.actions.forEach(act => {
+          maxPoints += 10;
+          if (nodes.some(n => n.type === "process" && n.action === act)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ Process Action → <strong>${act}</strong> doğru kullanılmış.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ Process kutularından birinde Action = <strong>${act}</strong> olmalı!</li>`);
+          }
+        });
+      }
+
+      if (exp.dists) {
+        exp.dists.forEach(d => {
+          maxPoints += 10;
+          if (nodes.some(n => (n.type === "create" || n.type === "process") && n.dist === d)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ <strong>${d}</strong> dağılımı kullanılmış.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ <strong>${d}</strong> dağılımı eksik.</li>`);
+          }
+        });
+      }
+
+      if (exp.assignTypes) {
+        exp.assignTypes.forEach(at => {
+          maxPoints += 10;
+          if (nodes.some(n => n.type === "assign" && n.dist === at)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ Assign → <strong>${at}</strong> doğru.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ Assign içinde <strong>${at}</strong> seçmelisin.</li>`);
+          }
+        });
+      }
+
+      if (exp.decideTypes) {
+        exp.decideTypes.forEach(dt => {
+          maxPoints += 10;
+          if (nodes.some(n => n.type === "decide" && n.dist === dt)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ Decide → <strong>${dt}</strong> doğru.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ Decide tipini <strong>${dt}</strong> yapmalısın.</li>`);
+          }
+        });
+      }
+
+      maxPoints += 15;
+      if (edges.length >= exp.minEdges) {
+        points += 15; msgs.push(`<li class="fb-ok">✓ Bağlantı okları tamam (${edges.length}).</li>`);
+      } else {
+        msgs.push(`<li class="fb-err">✗ Eksik ok var (en az ${exp.minEdges} olmalı, sende ${edges.length}).</li>`);
+      }
+
+      // 40p Sorularda Kaynak Kapasitesi ve Run Setup Kontrolü!
+      if (currentStory.requireSetup) {
+        maxPoints += 20;
+        const hasRes = resCapInput.value.trim().length > 2;
+        const hasRun = repCountInput.value.trim().length > 0 && repLenInput.value.trim().length > 0;
+        if (hasRes && hasRun) {
+          points += 20;
+          msgs.push(`<li class="fb-ok">✓ Resource Kapasitesi ve Run Setup ayarları doldurulmuş (Tam puanlık!).</li>`);
+        } else {
+          msgs.push(`<li class="fb-err">✗ Üstteki <strong>Kaynak &amp; Run Setup</strong> çubuğuna çalışan kapasitesi (ör. Veznedar:2) ve simülasyon süresini (ör. 10 tekrar, 8 Hours) mutlaka yaz!</li>`);
+        }
+      }
+
+      const finalScore = Math.round((points / Math.max(1, maxPoints)) * 100);
+      scoreEl.textContent = `Puan: ${finalScore} / 100`;
+      scoreEl.style.color = finalScore >= 80 ? "#22c55e" : (finalScore >= 50 ? "#f59e0b" : "#ef4444");
+      list.innerHTML = msgs.join("");
+      feedbackBanner.classList.add("show");
+    });
+
+    // ========================
+    // KAĞIDA YAZILACAKLAR (PROPERTIES ÖZETİ)
+    // ========================
+    const paperModal = document.getElementById("paperModal");
+    const paperBody = document.getElementById("paperBody");
+    document.getElementById("paperBtn").addEventListener("click", () => {
+      if (nodes.length === 0) {
+        paperBody.textContent = "Sahne şu an boş. Önce kutuları ekle veya Çözümü Göster'e bas!";
+      } else {
+        const lines = ["=== KAĞIT SINAVI PROPERTIES ÖZETİ ===\n"];
+        nodes.forEach((n, i) => {
+          lines.push(`${i + 1}. [${n.type.toUpperCase()}] ${n.name}`);
+          if (n.type === "create") {
+            lines.push(`   - Time Between Arrivals: ${n.dist}(${n.val}) ${n.unit || "dk"}`);
+            lines.push(`   - Entities per Arrival: 1`);
+          } else if (n.type === "assign") {
+            lines.push(`   - Type: ${n.dist}`);
+            lines.push(`   - Name: ${n.varName || "(isim yaz)"}`);
+            lines.push(`   - New Value: ${n.val || "(değer yaz)"}`);
+          } else if (n.type === "process") {
+            lines.push(`   - Action: ${n.action}`);
+            if (n.action !== "Delay") lines.push(`   - Resource: ${n.resource || "(kaynak yaz)"} (Qty: 1)`);
+            lines.push(`   - Delay: ${n.dist}(${n.val}) ${n.unit || "dk"}`);
+          } else if (n.type === "decide") {
+            lines.push(`   - Type: 2-way ${n.dist}`);
+            lines.push(`   - ${n.dist === "by Chance" ? "Percent True: %" + n.val : "Condition: " + n.val}`);
+          } else if (n.type === "record") {
+            lines.push(`   - Type: ${n.dist} | Name: ${n.val}`);
+          } else if (n.type === "dispose") {
+            lines.push(`   - Record Entity Statistics: [✓] İşaretli`);
+          }
+          lines.push("");
+        });
+        if (resCapInput.value.trim() || repLenInput.value.trim()) {
+          lines.push("=== RESOURCE & RUN SETUP ===");
+          if (resCapInput.value.trim()) lines.push(`- Resource Capacities: ${resCapInput.value.trim()}`);
+          if (repCountInput.value.trim()) lines.push(`- Number of Replications: ${repCountInput.value.trim()}`);
+          if (repLenInput.value.trim()) lines.push(`- Replication Length: ${repLenInput.value.trim()}`);
+          lines.push(`- Base Time Units: ${baseTimeInput.value}`);
+        }
+        paperBody.textContent = lines.join("\n");
+      }
+      paperModal.classList.add("show");
+    });
+    document.getElementById("paperClose").addEventListener("click", () => paperModal.classList.remove("show"));
+    paperModal.addEventListener("click", e => { if (e.target === paperModal) paperModal.classList.remove("show"); });
+
+    // ========================
+    // ÇÖZÜMÜ GÖSTER & SIFIRLA
+    // ========================
+    document.getElementById("solveBtn").addEventListener("click", () => {
+      if (!currentStory.solution) return;
+      nodes = JSON.parse(JSON.stringify(currentStory.solution.nodes));
+      edges = JSON.parse(JSON.stringify(currentStory.solution.edges));
+      if (currentStory.solution.setup) {
+        const s = currentStory.solution.setup;
+        resCapInput.value = s.resCap || "";
+        repCountInput.value = s.repCount || "";
+        repLenInput.value = s.repLen || "";
+        baseTimeInput.value = s.baseTime || "Minutes";
+        setupBar.classList.add("show");
+      }
+      nextId = Math.max(1, ...nodes.map(n => n.id)) + 1;
+      selectedNodeId = null;
+      connectingFrom = null;
+      feedbackBanner.classList.remove("show");
+      renderAll();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => loadStory(currentStory.id));
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    // ====================================================
+    // CANLI ARENA SİMÜLASYON MOTORU (▶ ÇALIŞTIR + RAPOR)
+    // ====================================================
+    const simRunBtn = document.getElementById("simRunBtn");
+    const simHud = document.getElementById("simHud");
+    const simLayer = document.getElementById("simLayer");
+    const simClockEl = document.getElementById("simClock");
+    const simInEl = document.getElementById("simIn");
+    const simOutEl = document.getElementById("simOut");
+    const reportModal = document.getElementById("reportModal");
+    const reportBody = document.getElementById("reportBody");
+
+    let simState = null;
+    let simRaf = null;
+    let simSpeed = 1;
+
+    function parseSimDurationMin() {
+      const txt = (repLenInput.value || "").trim().toLowerCase();
+      if (!txt) return 480; // varsayılan 8 saat = 480 dk
+      const num = parseFloat(txt);
+      if (isNaN(num) || num <= 0) return 480;
+      if (txt.includes("day") || txt.includes("gün")) return num * 1440;
+      if (txt.includes("hour") || txt.includes("saat") || txt.includes("sa")) return num * 60;
+      return num;
+    }
+
+    function parseCapacities() {
+      const caps = {};
+      const raw = (resCapInput.value || "").trim();
+      if (raw) {
+        raw.split(",").forEach(part => {
+          const [k, v] = part.split(":");
+          if (k && v && !isNaN(parseInt(v, 10))) {
+            caps[k.trim().toLowerCase()] = Math.max(1, parseInt(v, 10));
+          }
+        });
+      }
+      return caps;
+    }
+
+    function sampleDist(dist, valStr, unit) {
+      const nums = String(valStr || "").match(/-?\d+(\.\d+)?/g)?.map(Number) || [3];
+      let d = 3;
+      if (dist === "Constant") {
+        d = nums[0] || 3;
+      } else if (dist === "EXPO") {
+        const m = nums[0] || 5;
+        d = -Math.log(Math.max(1e-9, Math.random())) * m;
+      } else if (dist === "UNIF") {
+        const a = nums[0] || 1, b = nums[1] !== undefined ? nums[1] : a + 3;
+        d = a + Math.random() * Math.max(0.01, b - a);
+      } else if (dist === "TRIA") {
+        const a = nums[0] || 1, m = nums[1] !== undefined ? nums[1] : a + 2, b = nums[2] !== undefined ? nums[2] : m + 3;
+        const lo = Math.min(a, m, b), hi = Math.max(a, m, b);
+        const mid = Math.min(hi, Math.max(lo, m));
+        const u = Math.random();
+        const f = hi > lo ? (mid - lo) / (hi - lo) : 0.5;
+        d = u < f ? lo + Math.sqrt(u * (hi - lo) * (mid - lo)) : hi - Math.sqrt((1 - u) * (hi - lo) * (hi - mid));
+      } else if (dist === "NORM") {
+        const m = nums[0] || 10, s = nums[1] !== undefined ? nums[1] : 2;
+        const u1 = Math.max(1e-9, Math.random()), u2 = Math.random();
+        const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        d = Math.max(0.1, m + z * s);
+      }
+      if (unit === "saat") d *= 60;
+      return Math.max(0.05, d);
+    }
+
+    function evalDisc(expr) {
+      const m = expr.match(/disc\s*\(([^)]+)\)/i);
+      if (!m) return 1;
+      const nums = m[1].split(",").map(s => parseFloat(s.trim())).filter(x => !isNaN(x));
+      const r = Math.random();
+      for (let i = 0; i + 1 < nums.length; i += 2) {
+        if (r <= nums[i]) return nums[i + 1];
+      }
+      return nums.length >= 2 ? nums[nums.length - 1] : 1;
+    }
+
+    function evalSafeExpr(expr, entity, S) {
+      if (!expr) return 0;
+      if (/disc\s*\(/i.test(expr)) return evalDisc(expr);
+      let s = String(expr).trim();
+      // NQ(Kutu.Queue) çağrılarını gerçek kuyruk sayısıyla değiştir
+      s = s.replace(/nq\s*\(\s*([^)]+?)\s*\)/gi, (_, qName) => {
+        const clean = qName.replace(/\.queue$/i, "").trim().toLowerCase();
+        const matchNode = nodes.find(n => n.type === "process" && (n.name.toLowerCase() === clean || n.name.toLowerCase().replace(/\s+/g, "") === clean.replace(/\s+/g, "")));
+        if (matchNode && S.queues[matchNode.id]) return String(S.queues[matchNode.id].length);
+        // Kısa eşleşme (ör. K1 -> Kabin1)
+        const partial = nodes.find(n => n.type === "process" && n.name.toLowerCase().includes(clean));
+        if (partial && S.queues[partial.id]) return String(S.queues[partial.id].length);
+        return "0";
+      });
+      // TNOW
+      s = s.replace(/\btnow\b/gi, String(S.t));
+      // Entity Attributes
+      Object.keys(entity.attrs).forEach(k => {
+        const re = new RegExp("\\b" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi");
+        s = s.replace(re, String(entity.attrs[k]));
+      });
+      // Global Variables
+      Object.keys(S.vars).forEach(k => {
+        const re = new RegExp("\\b" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi");
+        s = s.replace(re, String(S.vars[k]));
+      });
+      // Tanımsız kalan değişken isimlerini 0 yap (ör. ilk kez GemiSayisi + 1)
+      s = s.replace(/\b[a-zA-ZçğıöşüÇĞİÖŞÜ_][a-zA-Z0-9çğıöşüÇĞİÖŞÜ_]*\b/g, "0");
+      try {
+        // Sadece sayısal ve karşılaştırma ifadelerini değerlendir
+        if (/^[0-9+\-*/().<>=!\s&|]+$/.test(s)) {
+          return Function('"use strict"; return (' + s + ')')();
+        }
+      } catch (e) {}
+      return 0;
+    }
+
+    function stopSim(keepHud) {
+      if (simRaf) cancelAnimationFrame(simRaf);
+      simRaf = null;
+      simState = null;
+      simLayer.innerHTML = "";
+      canvas.querySelectorAll(".node-counter").forEach(el => el.remove());
+      if (!keepHud) simHud.classList.remove("show");
+      simRunBtn.textContent = "▶ Çalıştır";
+    }
+
+    function startSim() {
+      if (simState) { stopSim(); return; }
+      const creates = nodes.filter(n => n.type === "create");
+      if (creates.length === 0) {
+        alert("Simülasyonu çalıştırmak için sahnede en az 1 Create kutusu olmalı!");
+        return;
+      }
+
+      const maxT = parseSimDurationMin();
+      const capMap = parseCapacities();
+      const S = {
+        t: 0,
+        maxT,
+        inCount: 0,
+        outCount: 0,
+        totalSysTime: 0,
+        vars: {},
+        records: {},
+        nodeHits: {},
+        queues: {},      // nodeId -> [entity]
+        qStats: {},      // nodeId -> { waitSum, waitCnt, maxLen }
+        resources: {},   // resKey -> { name, cap, busy, busyTime }
+        activeProc: [],  // { entity, nodeId, resKey, endT }
+        moving: [],      // { entity, fromId, toId, prog }
+        nextCreate: {},  // nodeId -> nextT
+        nextEntId: 1,
+        finished: false,
+        lastFrameTs: 0
+      };
+
+      nodes.forEach(n => {
+        S.nodeHits[n.id] = 0;
+        if (n.type === "create") S.nextCreate[n.id] = 0.01;
+        if (n.type === "process") {
+          S.queues[n.id] = [];
+          S.qStats[n.id] = { name: n.name, waitSum: 0, waitCnt: 0, maxLen: 0 };
+          if (n.action !== "Delay") {
+            const rName = (n.resource || n.name).trim();
+            const rKey = rName.toLowerCase();
+            if (!S.resources[rKey]) {
+              S.resources[rKey] = { name: rName, cap: capMap[rKey] || 1, busy: 0, busyTime: 0 };
+            }
+          }
+        }
+        if (n.type === "record") {
+          S.records[n.id] = { name: n.val || n.name, type: n.dist, count: 0, sum: 0 };
+        }
+      });
+
+      simState = S;
+      simHud.classList.add("show");
+      simRunBtn.textContent = "■ Durdur";
+      feedbackBanner.classList.remove("show");
+      simSpeed = 1;
+      document.getElementById("simSpeed1").className = "primary";
+      document.getElementById("simSpeed5").className = "";
+
+      function enterNode(entity, nodeId, fastMode) {
+        const n = nodes.find(x => x.id === nodeId);
+        if (!n) return;
+        S.nodeHits[n.id] = (S.nodeHits[n.id] || 0) + 1;
+
+        if (n.type === "assign") {
+          const val = evalSafeExpr(n.val, entity, S);
+          const vName = (n.varName || "Deger").trim();
+          if (n.dist === "Attribute") {
+            entity.attrs[vName] = Number(val) || 0;
+          } else if (n.dist === "Variable") {
+            S.vars[vName] = Number(val) || 0;
+          }
+          routeOut(entity, n.id, "out", fastMode);
+        } else if (n.type === "decide") {
+          let isTrue = true;
+          if (n.dist === "by Chance") {
+            const pct = parseFloat(n.val);
+            isTrue = Math.random() * 100 < (isNaN(pct) ? 50 : pct);
+          } else {
+            isTrue = Boolean(evalSafeExpr(n.val, entity, S));
+          }
+          routeOut(entity, n.id, isTrue ? "out" : "false", fastMode);
+        } else if (n.type === "record") {
+          const rec = S.records[n.id];
+          if (rec) {
+            rec.count++;
+            if (rec.type === "Time Interval") {
+              const attrVal = entity.attrs[n.varName] ?? Object.values(entity.attrs)[0] ?? entity.bornAt;
+              rec.sum += (S.t - attrVal);
+            }
+          }
+          routeOut(entity, n.id, "out", fastMode);
+        } else if (n.type === "process") {
+          const needsSeize = (n.action === "Seize Delay Release" || n.action === "Seize Delay");
+          if (!needsSeize) {
+            const dur = sampleDist(n.dist, n.val, n.unit);
+            const rKey = (n.action === "Delay Release") ? (n.resource || n.name).trim().toLowerCase() : null;
+            S.activeProc.push({ entity, nodeId: n.id, resKey: rKey, releaseAtEnd: n.action === "Delay Release", endT: S.t + dur });
+          } else {
+            const rKey = (n.resource || n.name).trim().toLowerCase();
+            const res = S.resources[rKey];
+            if (res && res.busy < res.cap) {
+              res.busy++;
+              const dur = sampleDist(n.dist, n.val, n.unit);
+              S.qStats[n.id].waitCnt++;
+              S.activeProc.push({ entity, nodeId: n.id, resKey: rKey, releaseAtEnd: n.action === "Seize Delay Release", endT: S.t + dur });
+            } else {
+              entity.qEnter = S.t;
+              S.queues[n.id].push(entity);
+              if (S.queues[n.id].length > S.qStats[n.id].maxLen) S.qStats[n.id].maxLen = S.queues[n.id].length;
+            }
+          }
+        } else if (n.type === "dispose") {
+          S.outCount++;
+          S.totalSysTime += (S.t - entity.bornAt);
+        }
+      }
+
+      function routeOut(entity, fromId, branch, fastMode) {
+        const edge = edges.find(e => e.from === fromId && e.branch === branch) || edges.find(e => e.from === fromId);
+        if (!edge) return;
+        if (fastMode) {
+          enterNode(entity, edge.to, true);
+        } else {
+          S.moving.push({ entity, fromId, toId: edge.to, prog: 0 });
+        }
+      }
+
+      function advance(dtMin, fastMode) {
+        // Kaynak doluluk süresini biriktir
+        Object.values(S.resources).forEach(r => { r.busyTime += r.busy * dtMin; });
+        S.t += dtMin;
+
+        // 1) Yeni varlık oluşturma (Create)
+        creates.forEach(cn => {
+          let safety = 0;
+          while (S.nextCreate[cn.id] <= S.t && S.nextCreate[cn.id] <= S.maxT && safety < 50) {
+            safety++;
+            const colors = ["#38bdf8", "#a78bfa", "#fbbf24", "#f472b6", "#34d399"];
+            const ent = { id: S.nextEntId++, bornAt: S.t, attrs: {}, color: colors[S.nextEntId % colors.length] };
+            S.inCount++;
+            S.nodeHits[cn.id]++;
+            const inter = sampleDist(cn.dist, cn.val, cn.unit);
+            S.nextCreate[cn.id] += inter;
+            routeOut(ent, cn.id, "out", fastMode);
+          }
+        });
+
+        // 2) Oklar üstünde hareket edenleri ilerlet
+        for (let i = S.moving.length - 1; i >= 0; i--) {
+          const m = S.moving[i];
+          m.prog += fastMode ? 2 : (0.11 * (simSpeed === 5 ? 2.5 : 1));
+          if (m.prog >= 1) {
+            S.moving.splice(i, 1);
+            enterNode(m.entity, m.toId, fastMode);
+          }
+        }
+
+        // 3) İşlemi bitenleri çıkar & kuyruktan sıradakini al
+        for (let i = S.activeProc.length - 1; i >= 0; i--) {
+          const ap = S.activeProc[i];
+          if (ap.endT <= S.t) {
+            S.activeProc.splice(i, 1);
+            if (ap.releaseAtEnd && ap.resKey && S.resources[ap.resKey]) {
+              const res = S.resources[ap.resKey];
+              res.busy = Math.max(0, res.busy - 1);
+              // Bu kaynağı bekleyen herhangi bir kuyruktan ilk kişiyi al
+              const waitingNode = nodes.find(x => x.type === "process" && (x.action === "Seize Delay Release" || x.action === "Seize Delay") && ((x.resource || x.name).trim().toLowerCase() === ap.resKey) && S.queues[x.id].length > 0);
+              if (waitingNode && res.busy < res.cap) {
+                const nextEnt = S.queues[waitingNode.id].shift();
+                res.busy++;
+                S.qStats[waitingNode.id].waitSum += (S.t - (nextEnt.qEnter || S.t));
+                S.qStats[waitingNode.id].waitCnt++;
+                const dur = sampleDist(waitingNode.dist, waitingNode.val, waitingNode.unit);
+                S.activeProc.push({ entity: nextEnt, nodeId: waitingNode.id, resKey: ap.resKey, releaseAtEnd: waitingNode.action === "Seize Delay Release", endT: S.t + dur });
+              }
+            }
+            routeOut(ap.entity, ap.nodeId, "out", fastMode);
+          }
+        }
+      }
+
+      function renderSimVisuals() {
+        const hh = String(Math.floor(S.t / 60)).padStart(2, "0");
+        const mm = String(Math.floor(S.t % 60)).padStart(2, "0");
+        const mhh = String(Math.floor(S.maxT / 60)).padStart(2, "0");
+        const mmm = String(Math.floor(S.maxT % 60)).padStart(2, "0");
+        simClockEl.textContent = `TNOW: ${hh}:${mm} / ${mhh}:${mmm}`;
+        simInEl.textContent = S.inCount;
+        simOutEl.textContent = S.outCount;
+
+        // Kutu altı canlı sayaçlar
+        canvas.querySelectorAll(".node-counter").forEach(el => el.remove());
+        nodes.forEach(n => {
+          const dom = canvas.querySelector(`.node[data-id="${n.id}"]`);
+          if (!dom) return;
+          const badge = document.createElement("div");
+          badge.className = "node-counter";
+          if (n.type === "process") {
+            const qLen = S.queues[n.id]?.length || 0;
+            badge.textContent = `G:${S.nodeHits[n.id] || 0} | Q:${qLen}`;
+          } else {
+            badge.textContent = `${S.nodeHits[n.id] || 0}`;
+          }
+          dom.appendChild(badge);
+        });
+
+        // Hareketli noktalar + Kuyrukta bekleyenler + İşlemdekiler
+        let dotsHtml = "";
+        S.moving.forEach(m => {
+          const a = nodes.find(x => x.id === m.fromId);
+          const b = nodes.find(x => x.id === m.toId);
+          if (!a || !b) return;
+          const x = (a.x + 152) + (b.x - (a.x + 152)) * m.prog;
+          const y = (a.y + 36) + ((b.y + 36) - (a.y + 36)) * m.prog;
+          dotsHtml += `<div class="sim-dot" style="left:${x}px;top:${y}px;background:${m.entity.color};"></div>`;
+        });
+        Object.keys(S.queues).forEach(nid => {
+          const n = nodes.find(x => x.id === Number(nid));
+          if (!n) return;
+          S.queues[nid].slice(0, 8).forEach((ent, idx) => {
+            const x = n.x + 132 - idx * 14;
+            const y = n.y + 6;
+            dotsHtml += `<div class="sim-dot" style="left:${x}px;top:${y}px;background:${ent.color};"></div>`;
+          });
+        });
+        S.activeProc.forEach(ap => {
+          const n = nodes.find(x => x.id === ap.nodeId);
+          if (!n) return;
+          dotsHtml += `<div class="sim-dot" style="left:${n.x + 22}px;top:${n.y + 24}px;background:#fbbf24;"></div>`;
+        });
+        simLayer.innerHTML = dotsHtml;
+      }
+
+      function showReport() {
+        const avgSys = S.outCount > 0 ? (S.totalSysTime / S.outCount).toFixed(2) : "0.00";
+        let html = `<div class="rep-section">1. ENTITY (Varlık İstatistikleri — Süre: ${S.maxT} dk)</div>
+          <table class="rep-table">
+            <thead><tr><th>Metrik</th><th>Değer</th></tr></thead>
+            <tbody>
+              <tr><td>Number In (Sisteme Giren)</td><td><strong>${S.inCount}</strong></td></tr>
+              <tr><td>Number Out (Sistemden Çıkan)</td><td><strong>${S.outCount}</strong></td></tr>
+              <tr><td>Average Total Time (Ort. Sistemde Kalış)</td><td><strong>${avgSys} dk</strong> (${(avgSys/60).toFixed(2)} saat)</td></tr>
+            </tbody>
+          </table>`;
+
+        const qList = Object.values(S.qStats);
+        if (qList.length > 0) {
+          html += `<div class="rep-section">2. QUEUE (Kuyruk İstatistikleri)</div>
+            <table class="rep-table">
+              <thead><tr><th>Kuyruk Adı</th><th>Ort. Bekleme</th><th>En Uzun Kuyruk (Max)</th></tr></thead>
+              <tbody>${qList.map(q => {
+                const aw = q.waitCnt > 0 ? (q.waitSum / q.waitCnt).toFixed(2) : "0.00";
+                return `<tr><td>${escapeHtml(q.name)}.Queue</td><td>${aw} dk</td><td><strong>${q.maxLen}</strong> kişi</td></tr>`;
+              }).join("")}</tbody>
+            </table>`;
+        }
+
+        const rList = Object.values(S.resources);
+        if (rList.length > 0) {
+          html += `<div class="rep-section">3. RESOURCE (Kaynak Doluluk Oranları)</div>
+            <table class="rep-table">
+              <thead><tr><th>Kaynak</th><th>Capacity</th><th>Utilization (Doluluk)</th></tr></thead>
+              <tbody>${rList.map(r => {
+                const u = Math.min(100, (r.busyTime / Math.max(1, r.cap * S.t)) * 100);
+                return `<tr><td>${escapeHtml(r.name)}</td><td>${r.cap}</td><td><strong>%${u.toFixed(1)}</strong> (${(u/100).toFixed(2)})</td></tr>`;
+              }).join("")}</tbody>
+            </table>`;
+        }
+
+        const vKeys = Object.keys(S.vars);
+        const recList = Object.values(S.records);
+        if (vKeys.length > 0 || recList.length > 0) {
+          html += `<div class="rep-section">4. USER SPECIFIED (Assign Variable &amp; Record Sonuçları)</div>
+            <table class="rep-table">
+              <thead><tr><th>İsim</th><th>Sonuç</th></tr></thead>
+              <tbody>
+                ${vKeys.map(k => `<tr><td>Variable: ${escapeHtml(k)}</td><td><strong>${Number(S.vars[k]).toFixed(2)}</strong></td></tr>`).join("")}
+                ${recList.map(r => `<tr><td>Record (${r.type}): ${escapeHtml(r.name)}</td><td><strong>${r.type === "Count" ? r.count : (r.count > 0 ? (r.sum / r.count).toFixed(2) + " dk" : "0.00")}</strong></td></tr>`).join("")}
+              </tbody>
+            </table>`;
+        }
+
+        reportBody.innerHTML = html;
+        reportModal.classList.add("show");
+      }
+
+      // Hızlı Bitir & Rapor
+      document.getElementById("simFastBtn").onclick = () => {
+        if (!simState) return;
+        let guard = 0;
+        while (S.t < S.maxT && guard < 25000) {
+          guard++;
+          advance(0.5, true);
+        }
+        renderSimVisuals();
+        if (simRaf) cancelAnimationFrame(simRaf);
+        simRaf = null;
+        showReport();
+      };
+
+      function loop(ts) {
+        if (!simState) return;
+        if (!S.lastFrameTs) S.lastFrameTs = ts;
+        const dtSec = Math.min(0.05, (ts - S.lastFrameTs) / 1000);
+        S.lastFrameTs = ts;
+
+        const dtMin = dtSec * (simSpeed === 5 ? 25 : 4.5);
+        advance(dtMin, false);
+        renderSimVisuals();
+
+        if (S.t >= S.maxT) {
+          S.t = S.maxT;
+          renderSimVisuals();
+          simRaf = null;
+          showReport();
+          return;
+        }
+        simRaf = requestAnimationFrame(loop);
+      }
+
+      simRaf = requestAnimationFrame(loop);
+    }
+
+    simRunBtn.addEventListener("click", startSim);
+    document.getElementById("simStopBtn").addEventListener("click", () => stopSim());
+    document.getElementById("simSpeed1").addEventListener("click", () => {
+      simSpeed = 1;
+      document.getElementById("simSpeed1").className = "primary";
+      document.getElementById("simSpeed5").className = "";
+    });
+    document.getElementById("simSpeed5").addEventListener("click", () => {
+      simSpeed = 5;
+      document.getElementById("simSpeed5").className = "primary";
+      document.getElementById("simSpeed1").className = "";
+    });
+    document.getElementById("reportClose").addEventListener("click", () => {
+      reportModal.classList.remove("show");
+      stopSim();
+    });
+    reportModal.addEventListener("click", e => {
+      if (e.target === reportModal) { reportModal.classList.remove("show"); stopSim(); }
+    });
+
+    // Başlangıç: İlk soruyla aç!
+    loadStory(STORIES[0].id);
+  </script>
+</body>
+</html>

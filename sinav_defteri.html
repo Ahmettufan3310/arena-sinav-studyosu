@@ -39,6 +39,7 @@
         <a href="#s6" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">6. Gemi</a>
         <a href="#s7" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">7. Banka &amp; Ehliyet</a>
         <a href="#s8" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">8. Simulink (30p)</a>
+        <a href="#s9" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">9. Yeni Ekstralar</a>
         <button onclick="window.print()" class="ml-1 px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Yazdır / PDF</button>
       </div>
     </div>
@@ -728,6 +729,80 @@
 
       <div class="rounded-lg bg-[var(--secondary)] p-3 text-xs leading-relaxed">
         <strong>Sınav Kopyası:</strong> Denklem <code>ax'' + bx' + cx = F</code> gelirse şekil <strong>%100 aynı kalır</strong> — sadece 3 üçgeni <strong><code>1/a</code></strong>, <strong><code>b</code></strong> ve <strong><code>c</code></strong> yap! Eğer 3. türev (<code>x'''</code>) gelirse sadece bir tane daha <code>1/s</code> ve bir geri besleme kolu eklersin.
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SAYFA 9: YENİ EKLENEN İLERİ ÖZELLİKLER (PRO NOTLARI)    -->
+    <!-- ======================================================= -->
+    <section id="s9" class="page-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-base font-extrabold">Sayfa 9 — İleri Arena Özellikleri (Yeni Eklenenlerin Tam Notu)</h2>
+        <span class="text-xs font-mono text-[var(--chart-6)] font-bold">PRO 01 – PRO 20 Rehberi</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-lg border border-[var(--chart-1)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-1)]">1. Create Alt Ayarları</strong>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li><strong><code>Entities per Arrival</code>:</strong> Her gelişte kaç kişi birden girer? <em>("4'erli aileler" → <code>4</code>)</em></li>
+            <li><strong><code>Max Arrivals</code>:</strong> Günde en fazla kaç geliş? <em>("en fazla 50 grup" → <code>50</code>, sınırsızsa <code>Infinite</code>)</em></li>
+            <li><strong><code>First Creation</code>:</strong> İlk kişi kaçıncı dk'da gelsin? <em>("ilk aile 10. dk'da" → <code>10</code>)</em></li>
+            <li><strong><code>Schedule</code>:</strong> Geliş hızı saatlere göre değişiyorsa seçilir.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-3)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-3)]">2. Process Ekstra Ayarları</strong>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li><strong><code>Quantity (Qty)</code>:</strong> 1 iş için aynı anda kaç çalışan lazım? <em>("ağır montajda 2 teknisyen birden" → <code>Qty: 2</code>)</em></li>
+            <li><strong><code>Priority</code>:</strong> Aynı çalışanı 2 kutu paylaşıyorsa kim öne geçer? (<code>High(1)</code> &gt; <code>Medium(2)</code> &gt; <code>Low(3)</code>)</li>
+            <li><strong><code>Allocation</code>:</strong> Raporda süre nereye yazılsın? Normal üretim = <code>Value Added</code>, hatalı tamir/rötuş = <code>Non-Value Added</code>!</li>
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-2)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-2)]">3. Batch (Birleştir) &amp; Separate (Ayır / Çoğalt)</strong>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li><strong><code>Batch → Permanent</code>:</strong> Kalıcı koli/palet, bir daha açılmaz <em>(6 kutu = 1 palet)</em>.</li>
+            <li><strong><code>Batch → Temporary</code>:</strong> Geçici grup/tepsi, ileride açılabilir <em>(4 hamur = 1 tepsi)</em>.</li>
+            <li><strong><code>Rule</code>:</strong> <code>Any Entity</code> (gelen herhangi 4'ü) • <code>By Attribute</code> (sadece aynı tipteki 4'ü!).</li>
+            <li><strong><code>Separate → Split Existing Batch</code>:</strong> Geçici tepsiyi/koliyi tekrar tek tek açar.</li>
+            <li><strong><code>Separate → Duplicate Original</code>:</strong> Fotokopi gibi çoğaltır <em>(sipariş fişinden +1 kopya)</em>.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-4)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-4)]">4. Decide &amp; Assign Ekstraları</strong>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li><strong><code>N-way by Chance / Condition</code>:</strong> 2 değil <strong>3 veya daha fazla</strong> çıkış yolu varsa <em>(%50 İst, %30 Ank, %20 İzm)</em>.</li>
+            <li><strong><code>Decide → If</code>:</strong> Koşulda neye bakacaksın? <code>Expression</code> (<code>NQ</code>), <code>Attribute</code> (<code>Tip==1</code>), <code>Variable</code>, <code>Entity Type</code> (<code>VIP</code>).</li>
+            <li><strong><code>Assign → Entity Type</code>:</strong> Varlığın adını/türünü değiştirir <em>(Normal → VIP, Ham → BoyaliParca)</em>.</li>
+            <li><strong><code>Assign → Entity Picture</code>:</strong> Ekrandaki rengini/şeklini değiştirir <em>(boyahanede kırmızı top yapmak)</em>.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-6)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-6)]">5. Record'un 5 Türü</strong>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li><strong><code>Count</code>:</strong> Geçen sayısını sayar (+1).</li>
+            <li><strong><code>Time Interval</code>:</strong> 1 kişinin içeride kalış süresi (<code>TNOW - Gelis</code>).</li>
+            <li><strong><code>Time Between</code>:</strong> Ardışık 2 çıkış arası süre (<code>Gelis</code> gerekmez!).</li>
+            <li><strong><code>Expression</code>:</strong> Özel formül ölçümü <em>(ör. <code>NQ(Islem.Queue)</code>)</em>.</li>
+            <li><strong><code>Entity Statistics</code>:</strong> Varlığın yerleşik istatistikleri.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-[var(--success)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--success)]">6. Queue, Warm-up &amp; Failure (Setup)</strong>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li><strong><code>FIFO</code>:</strong> İlk gelen ilk çıkar (normal sıra).</li>
+            <li><strong><code>LIFO</code>:</strong> Son gelen ilk çıkar (yığıt / depo rafı).</li>
+            <li><strong><code>Lowest Attribute</code>:</strong> Etiketi en küçük olan öne geçer <em>(<code>Oncelik=1</code> kritik hasta, <code>2</code> normalin önüne geçer!)</em>.</li>
+            <li><strong><code>Warm-up Period</code>:</strong> Başta boş dükkan istatistiği bozmasın diye ilk X dk'yı rapordan atar.</li>
+            <li><strong><code>Failure</code>:</strong> Makine arızası (<code>Count</code> = her 50 parçada / <code>Time</code> = her 2 saatte 10 dk duruş).</li>
+          </ul>
+        </div>
       </div>
     </section>
 

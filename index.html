@@ -1975,6 +1975,620 @@
           ]
         }
       },
+      // ====================================================
+      // 20 İLERİ SEVİYE PRO SORU (TÜM ARENA ÖZELLİKLERİ!)
+      // ====================================================
+      {
+        id: "pro-01-aile-kota",
+        mode: "fill",
+        title: "PRO 01 (Doldur): Restoran Aile Gelişi, Kota & İlk Geliş",
+        text: "<strong>[PRO 01]</strong> Restorana ortalama 6 dakikada bir <strong>4'erli aileler</strong> gelmektedir. Günde <strong>en fazla 50 aile</strong> kabul edilir ve ilk aile <strong>10. dakikada</strong> gelir. Garson 8 ile 15 dk arası servis yapar. <strong>Görev:</strong> Create ve Process kutusunun tüm özelliklerini doldurunuz.",
+        hint: "Create: EXPO(6), Per Arrival=4, Max Arrivals=50, First Creation=10 | Process: Seize Delay Release, UNIF(8, 15).",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 60, y: 120, name: "Aile Gelis", entityType: "Aile", dist: "Constant", val: "", unit: "dk", perArr: "1", maxArr: "Infinite", firstCr: "0.0", needsFill: true },
+            { id: 2, type: "process", x: 310, y: 120, name: "Servis", action: "Delay", resource: "", dist: "Constant", val: "", unit: "dk", qty: "1", needsFill: true },
+            { id: 3, type: "dispose", x: 560, y: 120, name: "Cikis" }
+          ],
+          edges: [{ from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }]
+        },
+        fillChecks: [
+          { nodeId: 1, label: "Create (4'erli, Max 50, İlk 10)", mustDist: "EXPO", valIncludes: ["6"], mustPerArr: "4", mustMaxArr: "50", mustFirstCr: "10", tip: "Create: EXPO(6), Per Arrival=4, Max Arrivals=50, First Creation=10 olmalı!" },
+          { nodeId: 2, label: "Process (Servis)", mustAction: "Seize Delay Release", mustDist: "UNIF", valIncludes: ["8", "15"], tip: "Process: Seize Delay Release + UNIF(8, 15) olmalı." }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 60, y: 120, name: "Aile Gelis", entityType: "Aile", dist: "EXPO", val: "6", unit: "dk", perArr: "4", maxArr: "50", firstCr: "10" },
+            { id: 2, type: "process", x: 310, y: 120, name: "Servis", action: "Seize Delay Release", resource: "Garson", dist: "UNIF", val: "8, 15", unit: "dk", qty: "1" },
+            { id: 3, type: "dispose", x: 560, y: 120, name: "Cikis" }
+          ],
+          edges: [{ from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }]
+        }
+      },
+      {
+        id: "pro-02-qty-alloc",
+        mode: "fill",
+        title: "PRO 02 (Doldur): 2 Kişilik Montaj, Öncelik & Allocation",
+        text: "<strong>[PRO 02]</strong> Montaj işinde aynı anda <strong>2 teknisyen</strong> çalışır, önceliği <strong>High(1)</strong> ve değer katan (<strong>Value Added</strong>) bir iştir (sabit 10 dk). %20 hatalı çıkıp tamire gider; tamir 1 teknisyen, <strong>Low(3)</strong> öncelik ve değer katmayan (<strong>Non-Value Added</strong>) bir iştir (4-8 dk). <strong>Görev:</strong> İki sarı Process kutusunun tüm ayarlarını doldurunuz.",
+        hint: "Montaj: Qty=2, Priority=High(1), Allocation=Value Added, Constant(10) | Tamir: Qty=1, Priority=Low(3), Allocation=Non-Value Added, UNIF(4,8).",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 115, name: "Parca Gelis", dist: "EXPO", val: "8", unit: "dk" },
+            { id: 2, type: "process", x: 225, y: 115, name: "Montaj", action: "Seize Delay Release", priority: "Medium(2)", resource: "Teknisyen", qty: "1", dist: "UNIF", val: "", unit: "dk", alloc: "Other", needsFill: true },
+            { id: 3, type: "decide", x: 430, y: 115, name: "Saglam?", dist: "by Chance", val: "80" },
+            { id: 4, type: "process", x: 635, y: 205, name: "Tamir", action: "Seize Delay Release", priority: "Medium(2)", resource: "Teknisyen", qty: "1", dist: "Constant", val: "", unit: "dk", alloc: "Value Added", needsFill: true },
+            { id: 5, type: "dispose", x: 845, y: 115, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 5, branch: "out" }, { from: 3, to: 4, branch: "false" }, { from: 4, to: 5, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Montaj (Qty=2, High, VA)", mustDist: "Constant", valIncludes: ["10"], mustQty: "2", mustPrio: "High(1)", mustAlloc: "Value Added", tip: "Montaj: Qty=2, Priority=High(1), Allocation=Value Added, Constant(10)!" },
+          { nodeId: 4, label: "Tamir (Low, NVA)", mustDist: "UNIF", valIncludes: ["4", "8"], mustPrio: "Low(3)", mustAlloc: "Non-Value Added", tip: "Tamir: Priority=Low(3), Allocation=Non-Value Added, UNIF(4, 8)!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 115, name: "Parca Gelis", dist: "EXPO", val: "8", unit: "dk" },
+            { id: 2, type: "process", x: 225, y: 115, name: "Montaj", action: "Seize Delay Release", priority: "High(1)", resource: "Teknisyen", qty: "2", dist: "Constant", val: "10", unit: "dk", alloc: "Value Added" },
+            { id: 3, type: "decide", x: 430, y: 115, name: "Saglam?", dist: "by Chance", val: "80" },
+            { id: 4, type: "process", x: 635, y: 205, name: "Tamir", action: "Seize Delay Release", priority: "Low(3)", resource: "Teknisyen", qty: "1", dist: "UNIF", val: "4, 8", unit: "dk", alloc: "Non-Value Added" },
+            { id: 5, type: "dispose", x: 845, y: 115, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 5, branch: "out" }, { from: 3, to: 4, branch: "false" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-03-record-4tur",
+        mode: "fill",
+        title: "PRO 03 (Doldur): Record'un 4 Farklı Türü Tek Modelde",
+        text: "<strong>[PRO 03]</strong> 4 sarı Record kutusunu sırayla doldurunuz: 1) İşlem öncesi o an kuyruktaki kişi sayısını özel ifadeyle ölç, 2) İşlem sonrası ürünün sistemde geçirdiği süreyi ölç, 3) Ardışık iki ürün çıkışı arasındaki süreyi ölç, 4) Çıkan toplam ürün sayısını say!",
+        hint: "Record 1: Expression (NQ(Islem.Queue)) | Record 2: Time Interval (Gelis) | Record 3: Time Between | Record 4: Count.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 70, name: "Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "assign", x: 210, y: 70, name: "Saat", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "record", x: 400, y: 70, name: "Record 1", dist: "Count", varName: "", val: "", needsFill: true },
+            { id: 4, type: "process", x: 590, y: 70, name: "Islem", action: "Seize Delay Release", resource: "Makine", dist: "UNIF", val: "2, 5", unit: "dk" },
+            { id: 5, type: "record", x: 210, y: 215, name: "Record 2", dist: "Count", varName: "", val: "", needsFill: true },
+            { id: 6, type: "record", x: 400, y: 215, name: "Record 3", dist: "Count", varName: "", val: "", needsFill: true },
+            { id: 7, type: "record", x: 590, y: 215, name: "Record 4", dist: "Time Interval", varName: "", val: "", needsFill: true },
+            { id: 8, type: "dispose", x: 785, y: 215, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }, { from: 7, to: 8, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 3, label: "Record 1 (Kuyruk ifadesi)", mustDist: "Expression", tip: "Record 1: Type = Expression (ve Expression: NQ(Islem.Queue))!" },
+          { nodeId: 5, label: "Record 2 (Kalış süresi)", mustDist: "Time Interval", tip: "Record 2: Type = Time Interval (Attribute: Gelis)!" },
+          { nodeId: 6, label: "Record 3 (Çıkış aralığı)", mustDist: "Time Between", tip: "Record 3: Type = Time Between (2 ürün arası süre)!" },
+          { nodeId: 7, label: "Record 4 (Toplam sayaç)", mustDist: "Count", tip: "Record 4: Type = Count!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 70, name: "Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "assign", x: 210, y: 70, name: "Saat", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "record", x: 400, y: 70, name: "Kuyruk Olc", dist: "Expression", varName: "NQ(Islem.Queue)", val: "KuyrukTally" },
+            { id: 4, type: "process", x: 590, y: 70, name: "Islem", action: "Seize Delay Release", resource: "Makine", dist: "UNIF", val: "2, 5", unit: "dk" },
+            { id: 5, type: "record", x: 210, y: 215, name: "Kalis Sure", dist: "Time Interval", varName: "Gelis", val: "KalisTally" },
+            { id: 6, type: "record", x: 400, y: 215, name: "Cikis Aralik", dist: "Time Between", varName: "", val: "AralikTally" },
+            { id: 7, type: "record", x: 590, y: 215, name: "Urun Say", dist: "Count", varName: "1", val: "ToplamUrun" },
+            { id: 8, type: "dispose", x: 785, y: 215, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }, { from: 7, to: 8, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-04-batch-split",
+        mode: "fill",
+        title: "PRO 04 (Doldur): Geçici Tepsi (Batch) → Fırın → Ayır (Separate)",
+        text: "<strong>[PRO 04]</strong> Her sabit 2 dk'da bir hamur gelir. 4 hamur sonra tekrar tek tek ayrılmak üzere geçici bir tepside birleştirilir. Fırında sabit 20 dk pişer (fırın çalışansız sadece gecikme). Piştikten sonra tepsi açılıp 4 parça tek tek ayrılır ve çıkar. <strong>Görev:</strong> Sarı Batch, Fırın ve Separate kutularını doldurunuz.",
+        hint: "Batch: Temporary, Size=4 | Firin: Action=Delay, Constant(20) | Separate: Split Existing Batch.",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Hamur Gelis", dist: "Constant", val: "2", unit: "dk" },
+            { id: 2, type: "batch", x: 225, y: 120, name: "Tepsi", dist: "Permanent", val: "", rule: "Any Entity", saveCrit: "Last", needsFill: true },
+            { id: 3, type: "process", x: 425, y: 120, name: "Firin", action: "Seize Delay Release", resource: "Firin", dist: "UNIF", val: "", unit: "dk", needsFill: true },
+            { id: 4, type: "separate", x: 625, y: 120, name: "Tepsi Ac", dist: "Duplicate Original", val: "1", needsFill: true },
+            { id: 5, type: "dispose", x: 825, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 2, label: "Batch (Geçici, Size 4)", mustDist: "Temporary", valIncludes: ["4"], tip: "Sonra açılacağı için Temporary ve Batch Size = 4 olmalı!" },
+          { nodeId: 3, label: "Fırın (Delay, 20 dk)", mustAction: "Delay", mustDist: "Constant", valIncludes: ["20"], tip: "Çalışansız sabit pişirme: Action = Delay, Constant(20)!" },
+          { nodeId: 4, label: "Separate (Tepsiyi Aç)", mustDist: "Split Existing Batch", tip: "Geçici grubu açmak için Split Existing Batch seçilmeli!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Hamur Gelis", dist: "Constant", val: "2", unit: "dk" },
+            { id: 2, type: "batch", x: 225, y: 120, name: "Tepsi", dist: "Temporary", val: "4", rule: "Any Entity", saveCrit: "Last" },
+            { id: 3, type: "process", x: 425, y: 120, name: "Firin", action: "Delay", resource: "", dist: "Constant", val: "20", unit: "dk" },
+            { id: 4, type: "separate", x: 625, y: 120, name: "Tepsi Ac", dist: "Split Existing Batch", val: "" },
+            { id: 5, type: "dispose", x: 825, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-05-entitytype-dup",
+        mode: "fill",
+        title: "PRO 05 (Doldur): Entity Type & Picture Değişimi + Fiş Çoğaltma",
+        text: "<strong>[PRO 05]</strong> Boyanan parçanın önce 1) Varlık tipi 'BoyaliParca' olarak değiştirilir, 2) Ekrandaki resmi (Picture) 'RedBall' yapılır, 3) Ardından 1 kopya (fotokopi) çoğaltılıp çıkışa gönderilir. <strong>Görev:</strong> Sarı 3 kutuyu doldurunuz.",
+        hint: "Assign 1: Type=EntityType | Assign 2: Type=Picture | Separate: Duplicate Original (# of Duplicates = 1).",
+        initial: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 120, name: "Ham Parca", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "process", x: 210, y: 120, name: "Boyama", action: "Seize Delay Release", resource: "Boyaci", dist: "UNIF", val: "2, 4", unit: "dk" },
+            { id: 3, type: "assign", x: 405, y: 120, name: "Tip Degis", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 4, type: "assign", x: 600, y: 120, name: "Resim Degis", dist: "Attribute", varName: "", val: "", needsFill: true },
+            { id: 5, type: "separate", x: 795, y: 120, name: "Kopyala", dist: "Split Existing Batch", val: "", needsFill: true },
+            { id: 6, type: "dispose", x: 990, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        },
+        fillChecks: [
+          { nodeId: 3, label: "Assign 1 (Entity Type)", mustDist: "EntityType", tip: "Assign 1: Assignment Type = Entity Type olmalı!" },
+          { nodeId: 4, label: "Assign 2 (Entity Picture)", mustDist: "Picture", tip: "Assign 2: Assignment Type = Entity Picture olmalı!" },
+          { nodeId: 5, label: "Separate (Kopyala)", mustDist: "Duplicate Original", valIncludes: ["1"], tip: "Fotokopi/çoğaltma için Duplicate Original ve 1 olmalı!" }
+        ],
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 120, name: "Ham Parca", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "process", x: 210, y: 120, name: "Boyama", action: "Seize Delay Release", resource: "Boyaci", dist: "UNIF", val: "2, 4", unit: "dk" },
+            { id: 3, type: "assign", x: 405, y: 120, name: "Tip Degis", dist: "EntityType", varName: "EntityType", val: "BoyaliParca" },
+            { id: 4, type: "assign", x: 600, y: 120, name: "Resim Degis", dist: "Picture", varName: "Picture", val: "RedBall" },
+            { id: 5, type: "separate", x: 795, y: 120, name: "Kopyala", dist: "Duplicate Original", val: "1" },
+            { id: 6, type: "dispose", x: 990, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-06-paletleme",
+        mode: "draw",
+        title: "PRO 06 (Çiz): Kargo Paletleme (Batch Permanent + Time Between)",
+        text: "<strong>[PRO 06]</strong> Banttan her tam 2 dk'da bir kutu gelir. Her 6 kutu bir daha ayrılmayacak şekilde kalıcı tek bir palette birleştirilir. Forklift paleti 3 ile 5 dk arasında kamyona yükler. Çıkışta ardışık iki paletin çıkış aralığı ölçülerek sistemden ayrılır.",
+        hint: "Create (Constant 2) → Batch (Permanent, Size 6) → Process Forklift (UNIF 3,5) → Record (Time Between) → Dispose.",
+        expected: {
+          counts: { create: 1, batch: 1, process: 1, record: 1, dispose: 1 },
+          dists: ["Constant", "UNIF"],
+          batchTypes: ["Permanent"],
+          recordTypes: ["Time Between"],
+          minEdges: 4
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 120, name: "Kutu Gelis", dist: "Constant", val: "2", unit: "dk" },
+            { id: 2, type: "batch", x: 220, y: 120, name: "Paletle", dist: "Permanent", val: "6", rule: "Any Entity", saveCrit: "Last" },
+            { id: 3, type: "process", x: 420, y: 120, name: "Forklift", action: "Seize Delay Release", resource: "Forklift", dist: "UNIF", val: "3, 5", unit: "dk" },
+            { id: 4, type: "record", x: 620, y: 120, name: "Palet Aralik", dist: "Time Between", varName: "", val: "PaletAraligi" },
+            { id: 5, type: "dispose", x: 820, y: 120, name: "Sevkiyat" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-07-fis-kopya",
+        mode: "draw",
+        title: "PRO 07 (Çiz): Kafe Sipariş Fişi Fotokopisi (Separate Duplicate)",
+        text: "<strong>[PRO 07]</strong> Kafeye ortalama 3 dakikada bir sipariş düşer. Sipariş fişi 1 kopya çoğaltılır: asıl sipariş tezgahta barista tarafından 2 ile 4 dk arası kahve olarak hazırlanıp çıkar, kopya fiş de aynı şekilde sistemden geçip çıkış yapar.",
+        hint: "Create (EXPO 3) → Separate (Duplicate Original, 1) → Process Kahve (UNIF 2,4) → Dispose.",
+        expected: {
+          counts: { create: 1, separate: 1, process: 1, dispose: 1 },
+          dists: ["EXPO", "UNIF"],
+          separateTypes: ["Duplicate Original"],
+          minEdges: 3
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 40, y: 120, name: "Siparis", dist: "EXPO", val: "3", unit: "dk" },
+            { id: 2, type: "separate", x: 250, y: 120, name: "Fis Kopyala", dist: "Duplicate Original", val: "1" },
+            { id: 3, type: "process", x: 460, y: 120, name: "Kahve Hazirla", action: "Seize Delay Release", resource: "Barista", dist: "UNIF", val: "2, 4", unit: "dk" },
+            { id: 4, type: "dispose", x: 670, y: 120, name: "Cikis" }
+          ],
+          edges: [{ from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" }]
+        }
+      },
+      {
+        id: "pro-08-firin-tepsi",
+        mode: "draw",
+        title: "PRO 08 (Çiz): Pastane Fırını (Temporary Batch + Delay + Split)",
+        text: "<strong>[PRO 08]</strong> Pastanede her sabit 1 dk'da bir kurabiye hamuru çıkar. 5 hamur geçici olarak tek tepsiye dizilir. Tepsi fırında çalışansız sabit 15 dk pişer. Piştikten sonra tepsi açılıp 5 kurabiye tek tek ayrılır, her biri sabit 0.5 dk paketlenip çıkar.",
+        hint: "Create (Constant 1) → Batch (Temporary, Size 5) → Process Firin (Delay, Constant 15) → Separate (Split Existing Batch) → Process Paketleme (Constant 0.5) → Dispose.",
+        expected: {
+          counts: { create: 1, batch: 1, process: 2, separate: 1, dispose: 1 },
+          dists: ["Constant"],
+          actions: ["Delay", "Seize Delay Release"],
+          batchTypes: ["Temporary"],
+          separateTypes: ["Split Existing Batch"],
+          minEdges: 5
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 120, name: "Hamur", dist: "Constant", val: "1", unit: "dk" },
+            { id: 2, type: "batch", x: 210, y: 120, name: "Tepsiye Diz", dist: "Temporary", val: "5", rule: "Any Entity", saveCrit: "Last" },
+            { id: 3, type: "process", x: 400, y: 120, name: "Firin", action: "Delay", resource: "", dist: "Constant", val: "15", unit: "dk" },
+            { id: 4, type: "separate", x: 590, y: 120, name: "Tepsiyi Ac", dist: "Split Existing Batch", val: "" },
+            { id: 5, type: "process", x: 780, y: 120, name: "Paketleme", action: "Seize Delay Release", resource: "Paketci", dist: "Constant", val: "0.5", unit: "dk" },
+            { id: 6, type: "dispose", x: 970, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-09-oncelik-queue",
+        mode: "draw",
+        title: "PRO 09 (Çiz): Acil Öncelikli Kuyruk (Lowest Attribute + Warm-up)",
+        text: "<strong>[PRO 09]</strong> Acile ortalama 5 dk'da bir hasta gelir. Girişte %20 Kritik (Öncelik=1), %80 Normal (Öncelik=2) atanır. Doktor muayenesi en az 6, genelde 10, en çok 18 dk sürer. Kritik hastalar sırada öne geçtiği için üst Setup barında kuyruk kuralını <strong>Lowest Attribute</strong>, Warm-up süresini 60 dk ve kapasite/12 saat ayarlarını giriniz.",
+        hint: "Create (EXPO 5) → Assign (Attribute: Oncelik=DISC(0.2,1,1.0,2)) → Process Muayene (TRIA 6,10,18) → Dispose. Üst Setup: Queue=Lowest Attribute, Warm-up=60 dk, Doktor:3, 12 Hours!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, assign: 1, process: 1, dispose: 1 },
+          dists: ["EXPO", "TRIA"],
+          assignTypes: ["Attribute"],
+          queueRule: "Lowest Attribute",
+          minEdges: 3
+        },
+        solution: {
+          setup: { resCap: "Doktor:3", repCount: "10", repLen: "12 Hours", baseTime: "Minutes", queueRule: "Lowest Attribute", warmup: "60 dk" },
+          nodes: [
+            { id: 1, type: "create", x: 50, y: 120, name: "Hasta Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "assign", x: 260, y: 120, name: "Oncelik Ata", dist: "Attribute", varName: "Oncelik", val: "DISC(0.2, 1, 1.0, 2)" },
+            { id: 3, type: "process", x: 475, y: 120, name: "Muayene", action: "Seize Delay Release", resource: "Doktor", dist: "TRIA", val: "6, 10, 18", unit: "dk" },
+            { id: 4, type: "dispose", x: 690, y: 120, name: "Cikis" }
+          ],
+          edges: [{ from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" }]
+        }
+      },
+      {
+        id: "pro-10-vardiya-ariza",
+        mode: "draw",
+        title: "PRO 10 (Çiz): Vardiya & Arızalı CNC Hattı (Schedule + Failure + NVA)",
+        text: "<strong>[PRO 10]</strong> CNC hattına ortalama 4 dk'da bir parça gelir, 2 ile 5 dk arası işlenir (Value Added). %15 hatalı çıkıp tamire gider (en az 4, genelde 6, en çok 10 dk; değer katmayan: Non-Value Added) ve çıkar. %85 sağlam direkt çıkar. Üst Setup barına vardiya/arıza (Schedule/Failure), kapasite ve 8 saatlik ayarı da giriniz!",
+        hint: "Create (EXPO 4) → Process CNC (UNIF 2,5, Value Added) → Decide (%85) → True: Dispose | False: Process Tamir (TRIA 4,6,10, Non-Value Added) → Dispose + Setup Schedule/Failure!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, process: 2, decide: 1, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA"],
+          decideTypes: ["by Chance"],
+          allocs: ["Non-Value Added"],
+          minEdges: 5
+        },
+        solution: {
+          setup: { resCap: "CNC:2, Tamirci:1", repCount: "10", repLen: "8 Hours", baseTime: "Minutes", schedFail: "08-12:2, 12-13:1 | Ariza:15dk" },
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 110, name: "Parca Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "process", x: 220, y: 110, name: "CNC Isleme", action: "Seize Delay Release", resource: "CNC", dist: "UNIF", val: "2, 5", unit: "dk", alloc: "Value Added" },
+            { id: 3, type: "decide", x: 420, y: 110, name: "Saglam?", dist: "by Chance", val: "85" },
+            { id: 4, type: "process", x: 620, y: 210, name: "Tamir", action: "Seize Delay Release", resource: "Tamirci", dist: "TRIA", val: "4, 6, 10", unit: "dk", alloc: "Non-Value Added" },
+            { id: 5, type: "dispose", x: 830, y: 110, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 5, branch: "out" }, { from: 3, to: 4, branch: "false" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-11-vip-enttype",
+        mode: "draw",
+        title: "PRO 11 (Çiz): Entity Type Değişimi & If: Entity Type Kararı",
+        text: "<strong>[PRO 11]</strong> Bankaya ortalama 5 dk'da bir müşteri gelir. Gelenlerin %25'inin varlık tipi (Entity Type) 'VIP' yapılır, %75'i normal kalır. Ardından tüm müşteriler tek bir karar kutusunda varlık tipine göre ayrılır: VIP ise Özel Temsilci (3, 5, 8 dk üçgen), değilse Vezne (2 ile 6 dk arası) işlem görüp çıkar.",
+        hint: "Create (EXPO 5) → Decide 1 (%25) → True: Assign (EntityType = VIP) → Decide 2 (by Condition, If=Entity Type) (False da Decide 2'ye!) → 2 Process (TRIA & UNIF) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 1, decide: 2, process: 2, dispose: 1 },
+          dists: ["EXPO", "TRIA", "UNIF"],
+          assignTypes: ["EntityType"],
+          decideTypes: ["by Chance", "by Condition"],
+          minEdges: 8
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 115, name: "Musteri Gelis", dist: "EXPO", val: "5", unit: "dk" },
+            { id: 2, type: "decide", x: 205, y: 115, name: "VIP mi %25?", dist: "by Chance", val: "25" },
+            { id: 3, type: "assign", x: 400, y: 40, name: "VIP Yap", dist: "EntityType", varName: "EntityType", val: "VIP" },
+            { id: 4, type: "decide", x: 595, y: 115, name: "Tip == VIP?", dist: "by Condition", condIf: "Entity Type", val: "VIP" },
+            { id: 5, type: "process", x: 800, y: 45, name: "Ozel Temsilci", action: "Seize Delay Release", resource: "VIPTemsilci", dist: "TRIA", val: "3, 5, 8", unit: "dk" },
+            { id: 6, type: "process", x: 800, y: 195, name: "Vezne", action: "Seize Delay Release", resource: "Veznedar", dist: "UNIF", val: "2, 6", unit: "dk" },
+            { id: 7, type: "dispose", x: 1005, y: 115, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 2, to: 4, branch: "false" }, { from: 4, to: 5, branch: "out" }, { from: 4, to: 6, branch: "false" },
+            { from: 5, to: 7, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-12-otobus-grup",
+        mode: "draw",
+        title: "PRO 12 (Çiz): Otobüs Durağı 3'erli Grup & Max 40 Geliş",
+        text: "<strong>[PRO 12]</strong> Durağa ortalama 8 dk'da bir <strong>3'erli gruplar</strong> halinde yolcu gelir ve günde <strong>en fazla 40 grup</strong> kabul edilir. Her yolcu bilet makinesinde sabit 1 dk bilet alır, ardından toplam bilet alan yolcu sayısı Record ile sayılıp çıkış yapılır.",
+        hint: "Create (EXPO 8, Per Arrival=3, Max Arrivals=40) → Process Bilet (Constant 1) → Record (Count) → Dispose.",
+        expected: {
+          counts: { create: 1, process: 1, record: 1, dispose: 1 },
+          dists: ["EXPO", "Constant"],
+          recordTypes: ["Count"],
+          mustPerArr: "3",
+          mustMaxArr: "40",
+          minEdges: 3
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 120, name: "Grup Gelis", entityType: "Yolcu", dist: "EXPO", val: "8", unit: "dk", perArr: "3", maxArr: "40", firstCr: "0.0" },
+            { id: 2, type: "process", x: 250, y: 120, name: "Bilet Mak.", action: "Seize Delay Release", resource: "BiletMakinesi", dist: "Constant", val: "1", unit: "dk" },
+            { id: 3, type: "record", x: 465, y: 120, name: "Yolcu Say", dist: "Count", varName: "1", val: "ToplamYolcu" },
+            { id: 4, type: "dispose", x: 680, y: 120, name: "Cikis" }
+          ],
+          edges: [{ from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" }]
+        }
+      },
+      {
+        id: "pro-13-lifo-depo",
+        mode: "draw",
+        title: "PRO 13 (Çiz): Yığıt Depo (LIFO Kuyruk + Batch Sevkiyat)",
+        text: "<strong>[PRO 13]</strong> Depoya ortalama 3 dk'da bir koli gelir. En son konulan koli ilk işlendiği için kuyruk kuralı <strong>LIFO</strong>'dur! Barkod 1 ile 2 dk arası okutulur, her 4 koli kalıcı tek palette birleştirilip kamyona sabit 5 dk'da yüklenir ve çıkar. Üst Setup'ta LIFO ve kapasite/8 saat ayarlarını giriniz.",
+        hint: "Create (EXPO 3) → Process Barkod (UNIF 1,2) → Batch (Permanent, Size 4) → Process Kamyon (Constant 5) → Dispose. Üst Setup: Queue = LIFO!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, process: 2, batch: 1, dispose: 1 },
+          dists: ["EXPO", "UNIF", "Constant"],
+          batchTypes: ["Permanent"],
+          queueRule: "LIFO",
+          minEdges: 4
+        },
+        solution: {
+          setup: { resCap: "Barkodcu:1, Forklift:1", repCount: "10", repLen: "8 Hours", baseTime: "Minutes", queueRule: "LIFO" },
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 120, name: "Koli Gelis", dist: "EXPO", val: "3", unit: "dk" },
+            { id: 2, type: "process", x: 215, y: 120, name: "Barkod", action: "Seize Delay Release", resource: "Barkodcu", dist: "UNIF", val: "1, 2", unit: "dk" },
+            { id: 3, type: "batch", x: 410, y: 120, name: "4lu Palet", dist: "Permanent", val: "4", rule: "Any Entity", saveCrit: "Last" },
+            { id: 4, type: "process", x: 605, y: 120, name: "Kamyon Yukle", action: "Seize Delay Release", resource: "Forklift", dist: "Constant", val: "5", unit: "dk" },
+            { id: 5, type: "dispose", x: 805, y: 120, name: "Sevkiyat" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-14-qty2-kuruma",
+        mode: "draw",
+        title: "PRO 14 (Çiz): 2 Teknisyenli Ağır Montaj (Qty=2) + Boya Kuruma (Delay)",
+        text: "<strong>[PRO 14]</strong> Fabrikaya ortalama 10 dk'da bir motor bloğu gelir. Ağır montajda <strong>aynı anda 2 teknisyen</strong> çalışır (en az 8, genelde 12, en çok 18 dk). Montaj bitince motor boya kuruma odasında çalışansız sabit 15 dk kuruyup çıkar. Setup'ta toplam 4 teknisyen ve 8 saat giriniz.",
+        hint: "Create (EXPO 10) → Process Montaj (Qty=2, TRIA 8,12,18) → Process Kuruma (Action=Delay, Constant 15) → Dispose. Setup: Teknisyen:4, 8 Hours!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, process: 2, dispose: 1 },
+          dists: ["EXPO", "TRIA", "Constant"],
+          actions: ["Seize Delay Release", "Delay"],
+          mustQty: "2",
+          minEdges: 3
+        },
+        solution: {
+          setup: { resCap: "Teknisyen:4", repCount: "10", repLen: "8 Hours", baseTime: "Minutes" },
+          nodes: [
+            { id: 1, type: "create", x: 35, y: 120, name: "Motor Gelis", dist: "EXPO", val: "10", unit: "dk" },
+            { id: 2, type: "process", x: 255, y: 120, name: "Agir Montaj", action: "Seize Delay Release", resource: "Teknisyen", qty: "2", dist: "TRIA", val: "8, 12, 18", unit: "dk" },
+            { id: 3, type: "process", x: 475, y: 120, name: "Boya Kuruma", action: "Delay", resource: "", dist: "Constant", val: "15", unit: "dk" },
+            { id: 4, type: "dispose", x: 695, y: 120, name: "Cikis" }
+          ],
+          edges: [{ from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" }]
+        }
+      },
+      {
+        id: "pro-15-nway-lojistik",
+        mode: "draw",
+        title: "PRO 15 (Çiz): 3 Yollu Lojistik (N-way by Chance + Time Interval)",
+        text: "<strong>[PRO 15]</strong> Lojistik merkezine ortalama 3 dk'da bir sipariş gelir ve geliş saati kaydedilir. <strong>3 yollu olasılıklı</strong> karar ile dağıtılır: %50 İstanbul (2-4 dk), %30 Ankara (3, 5, 8 dk üçgen), %20 İzmir (sabit 6 dk). Çıkıştan hemen önce siparişin içeride kaldığı süre ölçülüp çıkış yapılır.",
+        hint: "Create (EXPO 3) → Assign (Attribute: Gelis=TNOW) → Decide (N-way by Chance) → 3 Process (UNIF, TRIA, Constant) → Record (Time Interval) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 1, decide: 1, process: 3, record: 1, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA", "Constant"],
+          assignTypes: ["Attribute"],
+          decideTypes: ["N-way by Chance"],
+          recordTypes: ["Time Interval"],
+          minEdges: 8
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 140, name: "Siparis", dist: "EXPO", val: "3", unit: "dk" },
+            { id: 2, type: "assign", x: 205, y: 140, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "decide", x: 395, y: 140, name: "Sehir?", dist: "N-way by Chance", val: "50, 30" },
+            { id: 4, type: "process", x: 600, y: 30, name: "Istanbul", action: "Seize Delay Release", resource: "Hat1", dist: "UNIF", val: "2, 4", unit: "dk" },
+            { id: 5, type: "process", x: 600, y: 140, name: "Ankara", action: "Seize Delay Release", resource: "Hat2", dist: "TRIA", val: "3, 5, 8", unit: "dk" },
+            { id: 6, type: "process", x: 600, y: 250, name: "Izmir", action: "Seize Delay Release", resource: "Hat3", dist: "Constant", val: "6", unit: "dk" },
+            { id: 7, type: "record", x: 815, y: 140, name: "Kalis Sure", dist: "Time Interval", varName: "Gelis", val: "SiparisSure" },
+            { id: 8, type: "dispose", x: 1010, y: 140, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 3, to: 5, branch: "out" }, { from: 3, to: 6, branch: "false" },
+            { from: 4, to: 7, branch: "out" }, { from: 5, to: 7, branch: "out" }, { from: 6, to: 7, branch: "out" },
+            { from: 7, to: 8, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-16-eczane-sched",
+        mode: "draw",
+        title: "PRO 16 (Çiz): Eczane Mesai Planı (Create: Schedule + First Creation)",
+        text: "<strong>[PRO 16]</strong> Eczaneye müşteri gelişi saatlere göre değiştiği için <strong>Schedule</strong> ile gelir ve ilk müşteri <strong>5. dakikada</strong> girer. Eczacı reçeteyi en az 2, genelde 4, en çok 7 dk'da hazırlar. Müşterilerin %20'si ek ilaç danışmanlığı alır (1-3 dk), %80'i direkt çıkar. Setup'ta 2 eczacı ve 9 saatlik mesaiyi giriniz.",
+        hint: "Create (Arrival Type=Schedule, First Creation=5) → Process Recete (TRIA 2,4,7) → Decide (%20) → True: Process Danisma (UNIF 1,3) → Dispose. Setup: Eczaci:2, 9 Hours!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, process: 2, decide: 1, dispose: 1 },
+          dists: ["Schedule", "TRIA", "UNIF"],
+          decideTypes: ["by Chance"],
+          minEdges: 5
+        },
+        solution: {
+          setup: { resCap: "Eczaci:2", repCount: "10", repLen: "9 Hours", baseTime: "Minutes", schedFail: "09-17:Acik, 17-18:0" },
+          nodes: [
+            { id: 1, type: "create", x: 25, y: 115, name: "Musteri", dist: "Schedule", val: "EczaneGelis", unit: "dk", perArr: "1", maxArr: "Infinite", firstCr: "5" },
+            { id: 2, type: "process", x: 225, y: 115, name: "Recete", action: "Seize Delay Release", resource: "Eczaci", dist: "TRIA", val: "2, 4, 7", unit: "dk" },
+            { id: 3, type: "decide", x: 425, y: 115, name: "Danisma?", dist: "by Chance", val: "20" },
+            { id: 4, type: "process", x: 630, y: 50, name: "Ilac Danisma", action: "Seize Delay Release", resource: "Eczaci", dist: "UNIF", val: "1, 3", unit: "dk" },
+            { id: 5, type: "dispose", x: 840, y: 115, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" },
+            { from: 3, to: 4, branch: "out" }, { from: 4, to: 5, branch: "out" }, { from: 3, to: 5, branch: "false" }
+          ]
+        }
+      },
+      {
+        id: "pro-17-matbaa-byattr",
+        mode: "draw",
+        title: "PRO 17 (Çiz): Matbaa Ciltleme (Batch: By Attribute + Record Expression)",
+        text: "<strong>[PRO 17]</strong> Matbaaya ortalama 1 dk'da bir sayfa gelir; %50 Kitap A (Tip=1), %50 Kitap B (Tip=2) atanır. Sadece <strong>aynı tipteki 5 sayfa</strong> (Batch: By Attribute, Permanent) birleştirilip tek kitap olur. Ciltleme makinesinde sabit 4 dk ciltlenir, ardından cilt kuyruğunun uzunluğu özel ifadeyle (Record: Expression) ölçülüp çıkar.",
+        hint: "Create (EXPO 1) → Assign (Attribute: Tip=DISC(0.5,1,1.0,2)) → Batch (Permanent, Size=5, Rule=By Attribute) → Process Ciltleme (Constant 4) → Record (Expression) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 1, batch: 1, process: 1, record: 1, dispose: 1 },
+          dists: ["EXPO", "Constant"],
+          assignTypes: ["Attribute"],
+          batchTypes: ["Permanent"],
+          batchRules: ["By Attribute"],
+          recordTypes: ["Expression"],
+          minEdges: 5
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 120, name: "Sayfa Gelis", dist: "EXPO", val: "1", unit: "dk" },
+            { id: 2, type: "assign", x: 205, y: 120, name: "Kitap Tipi", dist: "Attribute", varName: "Tip", val: "DISC(0.5, 1, 1.0, 2)" },
+            { id: 3, type: "batch", x: 395, y: 120, name: "Sayfa Topla", dist: "Permanent", val: "5", rule: "By Attribute", saveCrit: "Last" },
+            { id: 4, type: "process", x: 585, y: 120, name: "Ciltleme", action: "Seize Delay Release", resource: "CiltMak", dist: "Constant", val: "4", unit: "dk" },
+            { id: 5, type: "record", x: 775, y: 120, name: "Kuyruk Olc", dist: "Expression", varName: "NQ(Ciltleme.Queue)", val: "CiltKuyruk" },
+            { id: 6, type: "dispose", x: 965, y: 120, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-18-boyahane-pic",
+        mode: "draw",
+        title: "PRO 18 (Çiz): Boyahane (Entity Picture + Non-Value Added Rötuş)",
+        text: "<strong>[PRO 18]</strong> Hatta ortalama 4 dk'da bir ham parça gelir, boya kabininde 3 ile 6 dk arası boyanır ve ekrandaki simgesi (<strong>Entity Picture</strong>) değiştirilir. Kontrolde %85 sağlam çıkıp ayrılır. %15 boya hatası çıkıp rötuş masasında (en az 2, genelde 4, en çok 7 dk; <strong>Non-Value Added</strong>) düzeltilip ayrılır.",
+        hint: "Create (EXPO 4) → Process Boya (UNIF 3,6) → Assign (Picture) → Decide (%85) → True: Dispose | False: Process Rotus (TRIA 2,4,7, Non-Value Added) → Dispose.",
+        expected: {
+          counts: { create: 1, process: 2, assign: 1, decide: 1, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA"],
+          assignTypes: ["Picture"],
+          decideTypes: ["by Chance"],
+          allocs: ["Non-Value Added"],
+          minEdges: 6
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 110, name: "Parca Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "process", x: 210, y: 110, name: "Boya Kabini", action: "Seize Delay Release", resource: "Boyaci", dist: "UNIF", val: "3, 6", unit: "dk", alloc: "Value Added" },
+            { id: 3, type: "assign", x: 400, y: 110, name: "Renk Degis", dist: "Picture", varName: "Picture", val: "RedBall" },
+            { id: 4, type: "decide", x: 590, y: 110, name: "Onay?", dist: "by Chance", val: "85" },
+            { id: 5, type: "process", x: 790, y: 205, name: "Rotus", action: "Seize Delay Release", resource: "Rotuscu", dist: "TRIA", val: "2, 4, 7", unit: "dk", alloc: "Non-Value Added" },
+            { id: 6, type: "dispose", x: 990, y: 110, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 6, branch: "out" }, { from: 4, to: 5, branch: "false" }, { from: 5, to: 6, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-19-ikili-record",
+        mode: "draw",
+        title: "PRO 19 (Çiz): Kurye Deposu (Time Interval + Time Between İkilisi)",
+        text: "<strong>[PRO 19]</strong> Depoya ortalama 4 dk'da bir paket gelir ve geliş saati kaydedilir. Paket 2 ile 5 dk arası hazırlanır, ardından kurye aracına en az 1, genelde 3, en çok 6 dk'da yüklenir. Çıkıştan hemen önce <strong>2 ayrı Record</strong> ile hem paketin içeride kaldığı süre hem de ardışık iki paket çıkışı arasındaki süre ölçülüp çıkış yapılır.",
+        hint: "Create (EXPO 4) → Assign (Attribute: Gelis=TNOW) → Process Hazirlama (UNIF 2,5) → Process Yukleme (TRIA 1,3,6) → Record 1 (Time Interval) → Record 2 (Time Between) → Dispose.",
+        expected: {
+          counts: { create: 1, assign: 1, process: 2, record: 2, dispose: 1 },
+          dists: ["EXPO", "UNIF", "TRIA"],
+          assignTypes: ["Attribute"],
+          recordTypes: ["Time Interval", "Time Between"],
+          minEdges: 6
+        },
+        solution: {
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 75, name: "Paket Gelis", dist: "EXPO", val: "4", unit: "dk" },
+            { id: 2, type: "assign", x: 215, y: 75, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 410, y: 75, name: "Hazirlama", action: "Seize Delay Release", resource: "Depocu", dist: "UNIF", val: "2, 5", unit: "dk" },
+            { id: 4, type: "process", x: 605, y: 75, name: "Yukleme", action: "Seize Delay Release", resource: "Kurye", dist: "TRIA", val: "1, 3, 6", unit: "dk" },
+            { id: 5, type: "record", x: 410, y: 215, name: "Kalis Suresi", dist: "Time Interval", varName: "Gelis", val: "KalisSure" },
+            { id: 6, type: "record", x: 605, y: 215, name: "Cikis Aralik", dist: "Time Between", varName: "", val: "CikisAralik" },
+            { id: 7, type: "dispose", x: 805, y: 215, name: "Cikis" }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }
+          ]
+        }
+      },
+      {
+        id: "pro-20-mega-fabrika",
+        mode: "draw",
+        title: "PRO 20 (Mega Final 40p): Akıllı Fabrika (Hepsi Bir Arada!)",
+        text: "<strong>[PRO 20 — Mega Final 40 Puan]</strong> Kendi parametrelerinle eksiksiz bir akıllı fabrika kur: 2'şerli parça gelişi (Create, Per Arrival=2) → Geliş saati (Assign: Attribute) → Yüksek öncelikli işleme (Process: High(1), Value Added) → 4'lü geçici tepsi (Batch: Temporary) → Fırın (Process: Delay) → Tepsiyi aç (Separate: Split Existing Batch) → Süre ölç (Record: Time Interval) → Çıkış + Üst Setup'ta kapasite, Warm-up ve 8 Hours!",
+        hint: "Create (Per Arrival=2) → Assign (TNOW) → Process 1 (High(1)) → Batch (Temporary, 4) → Process 2 (Delay) → Separate (Split Existing Batch) → Record (Time Interval) → Dispose + Setup!",
+        requireSetup: true,
+        expected: {
+          counts: { create: 1, assign: 1, process: 2, batch: 1, separate: 1, record: 1, dispose: 1 },
+          actions: ["Seize Delay Release", "Delay"],
+          assignTypes: ["Attribute"],
+          batchTypes: ["Temporary"],
+          separateTypes: ["Split Existing Batch"],
+          recordTypes: ["Time Interval"],
+          mustPerArr: "2",
+          minEdges: 7
+        },
+        solution: {
+          setup: { resCap: "CNC:3", repCount: "10", repLen: "8 Hours", baseTime: "Minutes", warmup: "30 dk", schedFail: "Ariza:10dk" },
+          nodes: [
+            { id: 1, type: "create", x: 20, y: 75, name: "Parca Gelis", entityType: "Parca", dist: "EXPO", val: "5", unit: "dk", perArr: "2", maxArr: "Infinite", firstCr: "0.0" },
+            { id: 2, type: "assign", x: 215, y: 75, name: "Gelis Saati", dist: "Attribute", varName: "Gelis", val: "TNOW" },
+            { id: 3, type: "process", x: 410, y: 75, name: "CNC Isleme", action: "Seize Delay Release", priority: "High(1)", resource: "CNC", qty: "1", dist: "TRIA", val: "2, 4, 7", unit: "dk", alloc: "Value Added" },
+            { id: 4, type: "batch", x: 605, y: 75, name: "4lu Tepsi", dist: "Temporary", val: "4", rule: "Any Entity", saveCrit: "Last" },
+            { id: 5, type: "process", x: 215, y: 215, name: "Firin", action: "Delay", resource: "", dist: "Constant", val: "12", unit: "dk", alloc: "Value Added" },
+            { id: 6, type: "separate", x: 410, y: 215, name: "Tepsi Ac", dist: "Split Existing Batch", val: "" },
+            { id: 7, type: "record", x: 605, y: 215, name: "Toplam Sure", dist: "Time Interval", varName: "Gelis", val: "FabrikaSure" },
+            { id: 8, type: "dispose", x: 800, y: 215, name: "Sevkiyat", recordStats: true }
+          ],
+          edges: [
+            { from: 1, to: 2, branch: "out" }, { from: 2, to: 3, branch: "out" }, { from: 3, to: 4, branch: "out" },
+            { from: 4, to: 5, branch: "out" }, { from: 5, to: 6, branch: "out" }, { from: 6, to: 7, branch: "out" }, { from: 7, to: 8, branch: "out" }
+          ]
+        }
+      },
       {
         id: "serbest",
         mode: "draw",
@@ -2585,6 +3199,12 @@
           let ok = true;
           if (chk.mustDist && n.dist !== chk.mustDist) ok = false;
           if (chk.mustAction && n.action !== chk.mustAction) ok = false;
+          if (chk.mustPerArr && String(n.perArr || "1").trim() !== chk.mustPerArr) ok = false;
+          if (chk.mustMaxArr && String(n.maxArr || "Infinite").trim() !== chk.mustMaxArr) ok = false;
+          if (chk.mustFirstCr && parseFloat(n.firstCr || "0") !== parseFloat(chk.mustFirstCr)) ok = false;
+          if (chk.mustQty && String(n.qty || "1").trim() !== chk.mustQty) ok = false;
+          if (chk.mustPrio && n.priority !== chk.mustPrio) ok = false;
+          if (chk.mustAlloc && n.alloc !== chk.mustAlloc) ok = false;
           if (chk.valIncludes) {
             chk.valIncludes.forEach(token => {
               if (!valLow.includes(token)) ok = false;
@@ -2620,12 +3240,12 @@
       let points = 0, maxPoints = 0;
       const msgs = [];
 
-      ["create", "assign", "process", "decide", "record", "dispose"].forEach(t => {
+      ["create", "assign", "process", "decide", "record", "batch", "separate", "dispose"].forEach(t => {
         const want = exp.counts[t] || 0;
         const got = nodes.filter(n => n.type === t).length;
         if (want > 0 || got > 0) {
           maxPoints += 15;
-          const flexible = currentStory.id === "banka-40p" || currentStory.id === "zor-20-avm-40p";
+          const flexible = currentStory.id === "banka-40p" || currentStory.id === "zor-20-avm-40p" || currentStory.id === "pro-20-mega-fabrika";
           if (got === want || (t === "dispose" && got >= want) || (flexible && got >= want)) {
             points += 15;
             msgs.push(`<li class="fb-ok">✓ <strong>${t.toUpperCase()}</strong> sayısı uygun (${got}).</li>`);
@@ -2634,6 +3254,98 @@
           }
         }
       });
+
+      if (exp.batchTypes) {
+        exp.batchTypes.forEach(bt => {
+          maxPoints += 10;
+          if (nodes.some(n => n.type === "batch" && n.dist === bt)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ Batch Type → <strong>${bt}</strong> doğru.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ Batch kutusunda Type = <strong>${bt}</strong> olmalı!</li>`);
+          }
+        });
+      }
+
+      if (exp.batchRules) {
+        exp.batchRules.forEach(br => {
+          maxPoints += 10;
+          if (nodes.some(n => n.type === "batch" && n.rule === br)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ Batch Rule → <strong>${br}</strong> doğru.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ Batch kutusunda Rule = <strong>${br}</strong> olmalı!</li>`);
+          }
+        });
+      }
+
+      if (exp.separateTypes) {
+        exp.separateTypes.forEach(st => {
+          maxPoints += 10;
+          if (nodes.some(n => n.type === "separate" && n.dist === st)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ Separate Type → <strong>${st}</strong> doğru.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ Separate kutusunda Type = <strong>${st}</strong> olmalı!</li>`);
+          }
+        });
+      }
+
+      if (exp.recordTypes) {
+        exp.recordTypes.forEach(rt => {
+          maxPoints += 10;
+          if (nodes.some(n => n.type === "record" && n.dist === rt)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ Record Type → <strong>${rt}</strong> doğru.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ Record kutusunda Type = <strong>${rt}</strong> seçmelisin!</li>`);
+          }
+        });
+      }
+
+      if (exp.allocs) {
+        exp.allocs.forEach(al => {
+          maxPoints += 10;
+          if (nodes.some(n => n.type === "process" && n.alloc === al)) {
+            points += 10; msgs.push(`<li class="fb-ok">✓ Process Allocation → <strong>${al}</strong> doğru.</li>`);
+          } else {
+            msgs.push(`<li class="fb-err">✗ Process kutusunda Allocation = <strong>${al}</strong> seçmelisin!</li>`);
+          }
+        });
+      }
+
+      if (exp.mustQty) {
+        maxPoints += 10;
+        if (nodes.some(n => n.type === "process" && String(n.qty || "1").trim() === exp.mustQty)) {
+          points += 10; msgs.push(`<li class="fb-ok">✓ Process Resource Qty = <strong>${exp.mustQty}</strong> doğru.</li>`);
+        } else {
+          msgs.push(`<li class="fb-err">✗ Process içinde <strong>Qty = ${exp.mustQty}</strong> seçmelisin!</li>`);
+        }
+      }
+
+      if (exp.mustPerArr) {
+        maxPoints += 10;
+        if (nodes.some(n => n.type === "create" && String(n.perArr || "1").trim() === exp.mustPerArr)) {
+          points += 10; msgs.push(`<li class="fb-ok">✓ Create Per Arrival = <strong>${exp.mustPerArr}</strong> doğru.</li>`);
+        } else {
+          msgs.push(`<li class="fb-err">✗ Create kutusunda <strong>Per Arrival = ${exp.mustPerArr}</strong> olmalı!</li>`);
+        }
+      }
+
+      if (exp.mustMaxArr) {
+        maxPoints += 10;
+        if (nodes.some(n => n.type === "create" && String(n.maxArr || "Infinite").trim() === exp.mustMaxArr)) {
+          points += 10; msgs.push(`<li class="fb-ok">✓ Create Max Arrivals = <strong>${exp.mustMaxArr}</strong> doğru.</li>`);
+        } else {
+          msgs.push(`<li class="fb-err">✗ Create kutusunda <strong>Max Arrivals = ${exp.mustMaxArr}</strong> olmalı!</li>`);
+        }
+      }
+
+      if (exp.queueRule) {
+        maxPoints += 10;
+        const qr = document.getElementById("queueRuleInput")?.value || "FIFO";
+        if (qr === exp.queueRule) {
+          points += 10; msgs.push(`<li class="fb-ok">✓ Setup Queue Kuralı → <strong>${qr}</strong> doğru!</li>`);
+        } else {
+          msgs.push(`<li class="fb-err">✗ Üst Setup barında Queue kuralını <strong>${exp.queueRule}</strong> seçmelisin!</li>`);
+        }
+      }
 
       if (exp.actions) {
         exp.actions.forEach(act => {
@@ -2778,6 +3490,9 @@
         repCountInput.value = s.repCount || "";
         repLenInput.value = s.repLen || "";
         baseTimeInput.value = s.baseTime || "Minutes";
+        if (document.getElementById("queueRuleInput")) document.getElementById("queueRuleInput").value = s.queueRule || "FIFO";
+        if (document.getElementById("warmupInput")) document.getElementById("warmupInput").value = s.warmup || "";
+        if (document.getElementById("schedFailInput")) document.getElementById("schedFailInput").value = s.schedFail || "";
         setupBar.classList.add("show");
       }
       nextId = Math.max(1, ...nodes.map(n => n.id)) + 1;

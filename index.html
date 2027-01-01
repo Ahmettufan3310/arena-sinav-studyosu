@@ -491,6 +491,23 @@
         <option value="Seconds">Seconds</option>
       </select>
     </div>
+    <div class="setup-group">
+      <label>Queue:</label>
+      <select id="queueRuleInput">
+        <option value="FIFO">FIFO (İlk Gelen İlk)</option>
+        <option value="LIFO">LIFO (Son Gelen İlk)</option>
+        <option value="Lowest Attribute">Lowest Attribute</option>
+        <option value="Highest Attribute">Highest Attribute</option>
+      </select>
+    </div>
+    <div class="setup-group">
+      <label>Warm-up:</label>
+      <input id="warmupInput" type="text" style="width:70px" placeholder="0 dk" />
+    </div>
+    <div class="setup-group">
+      <label>Schedule / Failure:</label>
+      <input id="schedFailInput" type="text" style="width:185px" placeholder="ör. 09-12:2, 12-13:1 | Ariza:10dk" />
+    </div>
   </div>
 
   <!-- ANA ÇALIŞMA ALANI -->
@@ -600,7 +617,27 @@
         </svg>
         <div class="palette-info">
           <span class="palette-name" style="color:var(--record)">Record</span>
-          <span class="palette-desc">Süre / Sayaç Ölç</span>
+          <span class="palette-desc">Count / Time / Expr</span>
+        </div>
+      </div>
+
+      <div class="palette-item" draggable="true" data-type="batch">
+        <svg width="42" height="28" viewBox="0 0 60 36">
+          <polygon points="4,4 36,4 54,13 54,23 36,32 4,32" fill="#0f172a" stroke="#60a5fa" stroke-width="2.5" />
+        </svg>
+        <div class="palette-info">
+          <span class="palette-name" style="color:#60a5fa">Batch</span>
+          <span class="palette-desc">Birleştir (Koli/Grup)</span>
+        </div>
+      </div>
+
+      <div class="palette-item" draggable="true" data-type="separate">
+        <svg width="42" height="28" viewBox="0 0 60 36">
+          <polygon points="4,13 22,4 56,4 56,32 22,32 4,23" fill="#0f172a" stroke="#fb923c" stroke-width="2.5" />
+        </svg>
+        <div class="palette-info">
+          <span class="palette-name" style="color:#fb923c">Separate</span>
+          <span class="palette-desc">Ayır / Çoğalt</span>
         </div>
       </div>
 
@@ -2050,29 +2087,39 @@
       if (type === "record") {
         return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><rect x="4" y="8" width="154" height="56" rx="6" fill="#1e293b" stroke="#2dd4bf" stroke-width="2.5"/><line x1="20" y1="55" x2="142" y2="55" stroke="#2dd4bf" stroke-width="1.6" stroke-dasharray="5 3"/></svg>`;
       }
+      if (type === "batch") {
+        return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><polygon points="4,8 112,8 158,24 158,48 112,64 4,64" fill="#1e293b" stroke="#60a5fa" stroke-width="2.5"/></svg>`;
+      }
+      if (type === "separate") {
+        return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><polygon points="4,24 50,8 158,8 158,64 50,64 4,48" fill="#1e293b" stroke="#fb923c" stroke-width="2.5"/></svg>`;
+      }
       return `<svg class="node-shape" width="162" height="72" viewBox="0 0 162 72"><polygon points="4,8 136,8 158,36 136,64 4,64 18,36" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/></svg>`;
     }
 
     function defaultNode(type, x, y) {
       const defaults = {
-        create: { name: "Giris", dist: "EXPO", val: "5", unit: "dk", resource: "" },
+        create: { name: "Giris", entityType: "Musteri", dist: "EXPO", val: "5", unit: "dk", perArr: "1", maxArr: "Infinite", firstCr: "0.0" },
         assign: { name: "Assign", dist: "Attribute", varName: "GelisZamani", val: "TNOW", unit: "" },
-        process: { name: "Islem", action: "Seize Delay Release", dist: "UNIF", val: "2, 5", unit: "dk", resource: "Calisan" },
-        decide: { name: "Karar?", dist: "by Chance", val: "80", unit: "" },
+        process: { name: "Islem", procType: "Standard", action: "Seize Delay Release", priority: "Medium(2)", resource: "Calisan", qty: "1", dist: "UNIF", val: "2, 5", unit: "dk", alloc: "Value Added" },
+        decide: { name: "Karar?", dist: "by Chance", condIf: "Expression", val: "80", unit: "" },
         record: { name: "Record", dist: "Time Interval", varName: "GelisZamani", val: "GecisSuresi", unit: "" },
-        dispose: { name: "Cikis", dist: "", val: "", unit: "" }
+        batch: { name: "Batch", dist: "Temporary", val: "4", rule: "Any Entity", saveCrit: "Last" },
+        separate: { name: "Separate", dist: "Duplicate Original", val: "1" },
+        dispose: { name: "Cikis", recordStats: true, dist: "", val: "", unit: "" }
       };
       return { id: nextId++, type, x, y, ...defaults[type] };
     }
 
     function getNodeSubtitle(n) {
       if (n.needsFill && !String(n.val || "").trim()) return "⚠ TIKLA & DOLDUR";
-      if (n.type === "create") return `${n.dist}(${n.val}) ${n.unit || ""}`;
+      if (n.type === "create") return n.dist === "Schedule" ? `Schedule: ${n.val}` : `${n.dist}(${n.val}) ${n.unit || ""}`;
       if (n.type === "assign") return `${n.dist}: ${n.varName ? n.varName + "=" : ""}${n.val}`;
       if (n.type === "process") return `${n.action === "Delay" ? "Delay" : (n.resource || n.action)} | ${n.dist}(${n.val})`;
-      if (n.type === "decide") return n.dist === "by Chance" ? `True %${n.val}` : n.val;
+      if (n.type === "decide") return (n.dist === "by Chance" || n.dist === "N-way by Chance") ? `True %${n.val}` : n.val;
       if (n.type === "record") return `${n.dist}: ${n.val}`;
-      return "Sistemden Cikis";
+      if (n.type === "batch") return `${n.dist} | Size: ${n.val}`;
+      if (n.type === "separate") return n.dist === "Duplicate Original" ? `Kopyala (+${n.val || 1})` : "Grubu Aç (Split)";
+      return n.recordStats === false ? "Çıkış (Stats ✗)" : "Sistemden Cikis";
     }
 
     // ========================
@@ -2234,94 +2281,188 @@
 
       if (n.type === "create") {
         extra = `
-          <div class="field"><label>Dağılım</label>
+          <div class="field"><label>Entity Type</label><input id="fEntType" type="text" value="${escapeHtml(n.entityType || "Musteri")}" style="width:92px" placeholder="Musteri" /></div>
+          <div class="field"><label>Arrival Type</label>
             <select id="fDist">
-              <option value="EXPO" ${n.dist === "EXPO" ? "selected" : ""}>EXPO (Üstel)</option>
+              <option value="EXPO" ${n.dist === "EXPO" ? "selected" : ""}>Random (Expo)</option>
               <option value="Constant" ${n.dist === "Constant" ? "selected" : ""}>Constant (Sabit)</option>
+              <option value="Schedule" ${n.dist === "Schedule" ? "selected" : ""}>Schedule (Çizelge)</option>
+              <option value="Expression" ${n.dist === "Expression" ? "selected" : ""}>Expression (İfade)</option>
               <option value="UNIF" ${n.dist === "UNIF" ? "selected" : ""}>UNIF (Uniform)</option>
               <option value="TRIA" ${n.dist === "TRIA" ? "selected" : ""}>TRIA (Üçgen)</option>
+              <option value="NORM" ${n.dist === "NORM" ? "selected" : ""}>NORM (Normal)</option>
             </select>
           </div>
-          <div class="field"><label>Değer</label><input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:90px" placeholder="ör. 1" /></div>
+          <div class="field"><label>${n.dist === "Schedule" ? "Schedule Adı" : "Değer / İfade"}</label><input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:95px" placeholder="${n.dist === "Schedule" ? "GelisPlani" : "ör. 5"}" /></div>
           <div class="field"><label>Birim</label>
             <select id="fUnit">
-              <option value="dk" ${n.unit === "dk" ? "selected" : ""}>Dakika</option>
-              <option value="saat" ${n.unit === "saat" ? "selected" : ""}>Saat</option>
+              <option value="dk" ${n.unit === "dk" ? "selected" : ""}>Minutes</option>
+              <option value="saat" ${n.unit === "saat" ? "selected" : ""}>Hours</option>
             </select>
-          </div>`;
+          </div>
+          <div class="field"><label>Per Arrival</label><input id="fPerArr" type="text" value="${escapeHtml(n.perArr || "1")}" style="width:52px" /></div>
+          <div class="field"><label>Max Arrivals</label><input id="fMaxArr" type="text" value="${escapeHtml(n.maxArr || "Infinite")}" style="width:68px" /></div>
+          <div class="field"><label>First Creation</label><input id="fFirstCr" type="text" value="${escapeHtml(n.firstCr || "0.0")}" style="width:56px" /></div>`;
       } else if (n.type === "assign") {
+        const nameLbl = n.dist === "Variable" ? "Variable Name" : (n.dist === "Variable Array" ? "Array Name(i)" : (n.dist === "Picture" ? "Entity Picture" : (n.dist === "EntityType" ? "New Entity Type" : "Attribute Name")));
         extra = `
-          <div class="field"><label>Type</label>
+          <div class="field"><label>Assignment Type</label>
             <select id="fDist">
               <option value="Attribute" ${n.dist === "Attribute" ? "selected" : ""}>Attribute (Bileklik)</option>
               <option value="Variable" ${n.dist === "Variable" ? "selected" : ""}>Variable (Duvar Tabelası)</option>
-              <option value="Picture" ${n.dist === "Picture" ? "selected" : ""}>Entity Picture</option>
-              <option value="EntityType" ${n.dist === "EntityType" ? "selected" : ""}>Entity Type</option>
+              <option value="Variable Array" ${n.dist === "Variable Array" ? "selected" : ""}>Variable Array (1D/2D)</option>
+              <option value="EntityType" ${n.dist === "EntityType" ? "selected" : ""}>Entity Type (Varlık Tipi)</option>
+              <option value="Picture" ${n.dist === "Picture" ? "selected" : ""}>Entity Picture (Simge)</option>
+              <option value="Other" ${n.dist === "Other" ? "selected" : ""}>Other (Diğer)</option>
             </select>
           </div>
-          <div class="field"><label>${n.dist === "Variable" ? "Variable Name" : "Attribute Name"}</label>
-            <input id="fVarName" type="text" value="${escapeHtml(n.varName || "")}" style="width:135px" placeholder="ör. GelisZamani" />
+          <div class="field"><label>${nameLbl}</label>
+            <input id="fVarName" type="text" value="${escapeHtml(n.varName || "")}" style="width:130px" placeholder="ör. GelisZamani" />
           </div>
           <div class="field"><label>New Value</label>
-            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:230px" placeholder="ör. TNOW veya Toplam / Adet" />
+            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:215px" placeholder="ör. TNOW / +1 / DISC(...)" />
           </div>`;
         chipsHtml = "";
       } else if (n.type === "process") {
+        const hideRes = n.action === "Delay";
         extra = `
+          <div class="field"><label>Type</label>
+            <select id="fProcType">
+              <option value="Standard" ${(n.procType || "Standard") === "Standard" ? "selected" : ""}>Standard</option>
+              <option value="Submodel" ${n.procType === "Submodel" ? "selected" : ""}>Submodel</option>
+            </select>
+          </div>
           <div class="field"><label>Action</label>
             <select id="fAction">
               <option value="Seize Delay Release" ${n.action === "Seize Delay Release" ? "selected" : ""}>Seize Delay Release</option>
-              <option value="Seize Delay" ${n.action === "Seize Delay" ? "selected" : ""}>Seize Delay (Tut, Bırakma)</option>
-              <option value="Delay" ${n.action === "Delay" ? "selected" : ""}>Delay (Sadece Süre)</option>
-              <option value="Delay Release" ${n.action === "Delay Release" ? "selected" : ""}>Delay Release (İşle &amp; Bırak)</option>
+              <option value="Seize Delay" ${n.action === "Seize Delay" ? "selected" : ""}>Seize Delay</option>
+              <option value="Delay" ${n.action === "Delay" ? "selected" : ""}>Delay (Kaynaksız!)</option>
+              <option value="Delay Release" ${n.action === "Delay Release" ? "selected" : ""}>Delay Release</option>
             </select>
           </div>
-          <div class="field"><label>Resource (Kaynak)</label>
-            <input id="fRes" type="text" value="${escapeHtml(n.resource || "")}" style="width:120px" placeholder="ör. Veznedar" />
+          ${hideRes ? "" : `
+          <div class="field"><label>Priority</label>
+            <select id="fPrio">
+              <option value="High(1)" ${n.priority === "High(1)" ? "selected" : ""}>High(1)</option>
+              <option value="Medium(2)" ${(n.priority || "Medium(2)") === "Medium(2)" ? "selected" : ""}>Medium(2)</option>
+              <option value="Low(3)" ${n.priority === "Low(3)" ? "selected" : ""}>Low(3)</option>
+            </select>
           </div>
+          <div class="field"><label>Resource</label><input id="fRes" type="text" value="${escapeHtml(n.resource || "")}" style="width:105px" placeholder="Veznedar" /></div>
+          <div class="field"><label>Qty</label><input id="fQty" type="text" value="${escapeHtml(n.qty || "1")}" style="width:42px" /></div>`}
           <div class="field"><label>Delay Type</label>
             <select id="fDist">
-              <option value="UNIF" ${n.dist === "UNIF" ? "selected" : ""}>UNIF (2 sayı)</option>
-              <option value="TRIA" ${n.dist === "TRIA" ? "selected" : ""}>TRIA (3 sayı)</option>
-              <option value="EXPO" ${n.dist === "EXPO" ? "selected" : ""}>EXPO (Ortalama)</option>
-              <option value="Constant" ${n.dist === "Constant" ? "selected" : ""}>Constant (Sabit)</option>
-              <option value="NORM" ${n.dist === "NORM" ? "selected" : ""}>NORM (Ort, SS)</option>
+              <option value="UNIF" ${n.dist === "UNIF" ? "selected" : ""}>Uniform</option>
+              <option value="TRIA" ${n.dist === "TRIA" ? "selected" : ""}>Triangular</option>
+              <option value="EXPO" ${n.dist === "EXPO" ? "selected" : ""}>Expression (EXPO)</option>
+              <option value="Constant" ${n.dist === "Constant" ? "selected" : ""}>Constant</option>
+              <option value="NORM" ${n.dist === "NORM" ? "selected" : ""}>Normal</option>
+              <option value="Expression" ${n.dist === "Expression" ? "selected" : ""}>Expression (Özel)</option>
             </select>
           </div>
-          <div class="field"><label>Değer</label><input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:95px" placeholder="ör. 60, 15" /></div>
+          <div class="field"><label>Değer</label><input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:85px" placeholder="2, 5" /></div>
           <div class="field"><label>Birim</label>
             <select id="fUnit">
-              <option value="dk" ${n.unit === "dk" ? "selected" : ""}>Dakika</option>
-              <option value="saat" ${n.unit === "saat" ? "selected" : ""}>Saat</option>
+              <option value="dk" ${n.unit === "dk" ? "selected" : ""}>Min</option>
+              <option value="saat" ${n.unit === "saat" ? "selected" : ""}>Hour</option>
+            </select>
+          </div>
+          <div class="field"><label>Allocation</label>
+            <select id="fAlloc">
+              <option value="Value Added" ${(n.alloc || "Value Added") === "Value Added" ? "selected" : ""}>Value Added</option>
+              <option value="Non-Value Added" ${n.alloc === "Non-Value Added" ? "selected" : ""}>Non-Value Added</option>
+              <option value="Wait" ${n.alloc === "Wait" ? "selected" : ""}>Wait</option>
+              <option value="Transfer" ${n.alloc === "Transfer" ? "selected" : ""}>Transfer</option>
+              <option value="Other" ${n.alloc === "Other" ? "selected" : ""}>Other</option>
             </select>
           </div>`;
       } else if (n.type === "decide") {
+        const isCond = n.dist === "by Condition" || n.dist === "N-way by Condition";
         extra = `
-          <div class="field"><label>Type</label>
+          <div class="field"><label>Decide Type</label>
             <select id="fDist">
               <option value="by Chance" ${n.dist === "by Chance" ? "selected" : ""}>2-way by Chance (%)</option>
-              <option value="by Condition" ${n.dist === "by Condition" ? "selected" : ""}>2-way by Condition (Koşul)</option>
+              <option value="N-way by Chance" ${n.dist === "N-way by Chance" ? "selected" : ""}>N-way by Chance (3+ %)</option>
+              <option value="by Condition" ${n.dist === "by Condition" ? "selected" : ""}>2-way by Condition</option>
+              <option value="N-way by Condition" ${n.dist === "N-way by Condition" ? "selected" : ""}>N-way by Condition (3+)</option>
             </select>
           </div>
-          <div class="field"><label>${n.dist === "by Chance" ? "Percent True (%)" : "Koşul (Condition)"}</label>
-            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:140px" placeholder="${n.dist === 'by Chance' ? 'ör. 70' : 'ör. Tip == 1'}" />
+          ${isCond ? `
+          <div class="field"><label>If (Neye Bakayım?)</label>
+            <select id="fCondIf">
+              <option value="Expression" ${(n.condIf || "Expression") === "Expression" ? "selected" : ""}>Expression (NQ / Formül)</option>
+              <option value="Attribute" ${n.condIf === "Attribute" ? "selected" : ""}>Attribute (Tip == 1)</option>
+              <option value="Variable" ${n.condIf === "Variable" ? "selected" : ""}>Variable (Sayi &lt; 10)</option>
+              <option value="Entity Type" ${n.condIf === "Entity Type" ? "selected" : ""}>Entity Type (VIP)</option>
+            </select>
+          </div>` : ""}
+          <div class="field"><label>${isCond ? "Koşul (Value / Condition)" : "Percent True (%)"}</label>
+            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:170px" placeholder="${isCond ? 'ör. NQ(Sinav.Queue) < 10' : 'ör. 70'}" />
           </div>`;
       } else if (n.type === "record") {
+        const needsAttr = n.dist === "Time Interval" || n.dist === "Count" || n.dist === "Expression";
+        const attrLbl = n.dist === "Time Interval" ? "Attribute Name" : (n.dist === "Count" ? "Value (Artış)" : "Expression");
         extra = `
-          <div class="field"><label>Record Type</label>
+          <div class="field"><label>Record Type (5 Tür)</label>
             <select id="fDist">
-              <option value="Time Interval" ${n.dist === "Time Interval" ? "selected" : ""}>Time Interval (Süre Ölç)</option>
-              <option value="Count" ${n.dist === "Count" ? "selected" : ""}>Count (Sayaç)</option>
+              <option value="Count" ${n.dist === "Count" ? "selected" : ""}>Count (Sayaç +1)</option>
+              <option value="Time Interval" ${n.dist === "Time Interval" ? "selected" : ""}>Time Interval (TNOW - Attr)</option>
+              <option value="Time Between" ${n.dist === "Time Between" ? "selected" : ""}>Time Between (2 Varlık Arası)</option>
+              <option value="Expression" ${n.dist === "Expression" ? "selected" : ""}>Expression (Özel İfade)</option>
+              <option value="Entity Statistics" ${n.dist === "Entity Statistics" ? "selected" : ""}>Entity Statistics (Varlık)</option>
             </select>
           </div>
-          <div class="field"><label>Tally / Counter Adı</label>
-            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:150px" placeholder="ör. GecisSuresi" />
+          ${needsAttr ? `
+          <div class="field"><label>${attrLbl}</label>
+            <input id="fVarName" type="text" value="${escapeHtml(n.varName || (n.dist === "Count" ? "1" : "GelisZamani"))}" style="width:125px" />
+          </div>` : ""}
+          <div class="field"><label>${n.dist === "Count" ? "Counter Name" : "Tally Name"}</label>
+            <input id="fVal" type="text" value="${escapeHtml(n.val)}" style="width:140px" placeholder="ör. GecisSuresi" />
+          </div>`;
+      } else if (n.type === "batch") {
+        extra = `
+          <div class="field"><label>Batch Type</label>
+            <select id="fDist">
+              <option value="Temporary" ${n.dist === "Temporary" ? "selected" : ""}>Temporary (Sonra Açılabilir)</option>
+              <option value="Permanent" ${n.dist === "Permanent" ? "selected" : ""}>Permanent (Kalıcı Koli)</option>
+            </select>
+          </div>
+          <div class="field"><label>Batch Size</label><input id="fVal" type="text" value="${escapeHtml(n.val || "4")}" style="width:65px" /></div>
+          <div class="field"><label>Rule</label>
+            <select id="fRule">
+              <option value="Any Entity" ${(n.rule || "Any Entity") === "Any Entity" ? "selected" : ""}>Any Entity</option>
+              <option value="By Attribute" ${n.rule === "By Attribute" ? "selected" : ""}>By Attribute</option>
+            </select>
+          </div>
+          <div class="field"><label>Save Criterion</label>
+            <select id="fSaveCrit">
+              <option value="First" ${n.saveCrit === "First" ? "selected" : ""}>First</option>
+              <option value="Last" ${(n.saveCrit || "Last") === "Last" ? "selected" : ""}>Last</option>
+              <option value="Sum" ${n.saveCrit === "Sum" ? "selected" : ""}>Sum</option>
+              <option value="Product" ${n.saveCrit === "Product" ? "selected" : ""}>Product</option>
+            </select>
+          </div>`;
+      } else if (n.type === "separate") {
+        extra = `
+          <div class="field"><label>Separate Type</label>
+            <select id="fDist">
+              <option value="Duplicate Original" ${n.dist === "Duplicate Original" ? "selected" : ""}>Duplicate Original (Kopyala)</option>
+              <option value="Split Existing Batch" ${n.dist === "Split Existing Batch" ? "selected" : ""}>Split Existing Batch (Koliyi Aç)</option>
+            </select>
+          </div>
+          ${n.dist === "Duplicate Original" ? `<div class="field"><label># of Duplicates</label><input id="fVal" type="text" value="${escapeHtml(n.val || "1")}" style="width:65px" /></div>` : ""}`;
+      } else if (n.type === "dispose") {
+        extra = `
+          <div class="field"><label>İstatistik Kaydı</label>
+            <label style="display:flex;align-items:center;gap:6px;padding:5px 0;color:var(--text);cursor:pointer;">
+              <input id="fRecStats" type="checkbox" ${n.recordStats !== false ? "checked" : ""} /> Record Entity Statistics
+            </label>
           </div>`;
       }
 
       inspector.innerHTML = `
         <div class="inspector-row">
-          <div class="field"><label>Kutu Adı</label><input id="fName" type="text" value="${escapeHtml(n.name)}" style="width:130px" /></div>
+          <div class="field"><label>Kutu Adı</label><input id="fName" type="text" value="${escapeHtml(n.name)}" style="width:120px" /></div>
           ${extra}
           <button id="delNodeBtn" class="danger" style="margin-left:auto;">Kutuyu Sil</button>
         </div>
@@ -2329,18 +2470,33 @@
       `;
 
       document.getElementById("fName").addEventListener("input", e => { n.name = e.target.value; updateNodeText(n); });
-      const fDist = document.getElementById("fDist");
-      if (fDist) fDist.addEventListener("change", e => { n.dist = e.target.value; renderAll(); });
-      const fAction = document.getElementById("fAction");
-      if (fAction) fAction.addEventListener("change", e => { n.action = e.target.value; updateNodeText(n); });
-      const fVarName = document.getElementById("fVarName");
-      if (fVarName) fVarName.addEventListener("input", e => { n.varName = e.target.value; updateNodeText(n); });
-      const fVal = document.getElementById("fVal");
-      if (fVal) fVal.addEventListener("input", e => { n.val = e.target.value; updateNodeText(n); });
-      const fUnit = document.getElementById("fUnit");
-      if (fUnit) fUnit.addEventListener("change", e => { n.unit = e.target.value; updateNodeText(n); });
-      const fRes = document.getElementById("fRes");
-      if (fRes) fRes.addEventListener("input", e => { n.resource = e.target.value; updateNodeText(n); });
+      const bindSel = (id, prop, rerender) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("change", e => { n[prop] = e.target.value; if (rerender) renderAll(); else updateNodeText(n); });
+      };
+      const bindInp = (id, prop) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", e => { n[prop] = e.target.value; updateNodeText(n); });
+      };
+      bindSel("fDist", "dist", true);
+      bindSel("fAction", "action", true);
+      bindSel("fUnit", "unit", false);
+      bindSel("fProcType", "procType", false);
+      bindSel("fPrio", "priority", false);
+      bindSel("fAlloc", "alloc", false);
+      bindSel("fCondIf", "condIf", false);
+      bindSel("fRule", "rule", false);
+      bindSel("fSaveCrit", "saveCrit", false);
+      bindInp("fVarName", "varName");
+      bindInp("fVal", "val");
+      bindInp("fRes", "resource");
+      bindInp("fQty", "qty");
+      bindInp("fEntType", "entityType");
+      bindInp("fPerArr", "perArr");
+      bindInp("fMaxArr", "maxArr");
+      bindInp("fFirstCr", "firstCr");
+      const fRecStats = document.getElementById("fRecStats");
+      if (fRecStats) fRecStats.addEventListener("change", e => { n.recordStats = e.target.checked; updateNodeText(n); });
 
       inspector.querySelectorAll("button.chip").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2563,31 +2719,43 @@
         nodes.forEach((n, i) => {
           lines.push(`${i + 1}. [${n.type.toUpperCase()}] ${n.name}`);
           if (n.type === "create") {
-            lines.push(`   - Time Between Arrivals: ${n.dist}(${n.val}) ${n.unit || "dk"}`);
-            lines.push(`   - Entities per Arrival: 1`);
+            lines.push(`   - Entity Type: ${n.entityType || "Musteri"}`);
+            lines.push(`   - Time Between Arrivals: ${n.dist === "Schedule" ? "Schedule (" + n.val + ")" : n.dist + "(" + n.val + ") " + (n.unit || "dk")}`);
+            lines.push(`   - Entities per Arrival: ${n.perArr || "1"} | Max Arrivals: ${n.maxArr || "Infinite"} | First Creation: ${n.firstCr || "0.0"}`);
           } else if (n.type === "assign") {
             lines.push(`   - Type: ${n.dist}`);
             lines.push(`   - Name: ${n.varName || "(isim yaz)"}`);
             lines.push(`   - New Value: ${n.val || "(değer yaz)"}`);
           } else if (n.type === "process") {
-            lines.push(`   - Action: ${n.action}`);
-            if (n.action !== "Delay") lines.push(`   - Resource: ${n.resource || "(kaynak yaz)"} (Qty: 1)`);
-            lines.push(`   - Delay: ${n.dist}(${n.val}) ${n.unit || "dk"}`);
+            lines.push(`   - Type: ${n.procType || "Standard"} | Action: ${n.action}`);
+            if (n.action !== "Delay") lines.push(`   - Priority: ${n.priority || "Medium(2)"} | Resource: ${n.resource || "(kaynak yaz)"} (Qty: ${n.qty || "1"})`);
+            lines.push(`   - Delay: ${n.dist}(${n.val}) ${n.unit || "dk"} | Allocation: ${n.alloc || "Value Added"}`);
           } else if (n.type === "decide") {
-            lines.push(`   - Type: 2-way ${n.dist}`);
-            lines.push(`   - ${n.dist === "by Chance" ? "Percent True: %" + n.val : "Condition: " + n.val}`);
+            const isCond = n.dist === "by Condition" || n.dist === "N-way by Condition";
+            lines.push(`   - Type: ${n.dist.startsWith("N-way") ? n.dist : "2-way " + n.dist}`);
+            lines.push(`   - ${isCond ? "If (" + (n.condIf || "Expression") + "): " + n.val : "Percent True: %" + n.val}`);
           } else if (n.type === "record") {
-            lines.push(`   - Type: ${n.dist} | Name: ${n.val}`);
+            lines.push(`   - Type: ${n.dist} | ${n.dist === "Time Interval" ? "Attribute: " + (n.varName || "GelisZamani") + " | " : ""}Name: ${n.val}`);
+          } else if (n.type === "batch") {
+            lines.push(`   - Type: ${n.dist} | Batch Size: ${n.val} | Rule: ${n.rule || "Any Entity"} | Save: ${n.saveCrit || "Last"}`);
+          } else if (n.type === "separate") {
+            lines.push(`   - Type: ${n.dist}${n.dist === "Duplicate Original" ? " | Duplicates: " + (n.val || "1") : ""}`);
           } else if (n.type === "dispose") {
-            lines.push(`   - Record Entity Statistics: [✓] İşaretli`);
+            lines.push(`   - Record Entity Statistics: [${n.recordStats !== false ? "✓" : " "}]`);
           }
           lines.push("");
         });
-        if (resCapInput.value.trim() || repLenInput.value.trim()) {
-          lines.push("=== RESOURCE & RUN SETUP ===");
+        const qRule = document.getElementById("queueRuleInput")?.value || "FIFO";
+        const warmup = document.getElementById("warmupInput")?.value.trim() || "";
+        const schedFail = document.getElementById("schedFailInput")?.value.trim() || "";
+        if (resCapInput.value.trim() || repLenInput.value.trim() || schedFail) {
+          lines.push("=== DATA MODULES & RUN SETUP ===");
           if (resCapInput.value.trim()) lines.push(`- Resource Capacities: ${resCapInput.value.trim()}`);
+          lines.push(`- Queue Discipline: ${qRule}`);
+          if (schedFail) lines.push(`- Schedule / Failure: ${schedFail}`);
           if (repCountInput.value.trim()) lines.push(`- Number of Replications: ${repCountInput.value.trim()}`);
           if (repLenInput.value.trim()) lines.push(`- Replication Length: ${repLenInput.value.trim()}`);
+          if (warmup) lines.push(`- Warm-up Period: ${warmup}`);
           lines.push(`- Base Time Units: ${baseTimeInput.value}`);
         }
         paperBody.textContent = lines.join("\n");
@@ -2796,7 +2964,11 @@
           }
         }
         if (n.type === "record") {
-          S.records[n.id] = { name: n.val || n.name, type: n.dist, count: 0, sum: 0 };
+          S.records[n.id] = { name: n.val || n.name, type: n.dist, count: 0, sum: 0, lastT: null };
+        }
+        if (n.type === "batch") {
+          S.batches = S.batches || {};
+          S.batches[n.id] = [];
         }
       });
 
@@ -2824,7 +2996,7 @@
           routeOut(entity, n.id, "out", fastMode);
         } else if (n.type === "decide") {
           let isTrue = true;
-          if (n.dist === "by Chance") {
+          if (n.dist === "by Chance" || n.dist === "N-way by Chance") {
             const pct = parseFloat(n.val);
             isTrue = Math.random() * 100 < (isNaN(pct) ? 50 : pct);
           } else {
@@ -2838,9 +3010,34 @@
             if (rec.type === "Time Interval") {
               const attrVal = entity.attrs[n.varName] ?? Object.values(entity.attrs)[0] ?? entity.bornAt;
               rec.sum += (S.t - attrVal);
+            } else if (rec.type === "Time Between") {
+              if (rec.lastT !== null) rec.sum += (S.t - rec.lastT);
+              rec.lastT = S.t;
+            } else if (rec.type === "Expression") {
+              rec.sum += Number(evalSafeExpr(n.varName || n.val, entity, S)) || 0;
             }
           }
           routeOut(entity, n.id, "out", fastMode);
+        } else if (n.type === "batch") {
+          const sz = Math.max(2, parseInt(n.val, 10) || 4);
+          S.batches[n.id].push(entity);
+          if (S.batches[n.id].length >= sz) {
+            const grp = S.batches[n.id].splice(0, sz);
+            const rep = grp[grp.length - 1];
+            rep.batchMembers = n.dist === "Temporary" ? grp : null;
+            routeOut(rep, n.id, "out", fastMode);
+          }
+        } else if (n.type === "separate") {
+          if (n.dist === "Split Existing Batch" && entity.batchMembers && entity.batchMembers.length > 0) {
+            entity.batchMembers.forEach(m => routeOut(m, n.id, "out", fastMode));
+          } else {
+            const dups = Math.max(1, parseInt(n.val, 10) || 1);
+            routeOut(entity, n.id, "out", fastMode);
+            for (let d = 0; d < dups; d++) {
+              const clone = { ...entity, id: S.nextEntId++, attrs: { ...entity.attrs } };
+              routeOut(clone, n.id, "out", fastMode);
+            }
+          }
         } else if (n.type === "process") {
           const needsSeize = (n.action === "Seize Delay Release" || n.action === "Seize Delay");
           if (!needsSeize) {

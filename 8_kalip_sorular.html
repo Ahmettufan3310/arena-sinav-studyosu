@@ -1,0 +1,420 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arena — 8 Farklı Soru Kalıbı &amp; Çözümleri</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root { --background:#0f172a; --card:#1e293b; --secondary:#162033; --border:#334155; --card-border:#334155; --foreground:#f1f5f9; --muted-foreground:#94a3b8; --primary:#3b82f6; --primary-foreground:#ffffff; --chart-1:#38bdf8; --chart-2:#a78bfa; --chart-3:#fbbf24; --chart-4:#f472b6; --chart-5:#34d399; --chart-6:#2dd4bf; --success:#22c55e; --warning:#f59e0b; --error:#ef4444; } @media print { :root { --background:#ffffff; --card:#ffffff; --secondary:#f1f5f9; --border:#cbd5e1; --card-border:#cbd5e1; --foreground:#0f172a; --muted-foreground:#475569; --primary:#2563eb; --chart-1:#0284c7; --chart-2:#7c3aed; --chart-3:#d97706; --chart-4:#db2777; --chart-5:#059669; --chart-6:#0d9488; --success:#16a34a; --warning:#d97706; --error:#dc2626; } }
+    html { scroll-behavior: smooth; }
+    .q-card { break-inside: avoid; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .q-card { border: 1px solid #cbd5e1 !important; page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- ÜST BAR -->
+  <nav class="no-print sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-4 py-2.5">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="font-bold text-sm flex items-center gap-2">
+        <span>Arena 8 Farklı Soru Kalıbı</span>
+        <span class="px-2 py-0.5 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">Farkları Karşılaştır</span>
+      </div>
+      <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <a href="#ozet" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">Özet Tablo</a>
+        <a href="#q1" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">1. Çoklu Kaynak</a>
+        <a href="#q2" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">2. Ayrı Kuyruk</a>
+        <a href="#q3" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">3. Kuyruk Sınırı</a>
+        <a href="#q4" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">4. Geri Dönüş</a>
+        <a href="#q5" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">5. DISC+Koşul</a>
+        <a href="#q6" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">6. 3'lü Action</a>
+        <a href="#q7" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">7. 4-Assign/Record</a>
+        <a href="#q8" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">8. Batch/Vardiya</a>
+        <button onclick="window.print()" class="ml-1 px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Yazdır / PDF</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ORTAK SVG OK TANIMI -->
+  <svg width="0" height="0" class="absolute">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--foreground)" />
+      </marker>
+    </defs>
+  </svg>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 space-y-5 text-xs">
+
+    <!-- KARŞILAŞTIRMA ÖZET TABLOSU -->
+    <section id="ozet" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <h1 class="text-lg font-extrabold">8 Soru Kalıbının Farkları (Defterin Başına Yaz!)</h1>
+      <p class="text-[var(--muted-foreground)]">Sınavda hikaye değişir (banka, hastane, kargo, market...) ama arkasındaki kalıp hep bu <strong>8 farktan</strong> biridir:</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-1.5 px-2">#</th>
+              <th class="py-1.5 px-2">Soruda Geçen Kritik İfade</th>
+              <th class="py-1.5 px-2">Ne Yapılır? (Farkı)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--card-border)]">
+            <tr><td class="py-1.5 px-2 font-bold">1</td><td class="py-1.5 px-2">"3 çalışan tek ortak sırada hizmet veriyor"</td><td class="py-1.5 px-2"><strong>Tek <code>Process</code></strong> (Qty:1) + Resource tablosu <strong><code>Capacity: 3</code></strong></td></tr>
+            <tr><td class="py-1.5 px-2 font-bold">2</td><td class="py-1.5 px-2">"2 kasanın <strong>ayrı kuyruğu</strong> var, kısa olanı seç (eşitse 1.)"</td><td class="py-1.5 px-2"><strong>2 ayrı <code>Process</code></strong> (Cap:1) + öne <code>Decide</code>: <strong><code>NQ(K1.Queue) &lt;= NQ(K2.Queue)</code></strong></td></tr>
+            <tr><td class="py-1.5 px-2 font-bold">3</td><td class="py-1.5 px-2">"Sırada 5'ten az kişi varsa girer, yoksa terk eder"</td><td class="py-1.5 px-2">Öne <code>Decide</code>: <strong><code>NQ(Islem.Queue) &lt; 5</code></strong> → False direkt <code>Dispose (Terk)</code></td></tr>
+            <tr><td class="py-1.5 px-2 font-bold">4</td><td class="py-1.5 px-2">"Hatalıysa tamire gider, tamir sonrası tekrar teste döner"</td><td class="py-1.5 px-2"><strong>2 <code>Decide</code></strong> + 2. Decide'dan <strong>eski Process'e geri dönen ok</strong> + Hurda <code>Dispose</code></td></tr>
+            <tr><td class="py-1.5 px-2 font-bold">5</td><td class="py-1.5 px-2">"%50 Tip 1, %30 Tip 2, %20 Tip 3 atanıp tipe göre ayrılıyor"</td><td class="py-1.5 px-2"><code>Assign</code>: <strong><code>Tip = DISC(0.5,1, 0.8,2, 1.0,3)</code></strong> → <code>Decide (by Condition)</code>: <strong><code>Tip == 1</code></strong></td></tr>
+            <tr><td class="py-1.5 px-2 font-bold">6</td><td class="py-1.5 px-2">"Aynı ekip/kaptan 3 aşama boyunca bırakılmadan devam eder"</td><td class="py-1.5 px-2"><strong><code>Seize Delay</code> → <code>Delay</code> → <code>Delay Release</code></strong> zinciri!</td></tr>
+            <tr><td class="py-1.5 px-2 font-bold">7</td><td class="py-1.5 px-2">"Ortalama süre analiz edilsin" (Assign ile vs Record ile)</td><td class="py-1.5 px-2">Elle: <strong>4 Assign</strong> (<code>TNOW</code>, <code>+1</code>, <code>+(TNOW-G)</code>, <code>/</code>) • Kısa yol: <strong>Assign (TNOW) + Record</strong></td></tr>
+            <tr><td class="py-1.5 px-2 font-bold">8</td><td class="py-1.5 px-2">"4 ürün tek koli oluyor" / "Öğle arası 1 kişi çalışıyor"</td><td class="py-1.5 px-2"><strong><code>Batch</code></strong> (koli), <strong><code>Separate</code></strong> (aç/kopyala), Resource → <strong><code>Based on Schedule</code></strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SORU 1: TEK KUYRUK + ÇOKLU KAYNAK -->
+    <section id="q1" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-sm font-extrabold">Soru 1 — Ortak Kuyruklu Çoklu Çalışan (Kuaför Salonu)</h2>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--chart-1)] font-bold">FARK: Tek Process, Resource Capacity = 3</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Soru:</strong> Bir kuaför salonuna ortalama <strong>6 dk'da bir (üstel)</strong> müşteri gelir. Salonda <strong>3 kuaför</strong> vardır ve müşteriler <strong>tek bir ortak sırada</strong> bekleyip ilk boşalan kuaföre geçer. Saç kesimi <strong>10 ile 20 dk arası</strong> sürer. Kesim biten müşteri çıkar.
+      </p>
+      <svg viewBox="0 0 660 115" class="w-full h-auto select-none">
+        <line x1="142" y1="62" x2="216" y2="62" stroke="var(--foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+        <line x1="442" y1="62" x2="514" y2="62" stroke="var(--foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+        <line x1="250" y1="22" x2="412" y2="22" stroke="var(--chart-3)" stroke-width="2" /><line x1="412" y1="16" x2="412" y2="28" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="331" y="14" text-anchor="middle" fill="var(--chart-3)" font-size="11">Tek Ortak Kuyruk</text>
+
+        <polygon points="16,34 126,34 142,62 126,90 16,90" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+        <text x="74" y="58" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Create</text>
+        <text x="74" y="75" text-anchor="middle" fill="var(--chart-1)" font-size="11">EXPO(6) dk</text>
+
+        <rect x="220" y="32" width="222" height="60" rx="5" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="331" y="54" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Process: Sac Kesimi</text>
+        <text x="331" y="71" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">Seize Delay Release | Kuaför (Qty:1)</text>
+        <text x="331" y="85" text-anchor="middle" fill="var(--chart-3)" font-size="11">UNIF(10, 20) dk</text>
+
+        <polygon points="518,34 628,34 644,62 628,90 518,90 530,62" fill="var(--background)" stroke="var(--chart-5)" stroke-width="2" />
+        <text x="582" y="66" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Dispose</text>
+      </svg>
+      <div class="rounded bg-[var(--background)] border border-[var(--card-border)] p-2.5 flex flex-wrap justify-between gap-2">
+        <span><strong>Alt Tablo (Resource):</strong> <code>Kuafor | Fixed Capacity | Capacity: 3</code></span>
+        <span class="text-[var(--warning)]"><strong>Neden 3 ayrı Process çizmedik?</strong> Çünkü tek ortak sıra var!</span>
+      </div>
+    </section>
+
+    <!-- SORU 2: AYRI KUYRUK SEÇİMİ -->
+    <section id="q2" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-sm font-extrabold">Soru 2 — Ayrı Kuyruklu 2 Kasa (Süpermarket — Soru 1 ile Farkına Bak!)</h2>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--chart-4)] font-bold">FARK: 2 Ayrı Process + NQ(K1) &lt;= NQ(K2)</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Soru:</strong> Markete ortalama <strong>2 dk'da bir</strong> müşteri gelir. <strong>Her birinin kendi ayrı kuyruğu olan 2 kasa</strong> (Kasa1, Kasa2) vardır. Müşteriler daha az kişinin beklediği kasayı seçer; <strong>eşitse Kasa1</strong>'e geçer. Kasa işlemi en az 1, genelde 2, en çok 4 dk sürer ve müşteri çıkar.
+      </p>
+      <svg viewBox="0 0 740 185" class="w-full h-auto select-none">
+        <g stroke="var(--foreground)" stroke-width="1.8" fill="none">
+          <line x1="126" y1="92" x2="176" y2="92" marker-end="url(#arr)" />
+          <path d="M 332 92 L 366 92 L 366 44 L 404 44" marker-end="url(#arr)" />
+          <path d="M 256 138 L 256 146 L 404 146" marker-end="url(#arr)" />
+          <path d="M 564 44 L 598 44 L 598 80 L 620 80" marker-end="url(#arr)" />
+          <path d="M 564 146 L 598 146 L 598 106 L 620 106" marker-end="url(#arr)" />
+        </g>
+        <text x="380" y="34" text-anchor="middle" fill="var(--success)" font-size="11" font-weight="700">True (≤)</text>
+        <text x="330" y="138" text-anchor="middle" fill="var(--warning)" font-size="11" font-weight="700">False (K2 kısa)</text>
+
+        <polygon points="10,64 110,64 126,92 110,120 10,120" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+        <text x="64" y="88" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Create</text>
+        <text x="64" y="105" text-anchor="middle" fill="var(--chart-1)" font-size="11">EXPO(2) dk</text>
+
+        <polygon points="256,46 332,92 256,138 180,92" fill="var(--background)" stroke="var(--chart-4)" stroke-width="2" />
+        <text x="256" y="88" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Decide (Cond.)</text>
+        <text x="256" y="104" text-anchor="middle" fill="var(--chart-4)" font-size="10.5" font-weight="700">NQ(K1.Q)&lt;=NQ(K2.Q)</text>
+
+        <rect x="408" y="16" width="156" height="54" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="486" y="38" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Kasa1 (Cap:1)</text>
+        <text x="486" y="55" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">TRIA(1, 2, 4) dk</text>
+
+        <rect x="408" y="118" width="156" height="54" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="486" y="140" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Kasa2 (Cap:1)</text>
+        <text x="486" y="157" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">TRIA(1, 2, 4) dk</text>
+
+        <polygon points="624,64 718,64 732,92 718,120 624,120 634,92" fill="var(--background)" stroke="var(--chart-5)" stroke-width="2" />
+        <text x="678" y="96" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Dispose</text>
+      </svg>
+      <div class="rounded bg-[var(--background)] border border-[var(--card-border)] p-2.5">
+        <strong>Soru 1 ile Farkı:</strong> Soru 1'de <em>tek ortak sıra</em> vardı → 1 Process (`Cap:3`). Burada <em>ayrı kuyruk</em> var → 2 ayrı Process (`Kasa1 Cap:1`, `Kasa2 Cap:1`) + önlerine <code>NQ(Kasa1.Queue) &lt;= NQ(Kasa2.Queue)</code>!
+      </div>
+    </section>
+
+    <!-- SORU 3: KUYRUK SINIRI (BALKING) -->
+    <section id="q3" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-sm font-extrabold">Soru 3 — Kuyruk Sınırı / Doluysa Terk Etme (Oto Yıkama)</h2>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--warning)] font-bold">FARK: Kapıda NQ(Yikama.Queue) &lt; 5</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Soru:</strong> Oto yıkamaya ortalama <strong>8 dk'da bir</strong> araba gelir. Bekleme alanında <strong>5'ten az araç</strong> bekliyorsa sıraya girip yıkanır (sabit <strong>10 dk</strong>), aksi halde sürücü hiç beklemeden <strong>terk eder</strong>.
+      </p>
+      <svg viewBox="0 0 700 185" class="w-full h-auto select-none">
+        <g stroke="var(--foreground)" stroke-width="1.8" fill="none">
+          <line x1="126" y1="62" x2="176" y2="62" marker-end="url(#arr)" />
+          <line x1="330" y1="62" x2="386" y2="62" marker-end="url(#arr)" />
+          <line x1="544" y1="62" x2="588" y2="62" marker-end="url(#arr)" />
+          <path d="M 255 104 L 255 142 L 386 142" marker-end="url(#arr)" />
+        </g>
+        <text x="358" y="53" text-anchor="middle" fill="var(--success)" font-size="11" font-weight="700">True (&lt;5)</text>
+        <text x="320" y="134" text-anchor="middle" fill="var(--warning)" font-size="11" font-weight="700">False (≥5 Dolu!)</text>
+
+        <polygon points="10,34 110,34 126,62 110,90 10,90" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+        <text x="64" y="58" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Create</text>
+        <text x="64" y="75" text-anchor="middle" fill="var(--chart-1)" font-size="11">EXPO(8) dk</text>
+
+        <polygon points="255,20 330,62 255,104 180,62" fill="var(--background)" stroke="var(--chart-4)" stroke-width="2" />
+        <text x="255" y="58" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Decide (Cond.)</text>
+        <text x="255" y="74" text-anchor="middle" fill="var(--chart-4)" font-size="10.5" font-weight="700">NQ(Yikama.Q) &lt; 5</text>
+
+        <rect x="390" y="34" width="154" height="56" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="467" y="56" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Yikama (Process)</text>
+        <text x="467" y="73" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">Constant(10) dk</text>
+
+        <polygon points="592,34 680,34 692,62 680,90 592,90 602,62" fill="var(--background)" stroke="var(--chart-5)" stroke-width="2" />
+        <text x="642" y="66" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Yikandi</text>
+
+        <polygon points="390,116 530,116 544,142 530,168 390,168 402,142" fill="var(--background)" stroke="var(--error)" stroke-width="2" />
+        <text x="468" y="146" text-anchor="middle" fill="var(--error)" font-size="12" font-weight="700">Dispose: Terk Etti</text>
+      </svg>
+      <div class="rounded bg-[var(--background)] border border-[var(--card-border)] p-2.5">
+        <strong>Dikkat:</strong> <code>Assign</code> ile sayaç tanımlaman gerekmez! <code>Yikama</code> kutusunu koyduğun an Arena <code>Yikama.Queue</code> kuyruğunu kendi açar, sen direkt <code>NQ(Yikama.Queue) &lt; 5</code> yazarsın.
+      </div>
+    </section>
+
+    <!-- SORU 4: GERİ DÖNÜŞ & HURDA -->
+    <section id="q4" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-sm font-extrabold">Soru 4 — Geri Dönüşlü Tamir &amp; Hurda (Fabrika Test Hattı)</h2>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--error)] font-bold">FARK: Geri Dönen Ok + 2 Ayrı Dispose</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Soru:</strong> Hatta ortalama <strong>5 dk'da bir</strong> parça gelir, <strong>2-4 dk arası</strong> test edilir. <strong>%80'i sağlam</strong> çıkıp sevkiyata gider. <strong>%20'si hatalı</strong> çıkıp tamire (<strong>5, 8, 12 dk üçgen</strong>) gider. Tamirden çıkanların <strong>%70'i tekrar teste döner</strong>, <strong>%30'u hurdaya</strong> ayrılır.
+      </p>
+      <svg viewBox="0 0 760 215" class="w-full h-auto select-none">
+        <g stroke="var(--foreground)" stroke-width="1.8" fill="none">
+          <line x1="112" y1="54" x2="156" y2="54" marker-end="url(#arr)" />
+          <line x1="296" y1="54" x2="344" y2="54" marker-end="url(#arr)" />
+          <line x1="460" y1="54" x2="544" y2="54" marker-end="url(#arr)" />
+          <!-- False -> Tamir -->
+          <path d="M 402 94 L 402 132" marker-end="url(#arr)" />
+          <!-- Tamir -> Decide 2 -->
+          <line x1="336" y1="164" x2="288" y2="164" marker-end="url(#arr)" />
+          <!-- Decide 2 True (%70) -> Test'e geri dönüş! -->
+          <path d="M 226 126 L 226 86" stroke="var(--success)" stroke-width="2.1" marker-end="url(#arr)" />
+          <!-- Decide 2 False (%30) -> Hurda -->
+          <line x1="168" y1="164" x2="124" y2="164" stroke="var(--error)" marker-end="url(#arr)" />
+        </g>
+        <text x="502" y="45" text-anchor="middle" fill="var(--success)" font-size="11" font-weight="700">True %80</text>
+        <text x="434" y="116" text-anchor="middle" fill="var(--warning)" font-size="11" font-weight="700">%20 Hatalı</text>
+        <text x="264" y="109" text-anchor="middle" fill="var(--success)" font-size="11" font-weight="700">%70 Geri Dön</text>
+        <text x="148" y="155" text-anchor="middle" fill="var(--error)" font-size="11" font-weight="700">%30</text>
+
+        <polygon points="10,28 96,28 112,54 96,80 10,80" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+        <text x="56" y="51" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Create</text>
+        <text x="56" y="67" text-anchor="middle" fill="var(--chart-1)" font-size="10.5">EXPO(5)</text>
+
+        <rect x="160" y="28" width="136" height="52" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="228" y="50" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Test</text>
+        <text x="228" y="66" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">UNIF(2, 4) dk</text>
+
+        <polygon points="402,16 460,54 402,92 344,54" fill="var(--background)" stroke="var(--chart-4)" stroke-width="2" />
+        <text x="402" y="52" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Decide 1</text>
+        <text x="402" y="67" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Sağlam?</text>
+
+        <polygon points="548,28 656,28 670,54 656,80 548,80 558,54" fill="var(--background)" stroke="var(--chart-5)" stroke-width="2" />
+        <text x="610" y="58" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Dispose: Sevkiyat</text>
+
+        <rect x="340" y="136" width="132" height="54" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="406" y="159" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Tamir</text>
+        <text x="406" y="175" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">TRIA(5, 8, 12)</text>
+
+        <polygon points="226,126 284,164 226,202 168,164" fill="var(--background)" stroke="var(--chart-4)" stroke-width="2" />
+        <text x="226" y="162" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Decide 2</text>
+        <text x="226" y="177" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Kurtuldu?</text>
+
+        <polygon points="10,138 110,138 122,164 110,190 10,190 20,164" fill="var(--background)" stroke="var(--error)" stroke-width="2" />
+        <text x="66" y="168" text-anchor="middle" fill="var(--error)" font-size="11.5" font-weight="700">Hurda Çıkış</text>
+      </svg>
+    </section>
+
+    <!-- SORU 5: DISC + BY CONDITION -->
+    <section id="q5" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-sm font-extrabold">Soru 5 — Başta Tip Atayıp İleride Koşulla Ayırma (Kargo Şubesi)</h2>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--chart-2)] font-bold">FARK: Assign DISC(...) + Decide by Condition</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Soru:</strong> Kargoya ortalama <strong>4 dk'da bir</strong> paket gelir. Paketlerin <strong>%50'si Küçük (1)</strong>, <strong>%30'u Orta (2)</strong>, <strong>%20'si Büyük (3)</strong> olarak etiketlenir. Ardından etiketine bakılarak <strong>Küçük (Tip == 1)</strong> paketler hızlı banda (<strong>sabit 2 dk</strong>), diğerleri normal banda (<strong>4-8 dk arası</strong>) gidip çıkar.
+      </p>
+      <svg viewBox="0 0 780 175" class="w-full h-auto select-none">
+        <g stroke="var(--foreground)" stroke-width="1.8" fill="none">
+          <line x1="104" y1="88" x2="138" y2="88" marker-end="url(#arr)" />
+          <line x1="306" y1="88" x2="340" y2="88" marker-end="url(#arr)" />
+          <path d="M 454 88 L 484 88 L 484 44 L 516 44" marker-end="url(#arr)" />
+          <path d="M 398 128 L 398 136 L 516 136" marker-end="url(#arr)" />
+          <path d="M 642 44 L 668 44 L 668 78 L 686 78" marker-end="url(#arr)" />
+          <path d="M 642 136 L 668 136 L 668 100 L 686 100" marker-end="url(#arr)" />
+        </g>
+        <text x="492" y="34" text-anchor="middle" fill="var(--success)" font-size="11" font-weight="700">Tip==1</text>
+        <text x="456" y="128" text-anchor="middle" fill="var(--warning)" font-size="11" font-weight="700">Tip 2 veya 3</text>
+
+        <polygon points="8,62 90,62 104,88 90,114 8,114" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+        <text x="52" y="85" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Create</text>
+        <text x="52" y="101" text-anchor="middle" fill="var(--chart-1)" font-size="10.5">EXPO(4)</text>
+
+        <rect x="142" y="58" width="164" height="60" rx="4" fill="var(--background)" stroke="var(--chart-2)" stroke-width="2.2" />
+        <text x="224" y="80" text-anchor="middle" fill="var(--chart-2)" font-size="12" font-weight="700">Assign (Attribute)</text>
+        <text x="224" y="96" text-anchor="middle" fill="var(--foreground)" font-size="10.5">Tip = DISC(0.5,1, 0.8,2, 1.0,3)</text>
+
+        <polygon points="398,48 454,88 398,128 342,88" fill="var(--background)" stroke="var(--chart-4)" stroke-width="2" />
+        <text x="398" y="84" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="700">Decide (Cond.)</text>
+        <text x="398" y="100" text-anchor="middle" fill="var(--chart-4)" font-size="11" font-weight="700">Tip == 1</text>
+
+        <rect x="520" y="18" width="122" height="50" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="581" y="40" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Hızlı Bant</text>
+        <text x="581" y="56" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">Constant(2)</text>
+
+        <rect x="520" y="110" width="122" height="50" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="581" y="132" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Normal Bant</text>
+        <text x="581" y="148" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">UNIF(4, 8)</text>
+
+        <polygon points="690,62 762,62 774,88 762,114 690,114 698,88" fill="var(--background)" stroke="var(--chart-5)" stroke-width="2" />
+        <text x="732" y="92" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Dispose</text>
+      </svg>
+    </section>
+
+    <!-- SORU 6: 3'LÜ ACTION ZİNCİRİ -->
+    <section id="q6" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-sm font-extrabold">Soru 6 — Aynı Kaynak 3 Kutu Boyunca Kilitli (Ameliyathane)</h2>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--chart-3)] font-bold">FARK: Seize Delay → Delay → Delay Release</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Soru:</strong> Acil ameliyathaneye ort. <strong>45 dk'da bir</strong> hasta gelir. <strong>Ameliyat Ekibi</strong> (2 ekip) hastayı <strong>10-20 dk</strong> anesteziyle hazırlar, <strong>ort. 90 dk, ss. 15 dk</strong> ameliyat eder ve <strong>sabit 15 dk</strong> uyanma odasına teslim ettikten sonra serbest kalır.
+      </p>
+      <svg viewBox="0 0 780 110" class="w-full h-auto select-none">
+        <g stroke="var(--foreground)" stroke-width="1.8" fill="none">
+          <line x1="106" y1="54" x2="138" y2="54" marker-end="url(#arr)" />
+          <line x1="296" y1="54" x2="328" y2="54" marker-end="url(#arr)" />
+          <line x1="472" y1="54" x2="504" y2="54" marker-end="url(#arr)" />
+          <line x1="664" y1="54" x2="692" y2="54" marker-end="url(#arr)" />
+        </g>
+
+        <polygon points="8,28 92,28 106,54 92,80 8,80" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+        <text x="52" y="51" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Create</text>
+        <text x="52" y="67" text-anchor="middle" fill="var(--chart-1)" font-size="10.5">EXPO(45)</text>
+
+        <rect x="142" y="24" width="154" height="60" rx="4" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2.2" />
+        <text x="219" y="44" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">1. Anestezi</text>
+        <text x="219" y="59" text-anchor="middle" fill="var(--chart-1)" font-size="10.5" font-weight="700">Seize Delay (Ekip)</text>
+        <text x="219" y="74" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">UNIF(10, 20) dk</text>
+
+        <rect x="332" y="24" width="140" height="60" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2.2" />
+        <text x="402" y="44" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">2. Ameliyat</text>
+        <text x="402" y="59" text-anchor="middle" fill="var(--chart-3)" font-size="10.5" font-weight="700">Delay (Ekip elde!)</text>
+        <text x="402" y="74" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">NORM(90, 15) dk</text>
+
+        <rect x="508" y="24" width="156" height="60" rx="4" fill="var(--background)" stroke="var(--success)" stroke-width="2.2" />
+        <text x="586" y="44" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">3. Uyanma Teslim</text>
+        <text x="586" y="59" text-anchor="middle" fill="var(--success)" font-size="10.5" font-weight="700">Delay Release (Ekip)</text>
+        <text x="586" y="74" text-anchor="middle" fill="var(--muted-foreground)" font-size="10">Constant(15) dk</text>
+
+        <polygon points="696,28 764,28 776,54 764,80 696,80 704,54" fill="var(--background)" stroke="var(--chart-5)" stroke-width="2" />
+        <text x="736" y="58" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Dispose</text>
+      </svg>
+      <div class="rounded bg-[var(--background)] border border-[var(--card-border)] p-2.5">
+        <strong>Resource Tablosu:</strong> <code>AmeliyatEkibi | Fixed Capacity | Capacity: 2</code>. Ekip 1. kutuda <strong>çağrılır</strong>, 2. kutuda <strong>yanındadır (sadece Delay)</strong>, 3. kutuda <strong>gönderilir (Release)</strong>!
+      </div>
+    </section>
+
+    <!-- SORU 7: 4-ASSIGN vs TEK RECORD -->
+    <section id="q7" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-sm font-extrabold">Soru 7 — Ortalama Süre Ölçme: Uzun Yol (4 Assign) vs Kısa Yol (Record)</h2>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--success)] font-bold">FARK: Hoca Assign İsterse vs Serbestse</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Soru:</strong> Kliniğe ort. <strong>10 dk'da bir</strong> hasta gelir, <strong>5-12 dk</strong> muayene olur ve çıkar. <strong>Hastaların ortalama klinikte kalış süresini ölçün.</strong>
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="rounded-lg border border-[var(--chart-2)] bg-[var(--background)] p-3 space-y-1.5">
+          <strong class="text-[var(--chart-2)]">Yol A — Hoca "Assign ile yap" derse (Gemi Sorusu gibi!):</strong>
+          <div class="font-mono text-[11px] space-y-0.5">
+            <div>1. <strong>Assign 1 (Attr):</strong> Gelis = TNOW</div>
+            <div>2. <strong>Process:</strong> Muayene (UNIF 5,12)</div>
+            <div>3. <strong>Assign 2 (Var):</strong> Sayi = Sayi + 1</div>
+            <div>4. <strong>Assign 3 (Var):</strong> Toplam = Toplam + (TNOW - Gelis)</div>
+            <div>5. <strong>Assign 4 (Var):</strong> Ort = Toplam / Sayi → Dispose</div>
+          </div>
+        </div>
+        <div class="rounded-lg border border-[var(--success)] bg-[var(--background)] p-3 space-y-1.5">
+          <strong class="text-[var(--success)]">Yol B — Serbestse (Tek Record ile Kısa Yol!):</strong>
+          <div class="font-mono text-[11px] space-y-0.5">
+            <div>1. <strong>Assign (Attr):</strong> Gelis = TNOW</div>
+            <div>2. <strong>Process:</strong> Muayene (UNIF 5,12)</div>
+            <div>3. <strong>Record:</strong> Type = <strong>Time Interval</strong></div>
+            <div>&nbsp;&nbsp;&nbsp;Attribute Name = <strong>Gelis</strong></div>
+            <div>&nbsp;&nbsp;&nbsp;Tally Name = <strong>KalisSuresi</strong> → Dispose</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SORU 8: BATCH, SEPARATE & SCHEDULE (VARDİYA) -->
+    <section id="q8" class="q-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-sm font-extrabold">Soru 8 — Koli Yapma (Batch) &amp; Öğle Arası Vardiyası (Schedule)</h2>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--chart-6)] font-bold">FARK: Batch + Resource Based on Schedule</span>
+      </div>
+      <p class="text-[var(--muted-foreground)] leading-relaxed">
+        <strong>Soru:</strong> Kahve fabrikasında her <strong>tam 2 dk'da bir</strong> paket üretilir. Her <strong>4 paket tek bir kolide</strong> birleştirilir. Koliler barkod makinesinde (<strong>UNIF 1-2 dk</strong>) okutulup çıkar. Makine operatörü <strong>09-12 arası 2 kişi, 12-13 öğle arası 1 kişi, 13-17 arası 2 kişi</strong> çalışır.
+      </p>
+      <svg viewBox="0 0 740 105" class="w-full h-auto select-none">
+        <g stroke="var(--foreground)" stroke-width="1.8" fill="none">
+          <line x1="120" y1="52" x2="164" y2="52" marker-end="url(#arr)" />
+          <line x1="316" y1="52" x2="360" y2="52" marker-end="url(#arr)" />
+          <line x1="548" y1="52" x2="594" y2="52" marker-end="url(#arr)" />
+        </g>
+
+        <polygon points="10,26 106,26 120,52 106,78 10,78" fill="var(--background)" stroke="var(--chart-1)" stroke-width="2" />
+        <text x="60" y="49" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Create</text>
+        <text x="60" y="65" text-anchor="middle" fill="var(--chart-1)" font-size="10.5">Constant(2)</text>
+
+        <!-- Batch (Huni) -->
+        <polygon points="168,24 268,24 316,42 316,62 268,80 168,80" fill="var(--background)" stroke="var(--chart-2)" stroke-width="2.2" />
+        <text x="234" y="49" text-anchor="middle" fill="var(--chart-2)" font-size="12" font-weight="700">Batch (Koli)</text>
+        <text x="234" y="65" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">Size: 4 | Permanent</text>
+
+        <rect x="364" y="24" width="184" height="56" rx="4" fill="var(--background)" stroke="var(--chart-3)" stroke-width="2" />
+        <text x="456" y="47" text-anchor="middle" fill="var(--foreground)" font-size="11.5" font-weight="700">Barkod (Operator)</text>
+        <text x="456" y="64" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5">Seize Del Rel | UNIF(1, 2)</text>
+
+        <polygon points="598,26 710,26 724,52 710,78 598,78 608,52" fill="var(--background)" stroke="var(--chart-5)" stroke-width="2" />
+        <text x="662" y="56" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="700">Dispose</text>
+      </svg>
+      <div class="rounded bg-[var(--background)] border border-[var(--card-border)] p-2.5 flex flex-wrap justify-between gap-2">
+        <span><strong>Resource Tablosu:</strong> <code>Operator | Type: Based on Schedule | Schedule Name: Vardiya</code></span>
+        <span><strong>Schedule Tablosu:</strong> <code>3 sa → 2 | 1 sa → 1 | 4 sa → 2</code></span>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
+

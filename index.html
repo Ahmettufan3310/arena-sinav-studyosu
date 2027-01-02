@@ -160,7 +160,7 @@
       background-image: radial-gradient(rgba(148, 163, 184, 0.15) 1px, transparent 1px);
       background-size: 22px 22px;
     }
-    #canvas { position: relative; width: 1450px; height: 820px; }
+    #canvas { position: relative; width: 2600px; height: 1500px; }
     #edgesSvg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     #edgesSvg path.edge-hit { pointer-events: stroke; cursor: pointer; }
 
@@ -8336,6 +8336,4717 @@
           ]
         }
       },
+      // ====================================================
+      // 20 EKSTRA ULTRA ZOR SORU (ULTRA 11 - ULTRA 30)
+      // ====================================================
+      {
+        "id": "ultra-11-akilli-otopark",
+        "mode": "draw",
+        "title": "🔥 ULTRA 11 (Çiz): Akıllı Otopark (İçerideki Araç +1/-1 Kapasite + Saat Tarifesi)",
+        "text": "<strong>[ULTRA 11]</strong> Otoparka binek araçlar ortalama 4 dk'da bir, SUV araçlar ortalama 10 dk'da bir gelir. İçerideki araç sayısı <strong>50'den azsa</strong> araç içeri alınır (içerideki araç sayacı 1 artar), 50 doluysa geri döner (Red +1). Park süresi çalışansız 20 ile 60 dk arası sürer. Çıkış gişesinde sabit 1 dk ödeme yapılır, içerideki araç sayacı <strong>1 azaltılır</strong>; saat ilk 4 saatteyse (240 dk) kasaya 80 TL, sonraysa 120 TL eklenip çıkış yapılır.",
+        "hint": "2 Create (EXPO 4 & EXPO 10) → Decide 1 (Variable: Iceride < 50; False→Red+1→RedCikis) → Assign (Variable: Iceride=Iceride+1) → Process Park (Action: Delay, UNIF 20,60) → Process Gise (Seize Delay Release, Constant 1) → Assign (Variable: Iceride=Iceride-1) → Decide 2 (TNOW<=240) → +80 / +120 → Cikis!",
+        "expected": {
+          "counts": {
+            "create": 2,
+            "assign": 5,
+            "process": 2,
+            "decide": 2,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "UNIF",
+            "Constant"
+          ],
+          "actions": [
+            "Delay",
+            "Seize Delay Release"
+          ],
+          "assignTypes": [
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition"
+          ],
+          "minEdges": 12
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 40,
+              "name": "Binek Gelis",
+              "dist": "EXPO",
+              "val": "4",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "create",
+              "x": 20,
+              "y": 170,
+              "name": "SUV Gelis",
+              "dist": "EXPO",
+              "val": "10",
+              "unit": "dk"
+            },
+            {
+              "id": 3,
+              "type": "decide",
+              "x": 210,
+              "y": 105,
+              "name": "Iceride < 50?",
+              "dist": "by Condition",
+              "condIf": "Variable",
+              "val": "Iceride < 50"
+            },
+            {
+              "id": 4,
+              "type": "assign",
+              "x": 210,
+              "y": 250,
+              "name": "Red +1",
+              "dist": "Variable",
+              "varName": "Red",
+              "val": "Red + 1"
+            },
+            {
+              "id": 5,
+              "type": "dispose",
+              "x": 410,
+              "y": 250,
+              "name": "Dolu Red"
+            },
+            {
+              "id": 6,
+              "type": "assign",
+              "x": 410,
+              "y": 105,
+              "name": "Iceride +1",
+              "dist": "Variable",
+              "varName": "Iceride",
+              "val": "Iceride + 1"
+            },
+            {
+              "id": 7,
+              "type": "process",
+              "x": 610,
+              "y": 105,
+              "name": "Park Suresi",
+              "action": "Delay",
+              "resource": "",
+              "dist": "UNIF",
+              "val": "20, 60",
+              "unit": "dk"
+            },
+            {
+              "id": 8,
+              "type": "process",
+              "x": 810,
+              "y": 105,
+              "name": "Cikis Gise",
+              "action": "Seize Delay Release",
+              "resource": "Giseci",
+              "dist": "Constant",
+              "val": "1",
+              "unit": "dk"
+            },
+            {
+              "id": 9,
+              "type": "assign",
+              "x": 1010,
+              "y": 105,
+              "name": "Iceride -1",
+              "dist": "Variable",
+              "varName": "Iceride",
+              "val": "Iceride - 1"
+            },
+            {
+              "id": 10,
+              "type": "decide",
+              "x": 1210,
+              "y": 105,
+              "name": "TNOW <= 240?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "TNOW <= 240"
+            },
+            {
+              "id": 11,
+              "type": "assign",
+              "x": 1410,
+              "y": 40,
+              "name": "Ciro +80",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 80"
+            },
+            {
+              "id": 12,
+              "type": "assign",
+              "x": 1410,
+              "y": 180,
+              "name": "Ciro +120",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 120"
+            },
+            {
+              "id": 13,
+              "type": "dispose",
+              "x": 1620,
+              "y": 110,
+              "name": "Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "false"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 12,
+              "branch": "false"
+            },
+            {
+              "from": 11,
+              "to": 13,
+              "branch": "out"
+            },
+            {
+              "from": 12,
+              "to": 13,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-12-doktor-tahlil-sonuc",
+        "mode": "draw",
+        "title": "🔥 ULTRA 12 (Çiz): Doktor + Tahlil + Aynı Doktora Sonuç + Sadece Tahlilli Record",
+        "text": "<strong>[ULTRA 12]</strong> Kliniğe ortalama 6 dakikada bir hasta gelir ve geliş saati kaydedilir. Doktor muayenesi 5 ile 10 dk arası sürer. Hastaların %60'ı direkt reçete alıp çıkar. %40'ı kan tahliline (en az 4, genelde 7, en çok 12 dk, Hemşire) gider; tahlilden sonra tekrar aynı Doktor kaynağında sabit 4 dk sonuç yorumlatır ve <strong>sadece tahlilli hastaların</strong> kalış süresi ölçülerek taburcu edilir.",
+        "hint": "Create (EXPO 6) → Assign (Gelis=TNOW) → Process Muayene (Doktor, UNIF 5,10) → Decide (%40) → False: ReceteCikis | True: Process Tahlil (Hemsire, TRIA 4,7,12) → Process SonucIncele (Doktor, Seize Delay Release, Constant 4) → Record (Time Interval: Gelis) → TahlilliCikis.",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 1,
+            "process": 3,
+            "decide": 1,
+            "record": 1,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "UNIF",
+            "TRIA",
+            "Constant"
+          ],
+          "assignTypes": [
+            "Attribute"
+          ],
+          "decideTypes": [
+            "by Chance"
+          ],
+          "recordTypes": [
+            "Time Interval"
+          ],
+          "minEdges": 8
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 110,
+              "name": "Hasta Gelis",
+              "dist": "EXPO",
+              "val": "6",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 220,
+              "y": 110,
+              "name": "Gelis Saati",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 420,
+              "y": 110,
+              "name": "Muayene",
+              "action": "Seize Delay Release",
+              "resource": "Doktor",
+              "dist": "UNIF",
+              "val": "5, 10",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 620,
+              "y": 110,
+              "name": "Tahlil?",
+              "dist": "by Chance",
+              "val": "40"
+            },
+            {
+              "id": 5,
+              "type": "dispose",
+              "x": 620,
+              "y": 260,
+              "name": "Recete Cikis"
+            },
+            {
+              "id": 6,
+              "type": "process",
+              "x": 830,
+              "y": 110,
+              "name": "Kan Tahlil",
+              "action": "Seize Delay Release",
+              "resource": "Hemsire",
+              "dist": "TRIA",
+              "val": "4, 7, 12",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "process",
+              "x": 1030,
+              "y": 110,
+              "name": "Sonuc Incele",
+              "action": "Seize Delay Release",
+              "resource": "Doktor",
+              "dist": "Constant",
+              "val": "4",
+              "unit": "dk"
+            },
+            {
+              "id": 8,
+              "type": "record",
+              "x": 1230,
+              "y": 110,
+              "name": "Tahlilli Sure",
+              "dist": "Time Interval",
+              "varName": "Gelis",
+              "val": "TahlilliSure"
+            },
+            {
+              "id": 9,
+              "type": "dispose",
+              "x": 1430,
+              "y": 110,
+              "name": "Tahlilli Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "false"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-13-3d-baski-tasma",
+        "mode": "draw",
+        "title": "🔥 ULTRA 13 (Çiz): 3D Baskı Çiftliği (Yazıcı1 → Yazıcı2 → Fason Taşma)",
+        "text": "<strong>[ULTRA 13]</strong> 3D baskı atölyesine ortalama 8 dakikada bir sipariş gelir. Yazici1 kuyruğu 3'ten azsa Yazici1'e girer; değilse Yazici2 kuyruğu 3'ten azsa Yazici2'ye girer (her iki yazıcıda baskı en az 15, genelde 25, en çok 40 dk sürer ve Net Kâr'a 300 TL eklenir). İki yazıcının da kuyruğu doluysa sipariş dış fason firmaya gönderilir (çalışansız sabit 45 dk gecikme, fason sayacı 1 artar ve Net Kâr'a sadece 120 TL eklenir) ve teslim edilir.",
+        "hint": "Create (EXPO 8) → Decide 1 (NQ(Yazici1.Queue)<3) → True: Yazici1 (TRIA 15,25,40) → NetKar+300 | False: Decide 2 (NQ(Yazici2.Queue)<3) → True: Yazici2 → NetKar+300 | False: Fason (Delay, Constant 45) → Fason+1 → NetKar+120 → Dispose!",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 3,
+            "process": 3,
+            "decide": 2,
+            "dispose": 1
+          },
+          "dists": [
+            "EXPO",
+            "TRIA",
+            "Constant"
+          ],
+          "actions": [
+            "Seize Delay Release",
+            "Delay"
+          ],
+          "assignTypes": [
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition"
+          ],
+          "minEdges": 11
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 120,
+              "name": "Siparis",
+              "dist": "EXPO",
+              "val": "8",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "decide",
+              "x": 220,
+              "y": 120,
+              "name": "Yazici1 < 3?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "NQ(Yazici1.Queue) < 3"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 440,
+              "y": 30,
+              "name": "Yazici1",
+              "action": "Seize Delay Release",
+              "resource": "Yazici1",
+              "dist": "TRIA",
+              "val": "15, 25, 40",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 440,
+              "y": 200,
+              "name": "Yazici2 < 3?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "NQ(Yazici2.Queue) < 3"
+            },
+            {
+              "id": 5,
+              "type": "process",
+              "x": 660,
+              "y": 140,
+              "name": "Yazici2",
+              "action": "Seize Delay Release",
+              "resource": "Yazici2",
+              "dist": "TRIA",
+              "val": "15, 25, 40",
+              "unit": "dk"
+            },
+            {
+              "id": 6,
+              "type": "assign",
+              "x": 890,
+              "y": 80,
+              "name": "Kar +300",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar + 300"
+            },
+            {
+              "id": 7,
+              "type": "process",
+              "x": 660,
+              "y": 290,
+              "name": "Dis Fason",
+              "action": "Delay",
+              "resource": "",
+              "dist": "Constant",
+              "val": "45",
+              "unit": "dk"
+            },
+            {
+              "id": 8,
+              "type": "assign",
+              "x": 880,
+              "y": 290,
+              "name": "Fason +1",
+              "dist": "Variable",
+              "varName": "FasonSayi",
+              "val": "FasonSayi + 1"
+            },
+            {
+              "id": 9,
+              "type": "assign",
+              "x": 1090,
+              "y": 290,
+              "name": "Kar +120",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar + 120"
+            },
+            {
+              "id": 10,
+              "type": "dispose",
+              "x": 1300,
+              "y": 180,
+              "name": "Teslim"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 4,
+              "branch": "false"
+            },
+            {
+              "from": 3,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 7,
+              "branch": "false"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-14-ev-sarj",
+        "mode": "draw",
+        "title": "🔥 ULTRA 14 (Çiz): Elektrikli Araç Şarj (DISC Batarya + Dinamik DC/AC + Dinamik Ücret)",
+        "text": "<strong>[ULTRA 14]</strong> Şarj istasyonuna ortalama 10 dakikada bir elektrikli araç gelir. Girişte eksik enerji miktarı %30 ihtimalle 20 kWh, %40 ihtimalle 50 kWh, %30 ihtimalle 80 kWh olarak atanır. Araçların %60'ı Hızlı DC ünitesine girer (süre eksik miktarın 0.4 katı dakika, ücret kWh başına 10 TL ciroya eklenir). %40'ı Normal AC ünitesine girer (süre eksik miktarın 0.9 katı dakika, ücret kWh başına 6 TL ciroya eklenir). Çıkışta ardışık iki araç çıkışı arasındaki süre ölçülür.",
+        "hint": "Create (EXPO 10) → Assign (Attribute: Eksik=DISC(0.3,20,0.7,50,1.0,80)) → Decide (%60) → True: Process DC (Expression: Eksik*0.4) → Assign (Variable: Ciro=Ciro+Eksik*10) | False: Process AC (Expression: Eksik*0.9) → Assign (Variable: Ciro=Ciro+Eksik*6) → Record (Time Between) → Dispose!",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 3,
+            "process": 2,
+            "decide": 1,
+            "record": 1,
+            "dispose": 1
+          },
+          "dists": [
+            "EXPO",
+            "Expression"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Chance"
+          ],
+          "recordTypes": [
+            "Time Between"
+          ],
+          "minEdges": 9
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 130,
+              "name": "Arac Gelis",
+              "dist": "EXPO",
+              "val": "10",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 220,
+              "y": 130,
+              "name": "Eksik kWh",
+              "dist": "Attribute",
+              "varName": "Eksik",
+              "val": "DISC(0.3, 20, 0.7, 50, 1.0, 80)"
+            },
+            {
+              "id": 3,
+              "type": "decide",
+              "x": 420,
+              "y": 130,
+              "name": "Hizli DC?",
+              "dist": "by Chance",
+              "val": "60"
+            },
+            {
+              "id": 4,
+              "type": "process",
+              "x": 630,
+              "y": 50,
+              "name": "DC Sarj",
+              "action": "Seize Delay Release",
+              "resource": "DCUnite",
+              "dist": "Expression",
+              "val": "Eksik * 0.4",
+              "unit": "dk"
+            },
+            {
+              "id": 5,
+              "type": "assign",
+              "x": 840,
+              "y": 50,
+              "name": "DC Ciro",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + Eksik * 10"
+            },
+            {
+              "id": 6,
+              "type": "process",
+              "x": 630,
+              "y": 215,
+              "name": "AC Sarj",
+              "action": "Seize Delay Release",
+              "resource": "ACUnite",
+              "dist": "Expression",
+              "val": "Eksik * 0.9",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "assign",
+              "x": 840,
+              "y": 215,
+              "name": "AC Ciro",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + Eksik * 6"
+            },
+            {
+              "id": 8,
+              "type": "record",
+              "x": 1060,
+              "y": 130,
+              "name": "Cikis Aralik",
+              "dist": "Time Between",
+              "varName": "",
+              "val": "SarjAralik"
+            },
+            {
+              "id": 9,
+              "type": "dispose",
+              "x": 1270,
+              "y": 130,
+              "name": "Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 6,
+              "branch": "false"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-15-kredi-skoru",
+        "mode": "draw",
+        "title": "🔥 ULTRA 15 (Çiz): Kredi Onay Merkezi (3 Kademeli DISC Skor + Genel Red Oranı)",
+        "text": "<strong>[ULTRA 15]</strong> Kredi merkezine ortalama 5 dakikada bir başvuru gelir ve toplam gelen sayacı 1 artırılır. Girişte kredi skoru %25 Düşük (1), %50 Orta (2), %25 Yüksek (3) olarak atanır. Skoru 1 olanlar doğrudan reddedilir; Skoru 3 olanlar sabit 1 dk otomatik onaydan geçip onay sayacını 1 artırarak çıkar. Skoru 2 olanlar kredi uzmanında en az 6, genelde 10, en çok 18 dk incelenir; %70 onaylanıp onay sayacına katılır, %30 reddedilir. Tüm reddedilenlerde Red sayacı 1 artırılıp <strong>Genel Red Oranı (Red / Gelen)</strong> hesaplanarak red çıkışına gidilir.",
+        "hint": "Create (EXPO 5) → Gelen+1 → Skor=DISC(0.25,1,0.75,2,1.0,3) → Decide 1 (Skor==1 → Red+1 → RedOran=Red/Gelen → RedCikis) → False: Decide 2 (Skor==3 → OtoOnay Constant 1 → Onay+1 → OnayCikis) → False: Uzman (TRIA 6,10,18) → Decide 3 (%70 Onay+1 / %30 Red+1).",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 5,
+            "process": 2,
+            "decide": 3,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "Constant",
+            "TRIA"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition",
+            "by Chance"
+          ],
+          "minEdges": 14
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 140,
+              "name": "Basvuru",
+              "dist": "EXPO",
+              "val": "5",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 140,
+              "name": "Gelen +1",
+              "dist": "Variable",
+              "varName": "Gelen",
+              "val": "Gelen + 1"
+            },
+            {
+              "id": 3,
+              "type": "assign",
+              "x": 400,
+              "y": 140,
+              "name": "Kredi Skoru",
+              "dist": "Attribute",
+              "varName": "Skor",
+              "val": "DISC(0.25, 1, 0.75, 2, 1.0, 3)"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 590,
+              "y": 140,
+              "name": "Skor == 1?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Skor == 1"
+            },
+            {
+              "id": 5,
+              "type": "decide",
+              "x": 790,
+              "y": 60,
+              "name": "Skor == 3?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Skor == 3"
+            },
+            {
+              "id": 6,
+              "type": "process",
+              "x": 1000,
+              "y": 20,
+              "name": "Oto Onay",
+              "action": "Seize Delay Release",
+              "resource": "Sistem",
+              "dist": "Constant",
+              "val": "1",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "process",
+              "x": 1000,
+              "y": 145,
+              "name": "Kredi Uzmani",
+              "action": "Seize Delay Release",
+              "resource": "Uzman",
+              "dist": "TRIA",
+              "val": "6, 10, 18",
+              "unit": "dk"
+            },
+            {
+              "id": 8,
+              "type": "decide",
+              "x": 1200,
+              "y": 145,
+              "name": "Uzman Onay?",
+              "dist": "by Chance",
+              "val": "70"
+            },
+            {
+              "id": 9,
+              "type": "assign",
+              "x": 1410,
+              "y": 50,
+              "name": "Onay +1",
+              "dist": "Variable",
+              "varName": "Onay",
+              "val": "Onay + 1"
+            },
+            {
+              "id": 10,
+              "type": "dispose",
+              "x": 1610,
+              "y": 50,
+              "name": "Onay Cikis"
+            },
+            {
+              "id": 11,
+              "type": "assign",
+              "x": 1000,
+              "y": 290,
+              "name": "Red +1",
+              "dist": "Variable",
+              "varName": "Red",
+              "val": "Red + 1"
+            },
+            {
+              "id": 12,
+              "type": "assign",
+              "x": 1210,
+              "y": 290,
+              "name": "Red Orani",
+              "dist": "Variable",
+              "varName": "RedOran",
+              "val": "Red / Gelen"
+            },
+            {
+              "id": 13,
+              "type": "dispose",
+              "x": 1420,
+              "y": 290,
+              "name": "Red Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "false"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 7,
+              "branch": "false"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 11,
+              "branch": "false"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 12,
+              "to": 13,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-16-sterilizasyon-max3",
+        "mode": "draw",
+        "title": "🔥 ULTRA 16 (Çiz): İlaç Sterilizasyon (Poisson + Max 3 Tur + İmha Zararı)",
+        "text": "<strong>[ULTRA 16]</strong> İlaç hattına <strong>Poisson dağılımıyla saatte ortalama 20 şişe</strong> gelir. Şişe sterilizasyon tünelinde sabit 5 dk işlem görür, kendi sterilizasyon turu 1 artırılır ve mikrop testinde 1 ile 3 dk arası kontrol edilir. %80 temiz çıkıp sağlam sayacı 1 artırılarak depoya gider. %20 kirli çıkar; bir şişe <strong>en fazla 3 kez</strong> sterilize edilebilir (3'ten azsa tekrar sterilizasyona döner, 3. seferde de kirliyse imha sayacı 1 artar ve zarar 90 TL artırılarak imha çıkışına gider).",
+        "hint": "Create (EXPO 3 dk!) → Process Sterilizasyon (Constant 5) → Assign (Attribute: Tur=Tur+1) → Process Test (UNIF 1,3) → Decide 1 (%80 Saglam+1 → Depo) → False: Decide 2 (Tur<3 → Sterilizasyon'a geri! | False: Imha+1 → Zarar+90 → ImhaCikis).",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 4,
+            "process": 2,
+            "decide": 2,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "Constant",
+            "UNIF"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Chance",
+            "by Condition"
+          ],
+          "minEdges": 11
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 100,
+              "name": "Sise Gelis",
+              "dist": "EXPO",
+              "val": "3",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "process",
+              "x": 220,
+              "y": 100,
+              "name": "Sterilizasyon",
+              "action": "Seize Delay Release",
+              "resource": "SterilMak",
+              "dist": "Constant",
+              "val": "5",
+              "unit": "dk"
+            },
+            {
+              "id": 3,
+              "type": "assign",
+              "x": 420,
+              "y": 100,
+              "name": "Tur +1",
+              "dist": "Attribute",
+              "varName": "Tur",
+              "val": "Tur + 1"
+            },
+            {
+              "id": 4,
+              "type": "process",
+              "x": 620,
+              "y": 100,
+              "name": "Mikrop Test",
+              "action": "Seize Delay Release",
+              "resource": "Testci",
+              "dist": "UNIF",
+              "val": "1, 3",
+              "unit": "dk"
+            },
+            {
+              "id": 5,
+              "type": "decide",
+              "x": 820,
+              "y": 100,
+              "name": "Temiz mi?",
+              "dist": "by Chance",
+              "val": "80"
+            },
+            {
+              "id": 6,
+              "type": "assign",
+              "x": 1030,
+              "y": 100,
+              "name": "Saglam +1",
+              "dist": "Variable",
+              "varName": "Saglam",
+              "val": "Saglam + 1"
+            },
+            {
+              "id": 7,
+              "type": "dispose",
+              "x": 1230,
+              "y": 100,
+              "name": "Depo"
+            },
+            {
+              "id": 8,
+              "type": "decide",
+              "x": 820,
+              "y": 260,
+              "name": "Tur < 3?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Tur < 3"
+            },
+            {
+              "id": 9,
+              "type": "assign",
+              "x": 1030,
+              "y": 260,
+              "name": "Imha +1",
+              "dist": "Variable",
+              "varName": "Imha",
+              "val": "Imha + 1"
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1230,
+              "y": 260,
+              "name": "Zarar +90",
+              "dist": "Variable",
+              "varName": "Zarar",
+              "val": "Zarar + 90"
+            },
+            {
+              "id": 11,
+              "type": "dispose",
+              "x": 1430,
+              "y": 260,
+              "name": "Imha Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 8,
+              "branch": "false"
+            },
+            {
+              "from": 8,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "false"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-17-hukuk-cift-record",
+        "mode": "draw",
+        "title": "🔥 ULTRA 17 (Çiz): Hukuk Bürosu (Stajyer/Avukat + 40 dk SLA İndirimi + 2 Ayrı Record)",
+        "text": "<strong>[ULTRA 17]</strong> Hukuk bürosuna ortalama 15 dakikada bir müvekkil gelir ve geliş saati kaydedilir. Stajyer avukat 5 ile 10 dk arası ön dosya açar. %30 basit dava olup burada biter: ciroya 500 TL eklenir ve <strong>Basit Süre</strong> ayrı Record ile ölçülüp çıkılır. %70 ağır dava olup Kıdemli Avukata (en az 15, genelde 25, en çok 45 dk) gider; bitişte toplam süre 40 dk'yı geçtiyse indirimli 1500 TL, geçmediyse 2000 TL ciroya eklenir ve <strong>Ağır Süre</strong> ayrı Record ile ölçülüp çıkılır.",
+        "hint": "Create (EXPO 15) → Gelis=TNOW → Stajyer (UNIF 5,10) → Decide 1 (%30 Basit → Ciro+500 → Record 1 → BasitCikis) → False: Avukat (TRIA 15,25,45) → Decide 2 (TNOW-Gelis>40) → Ciro+1500 / Ciro+2000 → Record 2 → AgirCikis.",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 4,
+            "process": 2,
+            "decide": 2,
+            "record": 2,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "UNIF",
+            "TRIA"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Chance",
+            "by Condition"
+          ],
+          "recordTypes": [
+            "Time Interval"
+          ],
+          "minEdges": 12
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 120,
+              "name": "Muvekkil",
+              "dist": "EXPO",
+              "val": "15",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 120,
+              "name": "Gelis Saati",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 400,
+              "y": 120,
+              "name": "Stajyer",
+              "action": "Seize Delay Release",
+              "resource": "Stajyer",
+              "dist": "UNIF",
+              "val": "5, 10",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 590,
+              "y": 120,
+              "name": "Basit mi?",
+              "dist": "by Chance",
+              "val": "30"
+            },
+            {
+              "id": 5,
+              "type": "assign",
+              "x": 800,
+              "y": 35,
+              "name": "Ciro +500",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 500"
+            },
+            {
+              "id": 6,
+              "type": "record",
+              "x": 1000,
+              "y": 35,
+              "name": "Basit Sure",
+              "dist": "Time Interval",
+              "varName": "Gelis",
+              "val": "BasitSure"
+            },
+            {
+              "id": 7,
+              "type": "dispose",
+              "x": 1200,
+              "y": 35,
+              "name": "Basit Cikis"
+            },
+            {
+              "id": 8,
+              "type": "process",
+              "x": 590,
+              "y": 260,
+              "name": "Kidemli Avukat",
+              "action": "Seize Delay Release",
+              "resource": "Avukat",
+              "dist": "TRIA",
+              "val": "15, 25, 45",
+              "unit": "dk"
+            },
+            {
+              "id": 9,
+              "type": "decide",
+              "x": 790,
+              "y": 260,
+              "name": "Sure > 40?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "TNOW - Gelis > 40"
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1000,
+              "y": 195,
+              "name": "Indirim +1500",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 1500"
+            },
+            {
+              "id": 11,
+              "type": "assign",
+              "x": 1000,
+              "y": 325,
+              "name": "Normal +2000",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 2000"
+            },
+            {
+              "id": 12,
+              "type": "record",
+              "x": 1210,
+              "y": 260,
+              "name": "Agir Sure",
+              "dist": "Time Interval",
+              "varName": "Gelis",
+              "val": "AgirSure"
+            },
+            {
+              "id": 13,
+              "type": "dispose",
+              "x": 1410,
+              "y": 260,
+              "name": "Agir Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 8,
+              "branch": "false"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 11,
+              "branch": "false"
+            },
+            {
+              "from": 10,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 12,
+              "to": 13,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-18-kargo-gumruk-zincir",
+        "mode": "draw",
+        "title": "🔥 ULTRA 18 (Çiz): İhracat/İthalat Gümrük (Çift Kapı + X-Ray + 3 Aşamalı Ekip + Setup)",
+        "text": "<strong>[ULTRA 18]</strong> Hava kargo terminaline İhracat konteynerleri ortalama 18 dk'da bir, İthalat konteynerleri ortalama 12 dk'da bir gelir. İthalat konteynerleri önce sabit 6 dk X-Ray taramasından geçer; İhracat doğrudan geçer. Ardından tüm konteynerler 2 gümrük ekibinden birine girer: ekip mührü açar (4 ile 8 dk arası, bırakmaz), laboratuvar onayı sabit 10 dk sürer (kaynaksız bekleme), son olarak ekip mühürleyip serbest kalır (ortalaması 5 dk, standart sapması 1 dk). Çıkışta toplam işlenen konteyner sayısı Record ile sayılıp biter. 24 saatlik Setup ve kapasiteleri giriniz.",
+        "hint": "Create 1 (Ihracat EXPO 18) → direkt Acma | Create 2 (Ithalat EXPO 12) → XRay (Constant 6) → Acma (Seize Delay, GumrukEkip, UNIF 4,8) → LabBekle (Delay, Constant 10) → Muhurle (Delay Release, GumrukEkip, NORM 5,1) → Record (Count) → Dispose + Setup!",
+        "requireSetup": true,
+        "expected": {
+          "counts": {
+            "create": 2,
+            "process": 4,
+            "record": 1,
+            "dispose": 1
+          },
+          "dists": [
+            "EXPO",
+            "Constant",
+            "UNIF",
+            "NORM"
+          ],
+          "actions": [
+            "Seize Delay Release",
+            "Seize Delay",
+            "Delay",
+            "Delay Release"
+          ],
+          "recordTypes": [
+            "Count"
+          ],
+          "minEdges": 7
+        },
+        "solution": {
+          "setup": {
+            "resCap": "XRay:1, GumrukEkip:2",
+            "repCount": "10",
+            "repLen": "24 Hours",
+            "baseTime": "Minutes"
+          },
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 50,
+              "name": "Ihracat",
+              "dist": "EXPO",
+              "val": "18",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "create",
+              "x": 20,
+              "y": 195,
+              "name": "Ithalat",
+              "dist": "EXPO",
+              "val": "12",
+              "unit": "dk"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 225,
+              "y": 195,
+              "name": "XRay Tarama",
+              "action": "Seize Delay Release",
+              "resource": "XRay",
+              "dist": "Constant",
+              "val": "6",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "process",
+              "x": 440,
+              "y": 120,
+              "name": "Muhur Ac",
+              "action": "Seize Delay",
+              "resource": "GumrukEkip",
+              "dist": "UNIF",
+              "val": "4, 8",
+              "unit": "dk"
+            },
+            {
+              "id": 5,
+              "type": "process",
+              "x": 650,
+              "y": 120,
+              "name": "Lab Onay",
+              "action": "Delay",
+              "resource": "",
+              "dist": "Constant",
+              "val": "10",
+              "unit": "dk"
+            },
+            {
+              "id": 6,
+              "type": "process",
+              "x": 860,
+              "y": 120,
+              "name": "Muhurle Birak",
+              "action": "Delay Release",
+              "resource": "GumrukEkip",
+              "dist": "NORM",
+              "val": "5, 1",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "record",
+              "x": 1070,
+              "y": 120,
+              "name": "Konteyner Say",
+              "dist": "Count",
+              "varName": "1",
+              "val": "ToplamKonteyner"
+            },
+            {
+              "id": 8,
+              "type": "dispose",
+              "x": 1280,
+              "y": 120,
+              "name": "Sevk"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-19-restoran-masa-kapasite",
+        "mode": "draw",
+        "title": "🔥 ULTRA 19 (Çiz): Restoran Masa Yönetimi (DoluMasa +1 / -1 + Garson + Kaynaksız Yemek)",
+        "text": "<strong>[ULTRA 19]</strong> Restorana ortalama 5 dakikada bir müşteri grubu gelir. Restoranda 15 masa vardır: dolu masa sayısı 15'ten azsa grup oturur (dolu masa sayısı 1 artar), 15 masa doluysa terk sayacı 1 artırılarak ayrılır. Garson 2 ile 4 dk arası sipariş alır, ardından grup çalışansız en az 20, genelde 30, en çok 50 dk yemeğini yer. Son olarak garson sabit 2 dk'da hesabı keser, ciroya 850 TL eklenir ve grup kalkarken <strong>dolu masa sayısı 1 azaltılarak</strong> çıkış yapılır.",
+        "hint": "Create (EXPO 5) → Decide (Variable: DoluMasa < 15; False→Terk+1→TerkCikis) → DoluMasa+1 → Siparis (Garson, UNIF 2,4) → Yemek (Delay, TRIA 20,30,50) → Hesap (Garson, Constant 2) → Ciro+850 → DoluMasa-1 → Cikis!",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 4,
+            "process": 3,
+            "decide": 1,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "UNIF",
+            "TRIA",
+            "Constant"
+          ],
+          "actions": [
+            "Seize Delay Release",
+            "Delay"
+          ],
+          "assignTypes": [
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition"
+          ],
+          "minEdges": 10
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 100,
+              "name": "Grup Gelis",
+              "dist": "EXPO",
+              "val": "5",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "decide",
+              "x": 215,
+              "y": 100,
+              "name": "DoluMasa < 15?",
+              "dist": "by Condition",
+              "condIf": "Variable",
+              "val": "DoluMasa < 15"
+            },
+            {
+              "id": 3,
+              "type": "assign",
+              "x": 215,
+              "y": 245,
+              "name": "Terk +1",
+              "dist": "Variable",
+              "varName": "Terk",
+              "val": "Terk + 1"
+            },
+            {
+              "id": 4,
+              "type": "dispose",
+              "x": 415,
+              "y": 245,
+              "name": "Terk Cikis"
+            },
+            {
+              "id": 5,
+              "type": "assign",
+              "x": 415,
+              "y": 100,
+              "name": "Masa +1",
+              "dist": "Variable",
+              "varName": "DoluMasa",
+              "val": "DoluMasa + 1"
+            },
+            {
+              "id": 6,
+              "type": "process",
+              "x": 615,
+              "y": 100,
+              "name": "Siparis Al",
+              "action": "Seize Delay Release",
+              "resource": "Garson",
+              "dist": "UNIF",
+              "val": "2, 4",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "process",
+              "x": 815,
+              "y": 100,
+              "name": "Yemek Yeme",
+              "action": "Delay",
+              "resource": "",
+              "dist": "TRIA",
+              "val": "20, 30, 50",
+              "unit": "dk"
+            },
+            {
+              "id": 8,
+              "type": "process",
+              "x": 1015,
+              "y": 100,
+              "name": "Hesap Ode",
+              "action": "Seize Delay Release",
+              "resource": "Garson",
+              "dist": "Constant",
+              "val": "2",
+              "unit": "dk"
+            },
+            {
+              "id": 9,
+              "type": "assign",
+              "x": 1215,
+              "y": 100,
+              "name": "Ciro +850",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 850"
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1415,
+              "y": 100,
+              "name": "Masa -1",
+              "dist": "Variable",
+              "varName": "DoluMasa",
+              "val": "DoluMasa - 1"
+            },
+            {
+              "id": 11,
+              "type": "dispose",
+              "x": 1615,
+              "y": 100,
+              "name": "Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "false"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-20-6hata-avla-boss2",
+        "mode": "fill",
+        "title": "🔥 ULTRA 20 (6 Hata Avla Boss #2!): Kilitlenme, Ters Oran & Max 2 Tur Hataları",
+        "text": "<strong>[ULTRA 20 — 6 Hata Avla #2!]</strong> Aşağıdaki üretim modelinde <strong>6 ölümcül hata</strong> saklı: 1) İşlem arada %80 çıkış varken kaynağı bırakmıyor (kilitlenme!), 2) Kalış süresi yanlış Record türüyle ölçülüyor, 3) Toplam süre birikmiyor (eskisi siliniyor), 4) Parçanın kendi tamir turu ortak Variable yapılmış, 5) Max 2 tamir yerine 3 kez tamir ediyor, 6) Hurda oranı ters bölünmüş! <strong>Görev:</strong> 6 sarı kutuyu düzeltiniz.",
+        "hint": "1) Islem: Seize Delay Release | 2) Record: Time Interval | 3) Toplam: Variable Toplam+(TNOW-Gelis) | 4) Tur: Attribute Tur+1 | 5) Decide 2: by Condition Tur<2 | 6) Oran: Variable Hurda/Gelen.",
+        "initial": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 100,
+              "name": "Parca",
+              "dist": "EXPO",
+              "val": "5",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 100,
+              "name": "Gelis & Say",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 400,
+              "y": 100,
+              "name": "Uretim (HATA)",
+              "action": "Seize Delay",
+              "resource": "Makine",
+              "dist": "UNIF",
+              "val": "2, 5",
+              "unit": "dk",
+              "needsFill": true
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 590,
+              "y": 100,
+              "name": "Saglam?",
+              "dist": "by Chance",
+              "val": "80"
+            },
+            {
+              "id": 5,
+              "type": "assign",
+              "x": 800,
+              "y": 30,
+              "name": "Toplam (HATA)",
+              "dist": "Variable",
+              "varName": "Toplam",
+              "val": "TNOW - Gelis",
+              "needsFill": true
+            },
+            {
+              "id": 6,
+              "type": "record",
+              "x": 1010,
+              "y": 30,
+              "name": "Sure (HATA)",
+              "dist": "Time Between",
+              "varName": "Gelis",
+              "val": "KalisSure",
+              "needsFill": true
+            },
+            {
+              "id": 7,
+              "type": "dispose",
+              "x": 1220,
+              "y": 30,
+              "name": "Sevkiyat"
+            },
+            {
+              "id": 8,
+              "type": "assign",
+              "x": 590,
+              "y": 250,
+              "name": "Tur (HATA)",
+              "dist": "Variable",
+              "varName": "Tur",
+              "val": "Tur + 1",
+              "needsFill": true
+            },
+            {
+              "id": 9,
+              "type": "decide",
+              "x": 800,
+              "y": 250,
+              "name": "Hak (HATA)",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Tur <= 2",
+              "needsFill": true
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1010,
+              "y": 250,
+              "name": "Oran (HATA)",
+              "dist": "Variable",
+              "varName": "Oran",
+              "val": "Gelen / Hurda",
+              "needsFill": true
+            },
+            {
+              "id": 11,
+              "type": "dispose",
+              "x": 1220,
+              "y": 250,
+              "name": "Hurda"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 8,
+              "branch": "false"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "false"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            }
+          ]
+        },
+        "fillChecks": [
+          {
+            "nodeId": 3,
+            "label": "Uretim (Seize Delay Release!)",
+            "mustAction": "Seize Delay Release",
+            "mustDist": "UNIF",
+            "valIncludes": [
+              "2",
+              "5"
+            ],
+            "tip": "Arada %80 çıkış var: Seize Delay yaparsan kilitlenir! Seize Delay Release olmalı!"
+          },
+          {
+            "nodeId": 5,
+            "label": "Toplam (Toplam + ...)",
+            "mustDist": "Variable",
+            "valIncludes": [
+              "+",
+              "tnow",
+              "-"
+            ],
+            "tip": "Başına Toplam + ekle: Toplam + (TNOW - Gelis)!"
+          },
+          {
+            "nodeId": 6,
+            "label": "Record (Time Interval)",
+            "mustDist": "Time Interval",
+            "valIncludes": [],
+            "tip": "Kalış süresi için Time Between değil Time Interval!"
+          },
+          {
+            "nodeId": 8,
+            "label": "Tur (Attribute!)",
+            "mustDist": "Attribute",
+            "valIncludes": [
+              "+",
+              "1"
+            ],
+            "tip": "Her parçanın kendi turu vardır: Variable değil Attribute!"
+          },
+          {
+            "nodeId": 9,
+            "label": "Decide (Tur < 2!)",
+            "mustDist": "by Condition",
+            "valIncludes": [
+              "<",
+              "2"
+            ],
+            "tip": "En fazla 2 kez: <= 2 değil Tur < 2!"
+          },
+          {
+            "nodeId": 10,
+            "label": "Oran (Hurda / Gelen!)",
+            "mustDist": "Variable",
+            "valIncludes": [
+              "hurda",
+              "/",
+              "gelen"
+            ],
+            "tip": "Ters yazılmış! Hurda / Gelen olmalı!"
+          }
+        ],
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 100,
+              "name": "Parca",
+              "dist": "EXPO",
+              "val": "5",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 100,
+              "name": "Gelis Saati",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 400,
+              "y": 100,
+              "name": "Uretim",
+              "action": "Seize Delay Release",
+              "resource": "Makine",
+              "dist": "UNIF",
+              "val": "2, 5",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 590,
+              "y": 100,
+              "name": "Saglam?",
+              "dist": "by Chance",
+              "val": "80"
+            },
+            {
+              "id": 5,
+              "type": "assign",
+              "x": 800,
+              "y": 30,
+              "name": "Toplam Sure",
+              "dist": "Variable",
+              "varName": "Toplam",
+              "val": "Toplam + (TNOW - Gelis)"
+            },
+            {
+              "id": 6,
+              "type": "record",
+              "x": 1010,
+              "y": 30,
+              "name": "Kalis Sure",
+              "dist": "Time Interval",
+              "varName": "Gelis",
+              "val": "KalisSure"
+            },
+            {
+              "id": 7,
+              "type": "dispose",
+              "x": 1220,
+              "y": 30,
+              "name": "Sevkiyat"
+            },
+            {
+              "id": 8,
+              "type": "assign",
+              "x": 590,
+              "y": 250,
+              "name": "Tur +1",
+              "dist": "Attribute",
+              "varName": "Tur",
+              "val": "Tur + 1"
+            },
+            {
+              "id": 9,
+              "type": "decide",
+              "x": 800,
+              "y": 250,
+              "name": "Tur < 2?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Tur < 2"
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1010,
+              "y": 250,
+              "name": "Hurda Oran",
+              "dist": "Variable",
+              "varName": "Oran",
+              "val": "Hurda / Gelen"
+            },
+            {
+              "id": 11,
+              "type": "dispose",
+              "x": 1220,
+              "y": 250,
+              "name": "Hurda"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 8,
+              "branch": "false"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "false"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-21-batarya-degisim",
+        "mode": "draw",
+        "title": "🔥 ULTRA 21 (Çiz): Kurye Batarya İstasyonu (Poisson + 100 Stok + 2 Kabin + Abonelik)",
+        "text": "<strong>[ULTRA 21]</strong> Batarya değişim istasyonuna <strong>Poisson dağılımıyla saatte ortalama 12 kurye</strong> gelir. Günlük 100 dolu batarya stoğu vardır: kullanılan stok 100'den azsa kurye alınır (stok sayacı 1 artar), bittiyse Stok Bitti çıkışına gider. İçeri girenlerin %70'i Abone (Tip 1), %30'u Tekil (Tip 2) olarak işaretlenir. Kuryeler ayrı kuyruklu 2 değişim kabininden (Kabin1, Kabin2) kısa olanını seçer (eşitse Kabin1, süre sabit 2 dk). Çıkışta Tekil olanlardan kasaya 60 TL eklenir, Aboneler ücretsiz çıkar.",
+        "hint": "Create (EXPO 5 dk!) → Decide 1 (Stok<100; False→StokBitti) → Stok+1 → Tip=DISC(0.7,1,1.0,2) → Decide 2 (NQ(Kabin1.Queue)<=NQ(Kabin2.Queue)) → Kabin1 & Kabin2 (Constant 2) → Decide 3 (Tip==2) → Ciro+60 → Cikis!",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 3,
+            "process": 2,
+            "decide": 3,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "Constant"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition"
+          ],
+          "minEdges": 12
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 120,
+              "name": "Kurye Gelis",
+              "dist": "EXPO",
+              "val": "5",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "decide",
+              "x": 210,
+              "y": 120,
+              "name": "Stok < 100?",
+              "dist": "by Condition",
+              "condIf": "Variable",
+              "val": "Stok < 100"
+            },
+            {
+              "id": 3,
+              "type": "dispose",
+              "x": 210,
+              "y": 270,
+              "name": "Stok Bitti"
+            },
+            {
+              "id": 4,
+              "type": "assign",
+              "x": 405,
+              "y": 120,
+              "name": "Stok +1",
+              "dist": "Variable",
+              "varName": "Stok",
+              "val": "Stok + 1"
+            },
+            {
+              "id": 5,
+              "type": "assign",
+              "x": 600,
+              "y": 120,
+              "name": "Abone Tipi",
+              "dist": "Attribute",
+              "varName": "Tip",
+              "val": "DISC(0.7, 1, 1.0, 2)"
+            },
+            {
+              "id": 6,
+              "type": "decide",
+              "x": 795,
+              "y": 120,
+              "name": "Kabin Sec",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "NQ(Kabin1.Queue) <= NQ(Kabin2.Queue)"
+            },
+            {
+              "id": 7,
+              "type": "process",
+              "x": 1000,
+              "y": 40,
+              "name": "Kabin1",
+              "action": "Seize Delay Release",
+              "resource": "Kabin1",
+              "dist": "Constant",
+              "val": "2",
+              "unit": "dk"
+            },
+            {
+              "id": 8,
+              "type": "process",
+              "x": 1000,
+              "y": 200,
+              "name": "Kabin2",
+              "action": "Seize Delay Release",
+              "resource": "Kabin2",
+              "dist": "Constant",
+              "val": "2",
+              "unit": "dk"
+            },
+            {
+              "id": 9,
+              "type": "decide",
+              "x": 1210,
+              "y": 120,
+              "name": "Tekil mi?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Tip == 2"
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1415,
+              "y": 45,
+              "name": "Ciro +60",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 60"
+            },
+            {
+              "id": 11,
+              "type": "dispose",
+              "x": 1620,
+              "y": 120,
+              "name": "Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "false"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 8,
+              "branch": "false"
+            },
+            {
+              "from": 7,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 11,
+              "branch": "false"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-22-optik-okuma-4assign",
+        "mode": "draw",
+        "title": "🔥 ULTRA 22 (Çiz): Optik Okuma (Hoca İnceleme + Arşiv Hariç 4 Assign Ortalama)",
+        "text": "<strong>[ULTRA 22]</strong> Optik formlar sabit 0.5 dakikada bir gelir ve geliş saati kaydedilir. Optik makine sabit 0.3 dk okur. %92 sorunsuz geçer; %8 silik çıkıp Hoca masasında 2 ile 5 dk arası incelenir (burada %75 kurtulur, %25 geçersiz ayrılır). Sorunsuz geçen ve hocanın kurtardığı tüm geçerli formlarda <strong>Record kullanmadan 3 Variable Assign ile</strong>, sonraki sabit 2 dk'lık Arşivleme süresi <strong>hariç</strong> ortalama okuma süresi hesaplanır; ardından arşivlenip çıkar.",
+        "hint": "Create (Constant 0.5) → Gelis=TNOW → Optik (Constant 0.3) → Decide 1 (%92 → 3 Variable Assign) → False: Hoca (UNIF 2,5) → Decide 2 (%75 → aynı 3 Variable Assign | %25 Gecersiz Dispose) → 3 Assign (Sayi+1, Toplam+(TNOW-Gelis), Ort=Toplam/Sayi) → Arsiv (Delay Constant 2) → GecerliCikis!",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 4,
+            "process": 3,
+            "decide": 2,
+            "dispose": 2
+          },
+          "dists": [
+            "Constant",
+            "UNIF"
+          ],
+          "actions": [
+            "Seize Delay Release",
+            "Delay"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Chance"
+          ],
+          "minEdges": 12
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 100,
+              "name": "Form Gelis",
+              "dist": "Constant",
+              "val": "0.5",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 215,
+              "y": 100,
+              "name": "Gelis Saati",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 410,
+              "y": 100,
+              "name": "Optik Okuma",
+              "action": "Seize Delay Release",
+              "resource": "OptikMak",
+              "dist": "Constant",
+              "val": "0.3",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 605,
+              "y": 100,
+              "name": "Temiz mi?",
+              "dist": "by Chance",
+              "val": "92"
+            },
+            {
+              "id": 5,
+              "type": "process",
+              "x": 605,
+              "y": 260,
+              "name": "Hoca Incele",
+              "action": "Seize Delay Release",
+              "resource": "Hoca",
+              "dist": "UNIF",
+              "val": "2, 5",
+              "unit": "dk"
+            },
+            {
+              "id": 6,
+              "type": "decide",
+              "x": 810,
+              "y": 260,
+              "name": "Kurtuldu?",
+              "dist": "by Chance",
+              "val": "75"
+            },
+            {
+              "id": 7,
+              "type": "dispose",
+              "x": 1020,
+              "y": 260,
+              "name": "Gecersiz"
+            },
+            {
+              "id": 8,
+              "type": "assign",
+              "x": 820,
+              "y": 100,
+              "name": "Sayi +1",
+              "dist": "Variable",
+              "varName": "Sayi",
+              "val": "Sayi + 1"
+            },
+            {
+              "id": 9,
+              "type": "assign",
+              "x": 1020,
+              "y": 100,
+              "name": "Toplam Sure",
+              "dist": "Variable",
+              "varName": "Toplam",
+              "val": "Toplam + (TNOW - Gelis)"
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1220,
+              "y": 100,
+              "name": "Ort Sure",
+              "dist": "Variable",
+              "varName": "Ort",
+              "val": "Toplam / Sayi"
+            },
+            {
+              "id": 11,
+              "type": "process",
+              "x": 1420,
+              "y": 100,
+              "name": "Arsivleme",
+              "action": "Delay",
+              "resource": "",
+              "dist": "Constant",
+              "val": "2",
+              "unit": "dk"
+            },
+            {
+              "id": 12,
+              "type": "dispose",
+              "x": 1620,
+              "y": 100,
+              "name": "Gecerli Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "false"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "false"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-23-siber-soc",
+        "mode": "draw",
+        "title": "🔥 ULTRA 23 (Çiz): Siber Güvenlik SOC (Poisson + 3 Seviye DISC + Aktarım + Çift SLA)",
+        "text": "<strong>[ULTRA 23]</strong> SOC merkezine <strong>Poisson dağılımıyla saatte ortalama 30 alarm</strong> düşer ve geliş saati kaydedilir. Alarmların %60'ı Düşük (1), %30'u Orta (2), %10'u Kritik (3) olarak işaretlenir. Kritik olanlar (Seviye 3) doğrudan Kıdemli Analiste (en az 5, genelde 8, en çok 15 dk), diğerleri L1 Analiste (1 ile 3 dk arası) gider. L1'dekilerin %20'si çözülemeyip Kıdemli Analiste aktarılır. Kapanışta <strong>Kritik alarmlar 12 dk'yı</strong>, <strong>diğerleri 25 dk'yı</strong> aştıysa SLA İhlal sayacı 1 artırılır; hepsinin toplam süresi ölçülerek kapanır.",
+        "hint": "Create (EXPO 2 dk!) → Gelis=TNOW → Seviye=DISC(0.6,1,0.9,2,1.0,3) → Decide 1 (Seviye==3 → Kidemli TRIA 5,8,15 | False → L1 UNIF 1,3 → Decide 2 (%20 Kidemli)) → Decide 3 (Seviye==3) → True: Decide 4 (TNOW-Gelis>12) | False: Decide 5 (TNOW-Gelis>25) → SLA+1 → Record (Time Interval) → Dispose!",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 3,
+            "process": 2,
+            "decide": 5,
+            "record": 1,
+            "dispose": 1
+          },
+          "dists": [
+            "EXPO",
+            "TRIA",
+            "UNIF"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition",
+            "by Chance"
+          ],
+          "recordTypes": [
+            "Time Interval"
+          ],
+          "minEdges": 16
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 120,
+              "name": "Alarm Gelis",
+              "dist": "EXPO",
+              "val": "2",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 120,
+              "name": "Gelis Saati",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 3,
+              "type": "assign",
+              "x": 400,
+              "y": 120,
+              "name": "Seviye Ata",
+              "dist": "Attribute",
+              "varName": "Seviye",
+              "val": "DISC(0.6, 1, 0.9, 2, 1.0, 3)"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 590,
+              "y": 120,
+              "name": "Kritik mi?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Seviye == 3"
+            },
+            {
+              "id": 5,
+              "type": "process",
+              "x": 800,
+              "y": 40,
+              "name": "Kidemli Analist",
+              "action": "Seize Delay Release",
+              "resource": "Kidemli",
+              "dist": "TRIA",
+              "val": "5, 8, 15",
+              "unit": "dk"
+            },
+            {
+              "id": 6,
+              "type": "process",
+              "x": 800,
+              "y": 205,
+              "name": "L1 Analist",
+              "action": "Seize Delay Release",
+              "resource": "L1Analist",
+              "dist": "UNIF",
+              "val": "1, 3",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "decide",
+              "x": 1000,
+              "y": 205,
+              "name": "Aktarim?",
+              "dist": "by Chance",
+              "val": "20"
+            },
+            {
+              "id": 8,
+              "type": "decide",
+              "x": 1210,
+              "y": 120,
+              "name": "Kritik SLA?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Seviye == 3"
+            },
+            {
+              "id": 9,
+              "type": "decide",
+              "x": 1420,
+              "y": 40,
+              "name": "Sure > 12?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "TNOW - Gelis > 12"
+            },
+            {
+              "id": 10,
+              "type": "decide",
+              "x": 1420,
+              "y": 205,
+              "name": "Sure > 25?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "TNOW - Gelis > 25"
+            },
+            {
+              "id": 11,
+              "type": "assign",
+              "x": 1630,
+              "y": 120,
+              "name": "SLA Ihlal +1",
+              "dist": "Variable",
+              "varName": "SLA_Ihlal",
+              "val": "SLA_Ihlal + 1"
+            },
+            {
+              "id": 12,
+              "type": "record",
+              "x": 1840,
+              "y": 120,
+              "name": "Alarm Suresi",
+              "dist": "Time Interval",
+              "varName": "Gelis",
+              "val": "AlarmSure"
+            },
+            {
+              "id": 13,
+              "type": "dispose",
+              "x": 2040,
+              "y": 120,
+              "name": "Kapanis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 6,
+              "branch": "false"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "false"
+            },
+            {
+              "from": 5,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 10,
+              "branch": "false"
+            },
+            {
+              "from": 9,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 12,
+              "branch": "false"
+            },
+            {
+              "from": 10,
+              "to": 12,
+              "branch": "false"
+            },
+            {
+              "from": 12,
+              "to": 13,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-24-kan-bagis-sedye",
+        "mode": "draw",
+        "title": "🔥 ULTRA 24 (Çiz): Kan Bağışı (Ön Test Ret Oranı + Çapraz Sedye/Hemşire + Dinlenme)",
+        "text": "<strong>[ULTRA 24]</strong> Kan bağış merkezine ortalama 7 dakikada bir bağışçı gelir (Gelen +1). Ön testte 1 test hemşiresi sabit 3 dk kan değerine bakar: %15 değer düşük çıkıp Red sayacı ve Red Oranı (Red / Gelen) hesaplanarak geri çevrilir. Uygun olan %85 önce 4 sedyeden birine yatar (sabit 2 dk hazırlık, sedye bırakılmaz). Sedye doluyken 2 bağış hemşiresinden biri 8 ile 12 dk arası kanı alıp gider. Ardından bağışçı sedyede çalışansız sabit 10 dk dinlenir, son olarak sabit 1 dk'da sedyeden kalkıp sedyeyi serbest bırakır, bağış sayacı 1 artırılarak çıkar. 8 saatlik Setup ve kapasiteleri giriniz.",
+        "hint": "Create (EXPO 7) → Gelen+1 → OnTest (TestHemsire, Constant 3) → Decide (%85; False→Red+1→RedOran=Red/Gelen→RedCikis) → SedyeYat (Seize Delay, Sedye, Constant 2) → KanAl (Seize Delay Release, BagisHemsire, UNIF 8,12) → Dinlen (Delay, Constant 10) → SedyeBirak (Delay Release, Sedye, Constant 1) → Bagis+1 → Cikis + Setup!",
+        "requireSetup": true,
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 4,
+            "process": 5,
+            "decide": 1,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "Constant",
+            "UNIF"
+          ],
+          "actions": [
+            "Seize Delay Release",
+            "Seize Delay",
+            "Delay",
+            "Delay Release"
+          ],
+          "assignTypes": [
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Chance"
+          ],
+          "minEdges": 12
+        },
+        "solution": {
+          "setup": {
+            "resCap": "TestHemsire:1, Sedye:4, BagisHemsire:2",
+            "repCount": "10",
+            "repLen": "8 Hours",
+            "baseTime": "Minutes"
+          },
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 100,
+              "name": "Bagisci",
+              "dist": "EXPO",
+              "val": "7",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 100,
+              "name": "Gelen +1",
+              "dist": "Variable",
+              "varName": "Gelen",
+              "val": "Gelen + 1"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 400,
+              "y": 100,
+              "name": "On Test",
+              "action": "Seize Delay Release",
+              "resource": "TestHemsire",
+              "dist": "Constant",
+              "val": "3",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 590,
+              "y": 100,
+              "name": "Uygun mu?",
+              "dist": "by Chance",
+              "val": "85"
+            },
+            {
+              "id": 5,
+              "type": "assign",
+              "x": 590,
+              "y": 255,
+              "name": "Red +1",
+              "dist": "Variable",
+              "varName": "Red",
+              "val": "Red + 1"
+            },
+            {
+              "id": 6,
+              "type": "assign",
+              "x": 790,
+              "y": 255,
+              "name": "Red Orani",
+              "dist": "Variable",
+              "varName": "RedOran",
+              "val": "Red / Gelen"
+            },
+            {
+              "id": 7,
+              "type": "dispose",
+              "x": 990,
+              "y": 255,
+              "name": "Red Cikis"
+            },
+            {
+              "id": 8,
+              "type": "process",
+              "x": 790,
+              "y": 100,
+              "name": "Sedye Yat",
+              "action": "Seize Delay",
+              "resource": "Sedye",
+              "dist": "Constant",
+              "val": "2",
+              "unit": "dk"
+            },
+            {
+              "id": 9,
+              "type": "process",
+              "x": 990,
+              "y": 100,
+              "name": "Kan Alimi",
+              "action": "Seize Delay Release",
+              "resource": "BagisHemsire",
+              "dist": "UNIF",
+              "val": "8, 12",
+              "unit": "dk"
+            },
+            {
+              "id": 10,
+              "type": "process",
+              "x": 1190,
+              "y": 100,
+              "name": "Dinlenme",
+              "action": "Delay",
+              "resource": "",
+              "dist": "Constant",
+              "val": "10",
+              "unit": "dk"
+            },
+            {
+              "id": 11,
+              "type": "process",
+              "x": 1390,
+              "y": 100,
+              "name": "Sedye Kalk",
+              "action": "Delay Release",
+              "resource": "Sedye",
+              "dist": "Constant",
+              "val": "1",
+              "unit": "dk"
+            },
+            {
+              "id": 12,
+              "type": "assign",
+              "x": 1590,
+              "y": 100,
+              "name": "Bagis +1",
+              "dist": "Variable",
+              "varName": "Bagis",
+              "val": "Bagis + 1"
+            },
+            {
+              "id": 13,
+              "type": "dispose",
+              "x": 1790,
+              "y": 100,
+              "name": "Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "false"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 12,
+              "to": 13,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-25-iade-depo-3durum",
+        "mode": "draw",
+        "title": "🔥 ULTRA 25 (Çiz): İade Deposu (3 Durumlu DISC + Tamir Kâr/Zarar + Record)",
+        "text": "<strong>[ULTRA 25]</strong> E-ticaret iade deposuna ortalama 4 dakikada bir paket gelir ve geliş saati kaydedilir. Paketler %50 Sıfır Gibi (1), %30 Hasarlı (2), %20 Çöp (3) olarak işaretlenir. Durum 1 sabit 2 dk yeniden paketlenip Net Kâr'a +400 TL eklenir. Durum 2'de önce Net Kâr'dan 100 TL tamir maliyeti düşülüp en az 5, genelde 8, en çok 14 dk tamir yapılır; %80 kurtulup +350 TL eklenir, %20 çöpe gider. Durum 3 ve tamirden kurtulamayanlar Net Kâr'dan 250 TL düşülerek İmha edilir. Kurtulan tüm ürünlerin toplam süresi Record ile ölçülüp satış deposuna çıkar.",
+        "hint": "Create (EXPO 4) → Gelis=TNOW → Durum=DISC(0.5,1,0.8,2,1.0,3) → Decide 1 (Durum==1 → Paket Constant 2 → +400 → Record) → False: Decide 2 (Durum==2 → -100 → Tamir TRIA 5,8,14 → Decide 3 (%80 +350 → Record | %20 Imha)) → Durum 3 & %20: -250 → ImhaCikis!",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 6,
+            "process": 2,
+            "decide": 3,
+            "record": 1,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "Constant",
+            "TRIA"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition",
+            "by Chance"
+          ],
+          "recordTypes": [
+            "Time Interval"
+          ],
+          "minEdges": 16
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 120,
+              "name": "Iade Paket",
+              "dist": "EXPO",
+              "val": "4",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 120,
+              "name": "Gelis Saati",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 3,
+              "type": "assign",
+              "x": 400,
+              "y": 120,
+              "name": "Durum Ata",
+              "dist": "Attribute",
+              "varName": "Durum",
+              "val": "DISC(0.5, 1, 0.8, 2, 1.0, 3)"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 590,
+              "y": 120,
+              "name": "Durum == 1?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Durum == 1"
+            },
+            {
+              "id": 5,
+              "type": "process",
+              "x": 800,
+              "y": 30,
+              "name": "Yeniden Paket",
+              "action": "Seize Delay Release",
+              "resource": "Paketci",
+              "dist": "Constant",
+              "val": "2",
+              "unit": "dk"
+            },
+            {
+              "id": 6,
+              "type": "assign",
+              "x": 1010,
+              "y": 30,
+              "name": "Kar +400",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar + 400"
+            },
+            {
+              "id": 7,
+              "type": "decide",
+              "x": 800,
+              "y": 210,
+              "name": "Durum == 2?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Durum == 2"
+            },
+            {
+              "id": 8,
+              "type": "assign",
+              "x": 1010,
+              "y": 160,
+              "name": "Maliyet -100",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar - 100"
+            },
+            {
+              "id": 9,
+              "type": "process",
+              "x": 1210,
+              "y": 160,
+              "name": "Tamir",
+              "action": "Seize Delay Release",
+              "resource": "Tamirci",
+              "dist": "TRIA",
+              "val": "5, 8, 14",
+              "unit": "dk"
+            },
+            {
+              "id": 10,
+              "type": "decide",
+              "x": 1410,
+              "y": 160,
+              "name": "Kurtuldu?",
+              "dist": "by Chance",
+              "val": "80"
+            },
+            {
+              "id": 11,
+              "type": "assign",
+              "x": 1620,
+              "y": 100,
+              "name": "Kar +350",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar + 350"
+            },
+            {
+              "id": 12,
+              "type": "record",
+              "x": 1830,
+              "y": 65,
+              "name": "Kurtulan Sure",
+              "dist": "Time Interval",
+              "varName": "Gelis",
+              "val": "KurtulanSure"
+            },
+            {
+              "id": 13,
+              "type": "dispose",
+              "x": 2040,
+              "y": 65,
+              "name": "Satis Depo"
+            },
+            {
+              "id": 14,
+              "type": "assign",
+              "x": 1620,
+              "y": 280,
+              "name": "Imha -250",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar - 250"
+            },
+            {
+              "id": 15,
+              "type": "dispose",
+              "x": 1830,
+              "y": 280,
+              "name": "Imha Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 7,
+              "branch": "false"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 12,
+              "to": 13,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 14,
+              "branch": "false"
+            },
+            {
+              "from": 10,
+              "to": 14,
+              "branch": "false"
+            },
+            {
+              "from": 14,
+              "to": 15,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-26-tren-hangar",
+        "mode": "draw",
+        "title": "🔥 ULTRA 26 (Çiz): Hızlı Tren Hangarı (Gündüz/Gece TNOW + Max 2 Fren Testi + Setup)",
+        "text": "<strong>[ULTRA 26]</strong> Tren bakım hangarına ortalama 60 dakikada bir tren gelir. Günün ilk 12 saatinde (720 dk) gelenler 2 Hızlı Bakım ekibinde 20 ile 35 dk arası; 12 saatten sonra gelenler 1 Ağır Bakım ekibinde en az 40, genelde 60, en çok 90 dk bakım görür. Ardından her tren sabit 10 dk Fren Testine girer (trenin test turu 1 artar). %85 testten geçip sefer sayacı 1 artırılarak sefere çıkar. %15 arıza verir: en fazla 2 kez fren testi yapılabilir (2'den azsa tekrar Fren Testine döner, değilse Depo Bekleme çıkışına gider). 24 saatlik Setup ve kapasiteleri giriniz.",
+        "hint": "Create (EXPO 60) → Decide 1 (TNOW<=720) → HizliBakim (UNIF 20,35) / AgirBakim (TRIA 40,60,90) → FrenTesti (Constant 10) → Attribute Tur=Tur+1 → Decide 2 (%85 Sefer+1 → SeferCikis) → False: Decide 3 (Tur<2 → FrenTesti'ne geri | False → DepoCikis) + Setup!",
+        "requireSetup": true,
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 2,
+            "process": 3,
+            "decide": 3,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "UNIF",
+            "TRIA",
+            "Constant"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition",
+            "by Chance"
+          ],
+          "minEdges": 12
+        },
+        "solution": {
+          "setup": {
+            "resCap": "HizliEkip:2, AgirEkip:1, FrenTest:1",
+            "repCount": "10",
+            "repLen": "24 Hours",
+            "baseTime": "Minutes"
+          },
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 120,
+              "name": "Tren Gelis",
+              "dist": "EXPO",
+              "val": "60",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "decide",
+              "x": 215,
+              "y": 120,
+              "name": "TNOW <= 720?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "TNOW <= 720"
+            },
+            {
+              "id": 3,
+              "type": "process",
+              "x": 430,
+              "y": 40,
+              "name": "Hizli Bakim",
+              "action": "Seize Delay Release",
+              "resource": "HizliEkip",
+              "dist": "UNIF",
+              "val": "20, 35",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "process",
+              "x": 430,
+              "y": 200,
+              "name": "Agir Bakim",
+              "action": "Seize Delay Release",
+              "resource": "AgirEkip",
+              "dist": "TRIA",
+              "val": "40, 60, 90",
+              "unit": "dk"
+            },
+            {
+              "id": 5,
+              "type": "process",
+              "x": 650,
+              "y": 120,
+              "name": "Fren Testi",
+              "action": "Seize Delay Release",
+              "resource": "FrenTest",
+              "dist": "Constant",
+              "val": "10",
+              "unit": "dk"
+            },
+            {
+              "id": 6,
+              "type": "assign",
+              "x": 860,
+              "y": 120,
+              "name": "Tur +1",
+              "dist": "Attribute",
+              "varName": "Tur",
+              "val": "Tur + 1"
+            },
+            {
+              "id": 7,
+              "type": "decide",
+              "x": 1065,
+              "y": 120,
+              "name": "Test Onay?",
+              "dist": "by Chance",
+              "val": "85"
+            },
+            {
+              "id": 8,
+              "type": "assign",
+              "x": 1280,
+              "y": 120,
+              "name": "Sefer +1",
+              "dist": "Variable",
+              "varName": "Sefer",
+              "val": "Sefer + 1"
+            },
+            {
+              "id": 9,
+              "type": "dispose",
+              "x": 1490,
+              "y": 120,
+              "name": "Sefere Cikis"
+            },
+            {
+              "id": 10,
+              "type": "decide",
+              "x": 1065,
+              "y": 270,
+              "name": "Tur < 2?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Tur < 2"
+            },
+            {
+              "id": 11,
+              "type": "dispose",
+              "x": 1280,
+              "y": 270,
+              "name": "Depo Bekleme"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 4,
+              "branch": "false"
+            },
+            {
+              "from": 3,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 10,
+              "branch": "false"
+            },
+            {
+              "from": 10,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "false"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-27-bulut-api-timeout",
+        "mode": "draw",
+        "title": "🔥 ULTRA 27 (Çiz): Bulut API Yük Dengeleyici (POIS Yük + 2 Sunucu + Timeout)",
+        "text": "<strong>[ULTRA 27]</strong> Bulut sunucusuna ortalama 0.5 dakikada bir API isteği gelir, geliş saati kaydedilir ve işlem yükü ortalaması 5 birim olan Poisson dağılımıyla atanır. İstek, ayrı kuyruklu 2 sunucudan (Sunucu1, Sunucu2) kuyruğu kısa olanına yönlendirilir (eşitse Sunucu1, işlem süresi yükün 0.1 katı dakika). İşlem bitince toplam süre <strong>2 dakikayı geçtiyse</strong> Timeout sayacı 1 artırılarak Hata çıkışına gider; 2 dk içindeyse Başarılı sayacı 1 artırılıp süresi ölçülerek Başarılı çıkışa gider.",
+        "hint": "Create (EXPO 0.5) → Gelis=TNOW → Yuk=POIS(5) → Decide 1 (NQ(Sunucu1.Queue)<=NQ(Sunucu2.Queue)) → Sunucu1 & Sunucu2 (Expression: Yuk*0.1) → Decide 2 (TNOW-Gelis>2) → True: Timeout+1 → HataCikis | False: Basarili+1 → Record (Time Interval) → BasariliCikis!",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 4,
+            "process": 2,
+            "decide": 2,
+            "record": 1,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "Expression"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition"
+          ],
+          "recordTypes": [
+            "Time Interval"
+          ],
+          "minEdges": 12
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 120,
+              "name": "API Istek",
+              "dist": "EXPO",
+              "val": "0.5",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 215,
+              "y": 120,
+              "name": "Gelis Saati",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 3,
+              "type": "assign",
+              "x": 410,
+              "y": 120,
+              "name": "Islem Yuku",
+              "dist": "Attribute",
+              "varName": "Yuk",
+              "val": "POIS(5)"
+            },
+            {
+              "id": 4,
+              "type": "decide",
+              "x": 605,
+              "y": 120,
+              "name": "Sunucu Sec",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "NQ(Sunucu1.Queue) <= NQ(Sunucu2.Queue)"
+            },
+            {
+              "id": 5,
+              "type": "process",
+              "x": 820,
+              "y": 40,
+              "name": "Sunucu1",
+              "action": "Seize Delay Release",
+              "resource": "Sunucu1",
+              "dist": "Expression",
+              "val": "Yuk * 0.1",
+              "unit": "dk"
+            },
+            {
+              "id": 6,
+              "type": "process",
+              "x": 820,
+              "y": 200,
+              "name": "Sunucu2",
+              "action": "Seize Delay Release",
+              "resource": "Sunucu2",
+              "dist": "Expression",
+              "val": "Yuk * 0.1",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "decide",
+              "x": 1035,
+              "y": 120,
+              "name": "Timeout > 2?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "TNOW - Gelis > 2"
+            },
+            {
+              "id": 8,
+              "type": "assign",
+              "x": 1250,
+              "y": 40,
+              "name": "Timeout +1",
+              "dist": "Variable",
+              "varName": "Timeout",
+              "val": "Timeout + 1"
+            },
+            {
+              "id": 9,
+              "type": "dispose",
+              "x": 1460,
+              "y": 40,
+              "name": "Hata Cikis"
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1250,
+              "y": 200,
+              "name": "Basarili +1",
+              "dist": "Variable",
+              "varName": "Basarili",
+              "val": "Basarili + 1"
+            },
+            {
+              "id": 11,
+              "type": "record",
+              "x": 1460,
+              "y": 200,
+              "name": "Yanit Suresi",
+              "dist": "Time Interval",
+              "varName": "Gelis",
+              "val": "APISure"
+            },
+            {
+              "id": 12,
+              "type": "dispose",
+              "x": 1670,
+              "y": 200,
+              "name": "Basarili Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 6,
+              "branch": "false"
+            },
+            {
+              "from": 5,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 10,
+              "branch": "false"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-28-implant-cift-giris",
+        "mode": "draw",
+        "title": "🔥 ULTRA 28 (Çiz): Diş İmplant Merkezi (Çift Kapı + Kuyruk Filtresi + Röntgen + Farklı Fiyat)",
+        "text": "<strong>[ULTRA 28]</strong> Diş merkezine 2 ayrı hasta grubu gelir: İlk Muayene hastaları ortalama 15 dk'da bir (Tip 1), Kontrol hastaları ortalama 10 dk'da bir (Tip 2). İlk Muayene hastaları, Hekim kuyruğunda 6'dan az kişi varsa kabul edilir (değilse terk eder) ve önce sabit 5 dk Röntgen çektirir; Kontrol hastaları kuyruk sınırı ve röntgen olmadan direkt Hekime girer. Ortak Hekim muayenesi en az 10, genelde 18, en çok 30 dk sürer. Çıkışta İlk Muayene hastasından 2500 TL, Kontrol hastasından 500 TL ciroya eklenip çıkılır.",
+        "hint": "Create 1 (IlkMuayene EXPO 15) → Decide 1 (NQ(Hekim.Queue)<6; False→Terk) → Tip=1 → Rontgen (Constant 5) → Hekim | Create 2 (Kontrol EXPO 10) → Tip=2 → Hekim (TRIA 10,18,30) → Decide 2 (Tip==1) → Ciro+2500 / Ciro+500 → Cikis!",
+        "expected": {
+          "counts": {
+            "create": 2,
+            "assign": 4,
+            "process": 2,
+            "decide": 2,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "Constant",
+            "TRIA"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition"
+          ],
+          "minEdges": 11
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 40,
+              "name": "Ilk Muayene",
+              "dist": "EXPO",
+              "val": "15",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "decide",
+              "x": 220,
+              "y": 40,
+              "name": "Hekim < 6?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "NQ(Hekim.Queue) < 6"
+            },
+            {
+              "id": 3,
+              "type": "dispose",
+              "x": 220,
+              "y": 165,
+              "name": "Terk Etti"
+            },
+            {
+              "id": 4,
+              "type": "assign",
+              "x": 425,
+              "y": 40,
+              "name": "Tip = 1",
+              "dist": "Attribute",
+              "varName": "Tip",
+              "val": "1"
+            },
+            {
+              "id": 5,
+              "type": "process",
+              "x": 625,
+              "y": 40,
+              "name": "Rontgen",
+              "action": "Seize Delay Release",
+              "resource": "Rontgen",
+              "dist": "Constant",
+              "val": "5",
+              "unit": "dk"
+            },
+            {
+              "id": 6,
+              "type": "create",
+              "x": 20,
+              "y": 280,
+              "name": "Kontrol Gelis",
+              "dist": "EXPO",
+              "val": "10",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "assign",
+              "x": 425,
+              "y": 280,
+              "name": "Tip = 2",
+              "dist": "Attribute",
+              "varName": "Tip",
+              "val": "2"
+            },
+            {
+              "id": 8,
+              "type": "process",
+              "x": 840,
+              "y": 140,
+              "name": "Hekim",
+              "action": "Seize Delay Release",
+              "resource": "DisHekimi",
+              "dist": "TRIA",
+              "val": "10, 18, 30",
+              "unit": "dk"
+            },
+            {
+              "id": 9,
+              "type": "decide",
+              "x": 1050,
+              "y": 140,
+              "name": "Ilk Muayene?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Tip == 1"
+            },
+            {
+              "id": 10,
+              "type": "assign",
+              "x": 1265,
+              "y": 65,
+              "name": "Ciro +2500",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 2500"
+            },
+            {
+              "id": 11,
+              "type": "assign",
+              "x": 1265,
+              "y": 215,
+              "name": "Ciro +500",
+              "dist": "Variable",
+              "varName": "Ciro",
+              "val": "Ciro + 500"
+            },
+            {
+              "id": 12,
+              "type": "dispose",
+              "x": 1475,
+              "y": 140,
+              "name": "Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "false"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 11,
+              "branch": "false"
+            },
+            {
+              "from": 10,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-29-bagaj-3bant-vip",
+        "mode": "draw",
+        "title": "🔥 ULTRA 29 (Çiz): Havalimanı Bagaj (VIP Hızlı Bant + 3 Ekonomi Bandı + Kayıp Oranı)",
+        "text": "<strong>[ULTRA 29]</strong> Bagaj sistemine ortalama 1 dakikada bir valiz gelir ve toplam gelen sayacı 1 artırılır. Valizlerin %20'si VIP olup özel VIP bandında sabit 1 dk taranarak doğrudan uçağa gider. %80 Ekonomi valizleri ayrı kuyruklu 3 X-Ray bandından (Bant1, Bant2, Bant3) kuyruğu en kısa olanına girer (eşitlikte küçük numaralı bant, süre 1 ile 3 dk arası). Ekonomi valizlerinin %95'i uçağa gider, %5'i kayıp/hasarlı çıkarak Kayıp sayacı ve <strong>Genel Kayıp Oranı (Kayıp / Gelen)</strong> hesaplanıp kayıp çıkışına gider.",
+        "hint": "Create (EXPO 1) → Gelen+1 → Decide 1 (%20 VIP → VIPBant Constant 1 → UcakCikis) → False: Decide 2 (Bant1<=Bant2 && Bant1<=Bant3) → Decide 3 (Bant2<=Bant3) → Bant1/2/3 (UNIF 1,3) → Decide 4 (%95 UcakCikis | %5 Kayip+1 → KayipOran=Kayip/Gelen → KayipCikis).",
+        "expected": {
+          "counts": {
+            "create": 1,
+            "assign": 3,
+            "process": 4,
+            "decide": 4,
+            "dispose": 2
+          },
+          "dists": [
+            "EXPO",
+            "Constant",
+            "UNIF"
+          ],
+          "assignTypes": [
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Chance",
+            "by Condition"
+          ],
+          "minEdges": 16
+        },
+        "solution": {
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 120,
+              "name": "Valiz Gelis",
+              "dist": "EXPO",
+              "val": "1",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 120,
+              "name": "Gelen +1",
+              "dist": "Variable",
+              "varName": "Gelen",
+              "val": "Gelen + 1"
+            },
+            {
+              "id": 3,
+              "type": "decide",
+              "x": 400,
+              "y": 120,
+              "name": "VIP mi?",
+              "dist": "by Chance",
+              "val": "20"
+            },
+            {
+              "id": 4,
+              "type": "process",
+              "x": 615,
+              "y": 20,
+              "name": "VIP Bant",
+              "action": "Seize Delay Release",
+              "resource": "VIPBant",
+              "dist": "Constant",
+              "val": "1",
+              "unit": "dk"
+            },
+            {
+              "id": 5,
+              "type": "decide",
+              "x": 615,
+              "y": 210,
+              "name": "Bant1 Kisa?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "NQ(Bant1.Queue) <= NQ(Bant2.Queue) && NQ(Bant1.Queue) <= NQ(Bant3.Queue)"
+            },
+            {
+              "id": 6,
+              "type": "process",
+              "x": 840,
+              "y": 120,
+              "name": "Bant1",
+              "action": "Seize Delay Release",
+              "resource": "Bant1",
+              "dist": "UNIF",
+              "val": "1, 3",
+              "unit": "dk"
+            },
+            {
+              "id": 7,
+              "type": "decide",
+              "x": 840,
+              "y": 265,
+              "name": "Bant2 <= Bant3?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "NQ(Bant2.Queue) <= NQ(Bant3.Queue)"
+            },
+            {
+              "id": 8,
+              "type": "process",
+              "x": 1055,
+              "y": 215,
+              "name": "Bant2",
+              "action": "Seize Delay Release",
+              "resource": "Bant2",
+              "dist": "UNIF",
+              "val": "1, 3",
+              "unit": "dk"
+            },
+            {
+              "id": 9,
+              "type": "process",
+              "x": 1055,
+              "y": 330,
+              "name": "Bant3",
+              "action": "Seize Delay Release",
+              "resource": "Bant3",
+              "dist": "UNIF",
+              "val": "1, 3",
+              "unit": "dk"
+            },
+            {
+              "id": 10,
+              "type": "decide",
+              "x": 1280,
+              "y": 215,
+              "name": "Saglam?",
+              "dist": "by Chance",
+              "val": "95"
+            },
+            {
+              "id": 11,
+              "type": "dispose",
+              "x": 1500,
+              "y": 60,
+              "name": "Ucak Cikis"
+            },
+            {
+              "id": 12,
+              "type": "assign",
+              "x": 1500,
+              "y": 280,
+              "name": "Kayip +1",
+              "dist": "Variable",
+              "varName": "Kayip",
+              "val": "Kayip + 1"
+            },
+            {
+              "id": 13,
+              "type": "assign",
+              "x": 1700,
+              "y": 280,
+              "name": "Kayip Oran",
+              "dist": "Variable",
+              "varName": "KayipOran",
+              "val": "Kayip / Gelen"
+            },
+            {
+              "id": 14,
+              "type": "dispose",
+              "x": 1900,
+              "y": 280,
+              "name": "Kayip Cikis"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 3,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 5,
+              "branch": "false"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 7,
+              "branch": "false"
+            },
+            {
+              "from": 7,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 7,
+              "to": 9,
+              "branch": "false"
+            },
+            {
+              "from": 6,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 12,
+              "branch": "false"
+            },
+            {
+              "from": 12,
+              "to": 13,
+              "branch": "out"
+            },
+            {
+              "from": 13,
+              "to": 14,
+              "branch": "out"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ultra-30-ultimate-fabrika-40p",
+        "mode": "draw",
+        "flexible": true,
+        "title": "🔥 ULTRA 30 (40p Ultimate Boss!): Akıllı Fabrika (Poisson + Dinamik Süre + SLA + Max 2 Tamir + Net Kâr)",
+        "text": "<strong>[ULTRA 30 — 40 Puan Ultimate Boss!]</strong> Fabrikaya Hammadde A <strong>Poisson dağılımıyla saatte ortalama 12 adet</strong> (Tip 1), Hammadde B ise ortalama 8 dk'da bir (Tip 2) gelir. Üretim kuyruğunda 12'den az parça varsa kabul edilir (değilse Terk +1). Kabul edilen parçaya ortak geliş saati ve ortalama 3 birim Poisson iş miktarı atanır. 3 üretim makinesi her birimi 1.5 dk'da işler; ardından 1 testçi sabit 2 dk kontrol eder. %80 sağlam çıkar: Tip 1 için Net Kâr'a +700 TL, Tip 2 için +500 TL eklenir; toplam süre 30 dk'yı geçtiyse Geciken +1 sayılır ve kalış süresi Record ile ölçülüp sevkiyata gider. %20 hatalı parça <strong>en fazla 2 kez</strong> tamir edilebilir (her tamirde Tur +1, Net Kâr -120 TL, 4 ile 8 dk Tamir → tekrar Test!); 2. seferde de geçemeyen parça Net Kâr -300 TL ile Hurda olur. 16 saatlik Setup ve kapasiteleri giriniz!",
+        "hint": "2 Create (EXPO 5 dk & EXPO 8 dk) → Tip=1 / Tip=2 → Decide (NQ(Uretim.Queue)<12; False→Terk+1→TerkCikis) → Gelis=TNOW → Miktar=POIS(3) → Uretim (Expression: Miktar*1.5) → Kalite (Constant 2) → Decide (%80) → Tip==1 (+700/+500) → SLA >30 (Geciken+1) → Record → Sevkiyat | False (%20): Tur<2 → Tur+1 → -120 → Tamir (UNIF 4,8) → Kalite'ye geri! | False: -300 → Hurda + Setup!",
+        "requireSetup": true,
+        "expected": {
+          "counts": {
+            "create": 2,
+            "assign": 10,
+            "process": 3,
+            "decide": 5,
+            "record": 1,
+            "dispose": 3
+          },
+          "dists": [
+            "EXPO",
+            "Expression",
+            "Constant",
+            "UNIF"
+          ],
+          "assignTypes": [
+            "Attribute",
+            "Variable"
+          ],
+          "decideTypes": [
+            "by Condition",
+            "by Chance"
+          ],
+          "recordTypes": [
+            "Time Interval"
+          ],
+          "minEdges": 22
+        },
+        "solution": {
+          "setup": {
+            "resCap": "UretimMak:3, Testci:1, Tamirci:1",
+            "repCount": "10",
+            "repLen": "16 Hours",
+            "baseTime": "Minutes"
+          },
+          "nodes": [
+            {
+              "id": 1,
+              "type": "create",
+              "x": 20,
+              "y": 40,
+              "name": "Hammadde A",
+              "dist": "EXPO",
+              "val": "5",
+              "unit": "dk"
+            },
+            {
+              "id": 2,
+              "type": "assign",
+              "x": 210,
+              "y": 40,
+              "name": "Tip = 1",
+              "dist": "Attribute",
+              "varName": "Tip",
+              "val": "1"
+            },
+            {
+              "id": 3,
+              "type": "create",
+              "x": 20,
+              "y": 185,
+              "name": "Hammadde B",
+              "dist": "EXPO",
+              "val": "8",
+              "unit": "dk"
+            },
+            {
+              "id": 4,
+              "type": "assign",
+              "x": 210,
+              "y": 185,
+              "name": "Tip = 2",
+              "dist": "Attribute",
+              "varName": "Tip",
+              "val": "2"
+            },
+            {
+              "id": 5,
+              "type": "decide",
+              "x": 410,
+              "y": 110,
+              "name": "Kuyruk < 12?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "NQ(Uretim.Queue) < 12"
+            },
+            {
+              "id": 6,
+              "type": "assign",
+              "x": 410,
+              "y": 265,
+              "name": "Terk +1",
+              "dist": "Variable",
+              "varName": "Terk",
+              "val": "Terk + 1"
+            },
+            {
+              "id": 7,
+              "type": "dispose",
+              "x": 610,
+              "y": 265,
+              "name": "Terk Cikis"
+            },
+            {
+              "id": 8,
+              "type": "assign",
+              "x": 615,
+              "y": 110,
+              "name": "Gelis Saati",
+              "dist": "Attribute",
+              "varName": "Gelis",
+              "val": "TNOW"
+            },
+            {
+              "id": 9,
+              "type": "assign",
+              "x": 810,
+              "y": 110,
+              "name": "Is Miktari",
+              "dist": "Attribute",
+              "varName": "Miktar",
+              "val": "POIS(3)"
+            },
+            {
+              "id": 10,
+              "type": "process",
+              "x": 1010,
+              "y": 110,
+              "name": "Uretim",
+              "action": "Seize Delay Release",
+              "resource": "UretimMak",
+              "dist": "Expression",
+              "val": "Miktar * 1.5",
+              "unit": "dk"
+            },
+            {
+              "id": 11,
+              "type": "process",
+              "x": 1210,
+              "y": 110,
+              "name": "Kalite Test",
+              "action": "Seize Delay Release",
+              "resource": "Testci",
+              "dist": "Constant",
+              "val": "2",
+              "unit": "dk"
+            },
+            {
+              "id": 12,
+              "type": "decide",
+              "x": 1410,
+              "y": 110,
+              "name": "Saglam?",
+              "dist": "by Chance",
+              "val": "80"
+            },
+            {
+              "id": 13,
+              "type": "decide",
+              "x": 1620,
+              "y": 40,
+              "name": "Tip == 1?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Tip == 1"
+            },
+            {
+              "id": 14,
+              "type": "assign",
+              "x": 1830,
+              "y": 15,
+              "name": "Kar +700",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar + 700"
+            },
+            {
+              "id": 15,
+              "type": "assign",
+              "x": 1830,
+              "y": 110,
+              "name": "Kar +500",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar + 500"
+            },
+            {
+              "id": 16,
+              "type": "decide",
+              "x": 2040,
+              "y": 60,
+              "name": "Sure > 30?",
+              "dist": "by Condition",
+              "condIf": "Expression",
+              "val": "TNOW - Gelis > 30"
+            },
+            {
+              "id": 17,
+              "type": "assign",
+              "x": 2250,
+              "y": 15,
+              "name": "Geciken +1",
+              "dist": "Variable",
+              "varName": "Geciken",
+              "val": "Geciken + 1"
+            },
+            {
+              "id": 18,
+              "type": "record",
+              "x": 2250,
+              "y": 120,
+              "name": "Uretim Sure",
+              "dist": "Time Interval",
+              "varName": "Gelis",
+              "val": "FabrikaSure"
+            },
+            {
+              "id": 19,
+              "type": "dispose",
+              "x": 2250,
+              "y": 230,
+              "name": "Sevkiyat"
+            },
+            {
+              "id": 20,
+              "type": "decide",
+              "x": 1410,
+              "y": 270,
+              "name": "Tur < 2?",
+              "dist": "by Condition",
+              "condIf": "Attribute",
+              "val": "Tur < 2"
+            },
+            {
+              "id": 21,
+              "type": "assign",
+              "x": 1210,
+              "y": 270,
+              "name": "Tur +1",
+              "dist": "Attribute",
+              "varName": "Tur",
+              "val": "Tur + 1"
+            },
+            {
+              "id": 22,
+              "type": "assign",
+              "x": 1010,
+              "y": 270,
+              "name": "Tamir -120",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar - 120"
+            },
+            {
+              "id": 23,
+              "type": "process",
+              "x": 810,
+              "y": 270,
+              "name": "Tamir",
+              "action": "Seize Delay Release",
+              "resource": "Tamirci",
+              "dist": "UNIF",
+              "val": "4, 8",
+              "unit": "dk"
+            },
+            {
+              "id": 24,
+              "type": "assign",
+              "x": 1620,
+              "y": 270,
+              "name": "Hurda -300",
+              "dist": "Variable",
+              "varName": "NetKar",
+              "val": "NetKar - 300"
+            },
+            {
+              "id": 25,
+              "type": "dispose",
+              "x": 1830,
+              "y": 270,
+              "name": "Hurda"
+            }
+          ],
+          "edges": [
+            {
+              "from": 1,
+              "to": 2,
+              "branch": "out"
+            },
+            {
+              "from": 2,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 3,
+              "to": 4,
+              "branch": "out"
+            },
+            {
+              "from": 4,
+              "to": 5,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 8,
+              "branch": "out"
+            },
+            {
+              "from": 5,
+              "to": 6,
+              "branch": "false"
+            },
+            {
+              "from": 6,
+              "to": 7,
+              "branch": "out"
+            },
+            {
+              "from": 8,
+              "to": 9,
+              "branch": "out"
+            },
+            {
+              "from": 9,
+              "to": 10,
+              "branch": "out"
+            },
+            {
+              "from": 10,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 11,
+              "to": 12,
+              "branch": "out"
+            },
+            {
+              "from": 12,
+              "to": 13,
+              "branch": "out"
+            },
+            {
+              "from": 13,
+              "to": 14,
+              "branch": "out"
+            },
+            {
+              "from": 13,
+              "to": 15,
+              "branch": "false"
+            },
+            {
+              "from": 14,
+              "to": 16,
+              "branch": "out"
+            },
+            {
+              "from": 15,
+              "to": 16,
+              "branch": "out"
+            },
+            {
+              "from": 16,
+              "to": 17,
+              "branch": "out"
+            },
+            {
+              "from": 17,
+              "to": 18,
+              "branch": "out"
+            },
+            {
+              "from": 16,
+              "to": 18,
+              "branch": "false"
+            },
+            {
+              "from": 18,
+              "to": 19,
+              "branch": "out"
+            },
+            {
+              "from": 12,
+              "to": 20,
+              "branch": "false"
+            },
+            {
+              "from": 20,
+              "to": 21,
+              "branch": "out"
+            },
+            {
+              "from": 21,
+              "to": 22,
+              "branch": "out"
+            },
+            {
+              "from": 22,
+              "to": 23,
+              "branch": "out"
+            },
+            {
+              "from": 23,
+              "to": 11,
+              "branch": "out"
+            },
+            {
+              "from": 20,
+              "to": 24,
+              "branch": "false"
+            },
+            {
+              "from": 24,
+              "to": 25,
+              "branch": "out"
+            }
+          ]
+        }
+      },
       {
         id: "serbest",
         mode: "draw",
@@ -8541,8 +13252,8 @@
             const rawX = origX + dx;
             const rawY = origY + dy;
             // 10px ızgaraya yumuşak hizalama + tuval sınırları içinde tutma
-            n.x = Math.min(1275, Math.max(10, Math.round(rawX / 10) * 10));
-            n.y = Math.min(735, Math.max(10, Math.round(rawY / 10) * 10));
+            n.x = Math.min(2420, Math.max(10, Math.round(rawX / 10) * 10));
+            n.y = Math.min(1410, Math.max(10, Math.round(rawY / 10) * 10));
             el.style.left = n.x + "px";
             el.style.top = n.y + "px";
             renderEdges();
@@ -8933,7 +13644,7 @@
       const rect = canvas.getBoundingClientRect();
       const rx = Math.round((e.clientX - rect.left - 81) / 10) * 10;
       const ry = Math.round((e.clientY - rect.top - 36) / 10) * 10;
-      const n = defaultNode(type, Math.min(1275, Math.max(10, rx)), Math.min(735, Math.max(10, ry)));
+      const n = defaultNode(type, Math.min(2420, Math.max(10, rx)), Math.min(1410, Math.max(10, ry)));
       nodes.push(n);
       selectedNodeId = n.id;
       renderAll();

@@ -186,6 +186,8 @@
       z-index: 5;
     }
     .node:active { cursor: grabbing; }
+    .node.dragging { z-index: 25; cursor: grabbing; opacity: 0.96; }
+    .node.dragging .node-shape { filter: drop-shadow(0 8px 18px rgba(56, 189, 248, 0.55)); }
     .node.selected .node-shape { filter: drop-shadow(0 0 9px rgba(59, 130, 246, 0.85)); }
     .node.needs-fill .node-shape { filter: drop-shadow(0 0 7px rgba(245, 158, 11, 0.75)); }
     .node-badge {
@@ -8510,23 +8512,43 @@
         `;
 
         el.addEventListener("mousedown", e => {
-          if (e.target.classList.contains("port")) return;
+          if (e.button !== 0 || e.target.classList.contains("port")) return;
+          e.preventDefault();
           if (connectingFrom && connectingFrom.nodeId !== n.id && n.type !== "create") {
             addEdge(connectingFrom.nodeId, n.id, connectingFrom.branch);
             connectingFrom = null;
             renderAll();
             return;
           }
-          selectNode(n.id);
-          const startX = e.clientX, startY = e.clientY, origX = n.x, origY = n.y;
+          // DOM'u yok etmeden seçimi güncelle (sürüklerken kayma/donma bug'ını bitirir!)
+          if (selectedNodeId !== n.id) {
+            selectedNodeId = n.id;
+            canvas.querySelectorAll(".node.selected").forEach(x => x.classList.remove("selected"));
+            el.classList.add("selected");
+            renderInspector();
+          }
+          const startX = e.clientX, startY = e.clientY;
+          const startScrollL = canvasWrap.scrollLeft, startScrollT = canvasWrap.scrollTop;
+          const origX = n.x, origY = n.y;
+          let moved = false;
+          el.classList.add("dragging");
+
           function onMove(ev) {
-            n.x = Math.max(10, origX + (ev.clientX - startX));
-            n.y = Math.max(10, origY + (ev.clientY - startY));
+            const dx = (ev.clientX - startX) + (canvasWrap.scrollLeft - startScrollL);
+            const dy = (ev.clientY - startY) + (canvasWrap.scrollTop - startScrollT);
+            if (!moved && Math.abs(dx) < 3 && Math.abs(dy) < 3) return;
+            moved = true;
+            const rawX = origX + dx;
+            const rawY = origY + dy;
+            // 10px ızgaraya yumuşak hizalama + tuval sınırları içinde tutma
+            n.x = Math.min(1275, Math.max(10, Math.round(rawX / 10) * 10));
+            n.y = Math.min(735, Math.max(10, Math.round(rawY / 10) * 10));
             el.style.left = n.x + "px";
             el.style.top = n.y + "px";
             renderEdges();
           }
           function onUp() {
+            el.classList.remove("dragging");
             window.removeEventListener("mousemove", onMove);
             window.removeEventListener("mouseup", onUp);
           }
@@ -8561,6 +8583,7 @@
     }
 
     function renderEdges() {
+      if (typeof previewLine !== "undefined" && previewLine) { previewLine.remove(); previewLine = null; }
       edgesSvg.querySelectorAll("g.edge-group").forEach(g => g.remove());
       edges.forEach((edge, idx) => {
         const a = nodes.find(n => n.id === edge.from);
@@ -8902,16 +8925,46 @@
     });
 
     const canvasWrap = document.getElementById("canvasWrap");
-    canvasWrap.addEventListener("dragover", e => e.preventDefault());
+    canvasWrap.addEventListener("dragover", e => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; });
     canvasWrap.addEventListener("drop", e => {
       e.preventDefault();
       const type = e.dataTransfer.getData("text/plain");
       if (!type) return;
       const rect = canvas.getBoundingClientRect();
-      const n = defaultNode(type, Math.max(10, e.clientX - rect.left - 81), Math.max(10, e.clientY - rect.top - 36));
+      const rx = Math.round((e.clientX - rect.left - 81) / 10) * 10;
+      const ry = Math.round((e.clientY - rect.top - 36) / 10) * 10;
+      const n = defaultNode(type, Math.min(1275, Math.max(10, rx)), Math.min(735, Math.max(10, ry)));
       nodes.push(n);
       selectedNodeId = n.id;
       renderAll();
+    });
+
+    // Porttan ok çekerken canlı kılavuz çizgisi (rubber-band)
+    let previewLine = null;
+    canvas.addEventListener("mousemove", e => {
+      if (!connectingFrom) {
+        if (previewLine) { previewLine.remove(); previewLine = null; }
+        return;
+      }
+      const a = nodes.find(x => x.id === connectingFrom.nodeId);
+      if (!a) return;
+      const aH = a.type === "decide" ? 78 : 72;
+      const x1 = connectingFrom.branch === "false" ? a.x + 81 : a.x + 162;
+      const y1 = connectingFrom.branch === "false" ? a.y + aH : a.y + aH / 2;
+      const rect = canvas.getBoundingClientRect();
+      const x2 = e.clientX - rect.left;
+      const y2 = e.clientY - rect.top;
+      if (!previewLine) {
+        previewLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        previewLine.setAttribute("stroke", connectingFrom.branch === "false" ? "#f59e0b" : "#38bdf8");
+        previewLine.setAttribute("stroke-width", "2.2");
+        previewLine.setAttribute("stroke-dasharray", "6 4");
+        edgesSvg.appendChild(previewLine);
+      }
+      previewLine.setAttribute("x1", x1);
+      previewLine.setAttribute("y1", y1);
+      previewLine.setAttribute("x2", x2);
+      previewLine.setAttribute("y2", y2);
     });
 
     canvas.addEventListener("mousedown", e => {

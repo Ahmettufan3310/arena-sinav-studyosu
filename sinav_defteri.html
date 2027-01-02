@@ -40,6 +40,9 @@
         <a href="#s7" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">7. Banka &amp; Ehliyet</a>
         <a href="#s8" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">8. Simulink (30p)</a>
         <a href="#s9" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">9. Yeni Ekstralar</a>
+        <a href="#s10" class="px-2 py-1 rounded border border-[var(--border)] hover:border-[var(--primary)]">10. Altın Tuzaklar</a>
+        <a href="#s11" class="px-2 py-1 rounded border border-[var(--error)] text-rose-300 hover:bg-rose-500/10 font-bold">11. Benim 12 Hatam</a>
+        <a href="#s12" class="px-2 py-1 rounded border border-[var(--success)] text-emerald-300 hover:bg-emerald-500/10 font-bold">12. Örnekler &amp; Kontrol</a>
         <button onclick="window.print()" class="ml-1 px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">Yazdır / PDF</button>
       </div>
     </div>
@@ -51,7 +54,7 @@
     <section class="rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-2">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-xl font-extrabold">BMÜ-411 Simülasyon ve Modelleme — Defter Notları</h1>
-        <span class="text-xs px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] font-mono">8 Sayfa • Sınavda Tam Puan Rehberi</span>
+        <span class="text-xs px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--muted-foreground)] font-mono">12 Sayfa • Kişisel Hata Rehberi Dahil</span>
       </div>
       <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
         Bu defter, Pazartesi saat 15:00 sınavı için baştan sona <strong>deftere geçirilecek netlikte</strong> hazırlanmıştır. Her sayfada önce <strong>çizeceğin şekil</strong>, hemen yanında <strong>sınavda yazacağın kısa bilgi</strong> yer alır. Son 3 sayfa, gerçek çıkmış sınav sorularının tam çözümleridir.
@@ -802,6 +805,242 @@
             <li><strong><code>Warm-up Period</code>:</strong> Başta boş dükkan istatistiği bozmasın diye ilk X dk'yı rapordan atar.</li>
             <li><strong><code>Failure</code>:</strong> Makine arızası (<code>Count</code> = her 50 parçada / <code>Time</code> = her 2 saatte 10 dk duruş).</li>
           </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SAYFA 10: ALTIN SINAV TUZAKLARI & ZOR KALIPLAR          -->
+    <!-- ======================================================= -->
+    <section id="s10" class="page-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-base font-extrabold">Sayfa 10 — Altın Sınav Tuzakları &amp; İleri Zor Kalıplar (Son Tekrar!)</h2>
+        <span class="text-xs font-mono text-[var(--warning)] font-bold">Sınavda Puan Kurtaran Notlar</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-lg border border-[var(--error)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--error)]">1. Assign'da "=" Ne Yapar? (Neden <code>Toplam +</code>?)</strong>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Arena'da <code>New Value</code> = <strong>"Eskiyi SİL, yerine sağdakini yaz!"</strong><br/>
+            ❌ <code>ToplamSure = TNOW - Gelis</code> → 2. gemi gelince 1.'yi SİLER!<br/>
+            ✅ <code>ToplamSure = ToplamSure + (TNOW - Gelis)</code> → Kumbara gibi üstüne ekler! (Aynı <code>Kasa = Kasa + 500</code> gibi.)
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-1)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-1)]">2. "Şu İşlem Hariç Ortalama" (Koşu + Su Kuralı)</strong>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Eğer <code>Assign 2, 3, 4</code> kutuları o son işlemden (<em>Arşivleme, Kılavuz Kaptan Dönüşü</em>) <strong>ÖNCE</strong> duruyorsa, kronometre o işleme girmeden durdurulmuştur!<br/>
+            ✅ O süre henüz yaşanmadığı için <strong>çıkarma (<code>-4</code>) YAPMA!</strong> Sadece <code>TNOW - Gelis</code> yaz.
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-3)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-3)]">3. Kuyruk (<code>NQ</code>) &amp; İsim Eşleşme Kuralı</strong>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li>Sadece <strong><code>Process</code></strong> kutularının kuyruğu olur; <code>Assign</code>'ın kuyruğu YOKTUR!</li>
+            <li><code>NQ(KutuAdi.Queue)</code> içindeki ad, modeldeki gerçek Process adıyla <strong>birebir aynı</strong> olmalı.</li>
+            <li>İki kutu varsa topla: <code>NQ(Iade.Queue) + NQ(Odunc.Queue) &lt; 6</code>.</li>
+            <li>Arena <code>Run</code> deyince tüm kuyrukları baştan <code>0</code> hazırlar (soldaki Decide sağdaki Process'i görür!).</li>
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-2)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-2)]">4. <code>DISC</code> vs Direkt <code>Decide (%)</code></strong>
+          <ul class="list-disc pl-4 space-y-0.5 text-[var(--muted-foreground)]">
+            <li>Soruda <em>"Tip 1, Tip 2, Tip 3 atanır/işaretlenir"</em> diyorsa veya ileride tekrar tip soracaksan → <strong><code>Assign (Attribute: Tip = DISC(...))</code></strong> + <strong><code>Decide (Tip == 3)</code></strong>.</li>
+            <li><code>Assign</code>'da hangi isim ve sayıyı verdiysen (ör. <code>Tip</code> ve <code>3</code>), <code>Decide</code>'da birebir onu sor!</li>
+            <li>Sadece tek seferlik <em>"%20 A'ya, %80 B'ye"</em> diyorsa → direkt <strong><code>Decide (by Chance: 20)</code></strong> yeter.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-4)] bg-[var(--background)] p-3 space-y-1 sm:col-span-2">
+          <strong class="text-[var(--chart-4)]">5. Decide (by Condition) Nereden Ne Okur? — Tüm İhtimaller!</strong>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[var(--muted-foreground)] mt-1">
+            <div>• <strong>Kuyruk soruyorsa (<code>NQ(Ad.Queue)</code>):</strong> <strong>SADECE <code>Process</code></strong> kutusundan okur! (Assign'ın kuyruğu YOK!)</div>
+            <div>• <strong>Etiket soruyorsa (<code>Tip == 1</code>, <code>Deneme &lt; 2</code>):</strong> <strong><code>Assign (Attribute)</code></strong> bilekliğinden okur!</div>
+            <div>• <strong>Ortak sayaç/kota soruyorsa (<code>Kabul &lt; 40</code>):</strong> <strong><code>Assign (Variable)</code></strong> duvar tabelasından okur!</div>
+            <div>• <strong>Saat / süre soruyorsa (<code>TNOW &lt;= 240</code>, <code>TNOW - Gelis &gt; 15</code>):</strong> Sistem saatinden (<code>TNOW</code>) + bileklikten okur!</div>
+            <div class="sm:col-span-2">• <strong>Gerçek Arena İsim Kuralı:</strong> Aynı şemada iki kutunun adı birebir aynı olamaz (<code>Islem</code> / <code>Islem</code> ❌ → <code>VIP_Masa</code> / <code>Normal_Masa</code> ✅). Ayrı iki masa varsa Resource adlarını da ayrı yaz (<code>VIPGorevli</code> / <code>NormalGorevli</code>), yoksa aynı tek kişi sanır!</div>
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[var(--warning)] bg-[var(--background)] p-3 space-y-1 sm:col-span-2">
+          <strong class="text-[var(--warning)]">6. Kilitlenme (Deadlock) Tuzağı: Aynı Kişi Olsa Bile Neden <code>Seize Delay Release</code>?</strong>
+          <p class="text-[var(--muted-foreground)] leading-relaxed">
+            Soruda <em>"bırakmaz / iş bitene kadar tutar"</em> demiyorsa — ister <strong>aynı kişi</strong> (aynı Resource adı), ister <strong>farklı kişi</strong> (farklı Resource adı) olsun — her kutu <strong><code>Seize Delay Release</code></strong> olur!<br/>
+            ❌ Arada <code>%80</code> gibi başka çıkışa kaçış varken 1. kutuya <code>Seize Delay</code>, 2. kutuya <code>Delay Release</code> dersen; %80 çıkan kişi 2. kutuya <strong>hiç uğramadığı için çalışanı ASLA bırakmaz</strong> ve sistem 1. kişide donup kilitlenir! <code>Seize Delay → Delay Release</code> sadece arada kaçış yoksa kullanılır.
+          </p>
+        </div>
+
+        <div class="rounded-lg border border-[var(--success)] bg-[var(--background)] p-3 space-y-1 sm:col-span-2">
+          <strong class="text-[var(--success)]">7. Sınavda Fark Yaratan 6 İleri Kalıp (Hepsi Temel 6 Modülle!)</strong>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[var(--muted-foreground)] mt-1">
+            <div>• <strong>En Fazla N Kez Tamir:</strong> <code>Assign (Attribute: Deneme = Deneme + 1)</code> → <code>Decide (by Condition: Deneme &lt; 2)</code></div>
+            <div>• <strong>Gecikme Cezası (SLA):</strong> <code>Decide (by Condition: TNOW - Gelis &gt; 15)</code> → True: <code>Ceza = Ceza + 100</code></div>
+            <div>• <strong>Günlük Kota &amp; Mesai:</strong> <code>Decide (Kabul &lt; 40)</code> ve <code>Decide (TNOW &lt;= 480)</code> → <code>Assign (Variable: Kabul + 1)</code></div>
+            <div>• <strong>Çift Giriş (2 Create):</strong> İki ayrı <code>Create</code> (Ambulans + Yürüyen) → <code>Tip=1 / Tip=2</code> → ortak <code>Process</code>!</div>
+            <div>• <strong>Çapraz Kaynak Tutma:</strong> <code>Oda</code> (<code>Seize Delay</code>) kilitliyken ayrı <code>Anestezist</code> (<code>Seize Delay Release</code>) girip çıkar → sonda <code>Oda</code> (<code>Delay Release</code>).</div>
+            <div>• <strong>3'lü Kuyruk Seçimi:</strong> <code>Decide 1: NQ(K1.Queue)&lt;=NQ(K2.Queue) &amp;&amp; NQ(K1.Queue)&lt;=NQ(K3.Queue)</code> → False'ta <code>K2 &lt;= K3</code>.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SAYFA 11: BENİM HATA YAPTIĞIM 12 KRİTİK TUZAK           -->
+    <!-- ======================================================= -->
+    <section id="s11" class="page-card rounded-xl bg-[var(--card)] border-2 border-[var(--error)] p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-base font-extrabold text-[var(--error)]">Sayfa 11 — Benim Pratikte Yaptığım 12 Kritik Hata &amp; Doğruları!</h2>
+        <span class="text-xs font-mono font-bold text-[var(--error)]">SINAV ÖNCESİ MUTLAKA OKU!</span>
+      </div>
+
+      <div class="overflow-x-auto text-xs">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-left text-[var(--muted-foreground)]">
+              <th class="py-2 pr-2">#</th>
+              <th class="py-2 pr-3">Yaptığım Hata (❌ YAPMA!)</th>
+              <th class="py-2 pr-3">Doğrusu (✅ BUNU YAZ!)</th>
+              <th class="py-2">Neden?</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2 pr-2 font-bold">1</td>
+              <td class="py-2 pr-3 text-rose-300"><code>toplamzaman = (TNOW - GelisZamani)</code></td>
+              <td class="py-2 pr-3 text-emerald-300"><code>toplamzaman = toplamzaman + (TNOW - GelisZamani)</code></td>
+              <td class="py-2 text-[var(--muted-foreground)]"><code>=</code> eskiyi siler! Başına <code>toplamzaman +</code> koymazsan 1. kişi silinir.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">2</td>
+              <td class="py-2 pr-3 text-rose-300">Zarar/Hurda kasasını <code>Attribute</code> bırakmak (<code>kasa-150</code>)</td>
+              <td class="py-2 pr-3 text-emerald-300">Tüm kasa/ciro/sayaç kutuları <strong><code>Variable</code></strong>!</td>
+              <td class="py-2 text-[var(--muted-foreground)]"><code>Attribute</code> kişiye özeldir; ortak kasadan 0 TL düşer!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">3</td>
+              <td class="py-2 pr-3 text-rose-300"><code>Deneme = Deneme + 1</code> kutusunu <code>Variable</code> yapmak</td>
+              <td class="py-2 pr-3 text-emerald-300"><strong><code>Attribute</code></strong>: <code>Tur = Tur + 1</code></td>
+              <td class="py-2 text-[var(--muted-foreground)]">Her parçanın kendi tamir hakkı vardır! <code>Variable</code> yaparsan 2. parça hemen hurdaya gider.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">4</td>
+              <td class="py-2 pr-3 text-rose-300"><code>oran = toplam / red</code> (ters bölmek!)</td>
+              <td class="py-2 pr-3 text-emerald-300"><code>oran = red / toplam</code></td>
+              <td class="py-2 text-[var(--muted-foreground)]">100 kişide 15 ret = <code>15/100 = 0.15</code> (%15). <code>100/15</code> = %666 olur!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">5</td>
+              <td class="py-2 pr-3 text-rose-300"><code>Tur &lt;= 2</code> veya <code>kota &lt;= 80</code> yazmak</td>
+              <td class="py-2 pr-3 text-emerald-300"><strong><code>Tur &lt; 2</code></strong> ve <strong><code>kota &lt; 80</code></strong></td>
+              <td class="py-2 text-[var(--muted-foreground)]"><code>&lt;= 2</code> 3 kez tamir eder; <code>&lt;= 80</code> 81 kişi alır!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">6</td>
+              <td class="py-2 pr-3 text-rose-300">Geri dönüş okunu <code>Assign</code>'a bağlamak</td>
+              <td class="py-2 pr-3 text-emerald-300">Dönüş oku <strong><code>Process</code></strong>'in sol girişine gider!</td>
+              <td class="py-2 text-[var(--muted-foreground)]"><code>Assign</code>'a bağlarsan parça tekrar işlenmeden atlar!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">7</td>
+              <td class="py-2 pr-3 text-rose-300"><code>GelisZamani = TNOW</code>'u döngünün/işlemin içine koymak</td>
+              <td class="py-2 pr-3 text-emerald-300">Kabulden hemen sonra, <strong>ilk işlemden ve döngüden ÖNCE!</strong></td>
+              <td class="py-2 text-[var(--muted-foreground)]">Döngünün içine koyarsan 2. turda ilk geliş saatini siler!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">8</td>
+              <td class="py-2 pr-3 text-rose-300">Çift kapıda <code>randevuGelis</code> &amp; <code>acilGelis</code> iki ayrı isim</td>
+              <td class="py-2 pr-3 text-emerald-300">İki ayrı <code>Assign</code> olsa da içindeki <code>Attribute</code> adı <strong>AYNI: <code>GelisZamani</code></strong>!</td>
+              <td class="py-2 text-[var(--muted-foreground)]">Olmayan Attribute <code>0</code> olur → <code>105 - 0 = 105 &gt; 25</code> herkes gecikmiş sayılır! Kimlik kartı gibi aynı ad karışmaz.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">9</td>
+              <td class="py-2 pr-3 text-rose-300"><code>Record (Time Interval)</code> içine <code>TNOW</code> yazmak / <code>Between</code> ile kalış ölçmek</td>
+              <td class="py-2 pr-3 text-emerald-300"><code>Time Interval</code> → <code>Attribute: GelisZamani</code>, <code>Tally Name: DosyaSuresi</code></td>
+              <td class="py-2 text-[var(--muted-foreground)]">Arena <code>TNOW</code>'u kendi çıkarır. <code>Tally Name</code> önceden tanımlanmaz, sadece rapor başlığıdır! <code>Time Between</code> sadece 2 çıkış aralığıdır.</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">10</td>
+              <td class="py-2 pr-3 text-rose-300">Arada %80 çıkış varken <code>Seize Delay → Delay Release</code></td>
+              <td class="py-2 pr-3 text-emerald-300">Kaçış varsa (aynı kişi olsa bile!) <strong><code>Seize Delay Release</code></strong>!</td>
+              <td class="py-2 text-[var(--muted-foreground)]">%80 çıkan kişi 2. kutuya uğramadığı için çalışanı ASLA bırakmaz → sistem kilitlenir!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">11</td>
+              <td class="py-2 pr-3 text-rose-300">Tüm masalarda varsayılan <code>Calisan</code> / <code>UNIF(2,5)</code> / aynı kutu adı (<code>Islem</code>)</td>
+              <td class="py-2 pr-3 text-emerald-300">Ayrı Resource (<code>BasMuhendis</code>, <code>Memur</code>), ayrı kutu adları, süreleri kontrol et!</td>
+              <td class="py-2 text-[var(--muted-foreground)]">Aynı Resource → aynı tek kişi sanır; aynı kutu adı → gerçek Arena hata verir!</td>
+            </tr>
+            <tr>
+              <td class="py-2 pr-2 font-bold">12</td>
+              <td class="py-2 pr-3 text-rose-300">"Poisson saatte 12 kişi" sorusunda <code>Create: POIS(12)</code></td>
+              <td class="py-2 pr-3 text-emerald-300"><strong><code>Create: EXPO(60 / 12) = EXPO(5) Minutes</code></strong>!</td>
+              <td class="py-2 text-[var(--muted-foreground)]"><code>Create</code> iki geliş arası SÜRE ister! <code>POIS(4)</code> sadece ADET üretirken (<code>Adet=POIS(4)</code>) kullanılır.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SAYFA 12: HATALARI PEKİŞTİREN 3 ÖRNEK + SON KONTROL     -->
+    <!-- ======================================================= -->
+    <section id="s12" class="page-card rounded-xl bg-[var(--card)] border border-[var(--border)] p-5 space-y-4">
+      <div class="flex items-center justify-between border-b border-[var(--card-border)] pb-2">
+        <h2 class="text-base font-extrabold text-[var(--success)]">Sayfa 12 — Hataları Unutturmayan 3 Tam Çözümlü Örnek &amp; Son 60 Sn Kontrolü</h2>
+        <span class="text-xs font-mono text-[var(--success)] font-bold">Sınav Kağıdı Teslim Kontrolü</span>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3 text-xs">
+        <div class="rounded-lg border border-[var(--chart-1)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-1)]">Örnek A (Poisson + 4 Assign Ortalama — Dönüş Hariç):</strong>
+          <div class="text-[var(--muted-foreground)]"><em>Soru:</em> Merkeze Poisson dağılımıyla saatte ortalama 3 arıza çağrısı gelir. Tek ekip olay yerine <code>UNIF(5,10)</code> dk'da gider (ekip bırakmaz), <code>Constant(20)</code> dk tamir eder, <code>NORM(10,2)</code> dk'da merkeze dönüp bırakır. Dönüş hariç ortalama süreyi hesapla.</div>
+          <div class="font-mono text-[11px] text-emerald-300 leading-relaxed pt-1">
+            1) Create (Cagri): <strong>EXPO(20) dk</strong> <em>(60 / 3 = 20 dk! POIS yazma!)</em><br/>
+            2) Assign 1: <strong>Attribute</strong> | Name: <code>GelisZamani</code> | New Value: <code>TNOW</code><br/>
+            3) Process (Gidis): <strong>Seize Delay</strong> | Resource: <code>Ekip</code> | <code>UNIF(5, 10)</code> dk<br/>
+            4) Process (Tamir): <strong>Delay</strong> <em>(Resource BOŞ!)</em> | <code>Constant(20)</code> dk<br/>
+            5) Assign 2: <strong>Variable</strong> | Name: <code>CagriSayisi</code> | New Value: <code>CagriSayisi + 1</code><br/>
+            6) Assign 3: <strong>Variable</strong> | Name: <code>ToplamSure</code> | New Value: <strong><code>ToplamSure + (TNOW - GelisZamani)</code></strong> <em>(Dönüşten önce olduğu için çıkarma yok!)</em><br/>
+            7) Assign 4: <strong>Variable</strong> | Name: <strong><code>OrtSure</code></strong> | New Value: <code>ToplamSure / CagriSayisi</code><br/>
+            8) Process (Donus): <strong>Delay Release</strong> | Resource: <code>Ekip</code> | <code>NORM(10, 2)</code> dk → Dispose (Cikis)
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-2)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-2)]">Örnek B (Çift Kapı + Ortak GelisZamani + Kota + SLA + Record):</strong>
+          <div class="text-[var(--muted-foreground)]"><em>Soru:</em> Polikliniğe Randevulu (<code>EXPO(6)</code> dk, günlük en fazla 50 kişi) ve Acil (<code>EXPO(20)</code> dk, kotasız) hastalar gelir. Ortak Doktor (<code>TRIA(5,8,14)</code> dk) bakar. 20 dk'yı aşanlar <code>Geciken+1</code> sayılır, herkesin kalış süresi <code>Record</code> ile ölçülür.</div>
+          <div class="font-mono text-[11px] text-emerald-300 leading-relaxed pt-1">
+            • Üst yol: Create (Randevulu, EXPO 6) → Decide (<code>If: Variable</code>, <strong><code>Kabul &lt; 50</code></strong>; False→KotaDoldu) → Assign (Variable: <code>Kabul=Kabul+1</code>) → Assign 1 (<strong>Attribute: <code>GelisZamani=TNOW</code></strong>)<br/>
+            • Alt yol: Create (Acil, EXPO 20) → Assign 2 (<strong>Attribute: <code>GelisZamani=TNOW</code></strong> — <em>AYNI İSİM!</em>)<br/>
+            • Birleşme: Process (Muayene: Seize Delay Release, Resource=<code>Doktor</code>, TRIA(5,8,14)) → Decide (<code>If: Expression</code>, <strong><code>TNOW - GelisZamani &gt; 20</code></strong>; True→Variable <code>Geciken=Geciken+1</code>) → Record (<strong>Time Interval</strong>, Attribute: <code>GelisZamani</code>, Tally: <code>KalisSuresi</code>) → Dispose (Taburcu)
+          </div>
+        </div>
+
+        <div class="rounded-lg border border-[var(--chart-3)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--chart-3)]">Örnek C (Sınırlı 2 Tamir + Net Kâr + Kuyruk Terk):</strong>
+          <div class="text-[var(--muted-foreground)]"><em>Soru:</em> Kuyrukta 6'dan az ürün varsa (<code>EXPO(5)</code>) <code>Test</code> (<code>UNIF(2,4)</code>) girer. %80 sağlam (+400 TL → Satış); %20 bozuk (-100 TL maliyet → <code>Tamir</code> <code>TRIA(4,6,10)</code> → en fazla 2 kez tamir, sonra -200 TL Hurda).</div>
+          <div class="font-mono text-[11px] text-emerald-300 leading-relaxed pt-1">
+            • Create (EXPO 5) → Decide (<code>If: Expression</code>, <code>NQ(Test.Queue) &lt; 6</code>; False→Terk) → Process Test (<code>Seize Delay Release</code>, Resource=<code>Testci</code>, UNIF(2,4)) → Decide (%80 True→<strong>Variable</strong> <code>Kar=Kar+400</code>→Satis)<br/>
+            • False (%20): Assign (<strong>Attribute</strong>: <code>Tur=Tur+1</code>) → Decide (<code>If: Attribute</code>, <strong><code>Tur &lt; 2</code></strong>? True→<strong>Variable</strong> <code>Kar=Kar-100</code>→Process Tamir [<code>Seize Delay Release</code>, Resource=<code>Tamirci</code>]→ok <strong>Test'in sol girişine</strong>! | False→<strong>Variable</strong> <code>Kar=Kar-200</code>→Hurda)
+          </div>
+        </div>
+
+        <div class="rounded-lg border-2 border-[var(--warning)] bg-[var(--background)] p-3 space-y-1">
+          <strong class="text-[var(--warning)]">⏱ Sınav Kağıdını Teslim Etmeden Önce 60 Saniyelik Son Kontrol Listesi:</strong>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[var(--muted-foreground)] mt-1">
+            <div>☐ Tüm <strong>Kasa / Ciro / Sayaç / Toplam</strong> kutuları <code>Variable</code> mı?</div>
+            <div>☐ <code>ToplamSure +</code> ve <code>Kasa +</code> başında eskisini ekledim mi?</div>
+            <div>☐ <code>GelisZamani = TNOW</code> ve <code>Tur = Tur + 1</code> kutuları <code>Attribute</code> mı?</div>
+            <div>☐ Oranlarda <strong>İstenen / Toplam</strong> (ör. <code>Red / Toplam</code>) doğru sırada mı?</div>
+            <div>☐ Kota / max tur sorularında <code>&lt;=</code> değil <strong><code>&lt;</code></strong> yazdım mı?</div>
+            <div>☐ Ayrı uzmanlara/masalara <strong>ayrı Resource adı</strong> verdim mi?</div>
+            <div>☐ Tüm kutu isimleri birbirinden <strong>farklı</strong> mı?</div>
+            <div>☐ Kağıdın altına <strong>Resource Kapasite Tablosu + Run Setup</strong> yazdım mı?</div>
+          </div>
         </div>
       </div>
     </section>

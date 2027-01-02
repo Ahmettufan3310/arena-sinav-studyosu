@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMÜ-411 Gerçek Sınav Modu (100 Puan — Kağıt Simülatörü)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card2: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    input, select, textarea {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    .paper-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .sec-badge {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #111 !important; }
+      .paper-box { background: #fff !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      input, select, textarea { background: #f8fafc !important; color: #111 !important; border: 1px solid #94a3b8 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-16">
+
+  <!-- ÜST SINAV BARI -->
+  <header class="no-print sticky top-0 z-30 border-b border-slate-700 bg-slate-900/95 backdrop-blur px-4 py-3">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="font-extrabold text-sm sm:text-base">BMÜ-411 Gerçek Sınav Modu</span>
+        <span class="sec-badge bg-rose-600 text-white">100 PUAN</span>
+        <span id="timerPill" class="sec-badge bg-slate-800 border border-amber-500/60 text-amber-300">⏱ 60:00</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <select id="examSelect" class="text-xs font-semibold">
+          <option value="A">Deneme A — Çıkmış Final Formatı (Klasik)</option>
+          <option value="B">Deneme B — Kuyruk (NQ) &amp; İşaret Tuzaklı Simulink</option>
+          <option value="C">Deneme C — Sert Final (Hata Avla + SLA + 3. Türev)</option>
+        </select>
+        <button id="startTimerBtn" class="px-3 py-1.5 rounded-md text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white">▶ Süreyi Başlat</button>
+        <button id="gradeBtn" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">✓ Sınavı Bitir &amp; Puanla</button>
+        <button id="resetBtn" class="px-3 py-1.5 rounded-md text-xs font-semibold border border-rose-500 text-rose-400 hover:bg-rose-500/10">Sıfırla</button>
+        <a href="index.html" class="px-3 py-1.5 rounded-md text-xs font-semibold border border-slate-600 hover:border-sky-400 text-sky-300">← Stüdyoya Dön</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-6">
+
+    <!-- SINAV KURAL BANDI -->
+    <div class="paper-box p-4 text-xs leading-relaxed text-slate-300 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <strong class="text-white">Kağıt Sınavı Kuralları:</strong> İpucu ve cevap anahtarı <strong>sen "Sınavı Bitir &amp; Puanla" diyene kadar kilitlidir.</strong>
+        Gerçek sınavda kağıda yazacağın her şeyi (<code>Properties</code>, <code>Resource Kapasite</code>, <code>Run → Setup</code> ve <code>Simulink</code>) eksiksiz doldur. Sert hoca puanlayacak!
+      </div>
+      <button onclick="window.print()" class="no-print px-3 py-1.5 rounded-md bg-slate-800 border border-slate-600 hover:border-slate-400 text-xs font-semibold">🖨 Kağıdı Yazdır</button>
+    </div>
+
+    <!-- SONUÇ KARNESİ (Puanlanınca Açılır) -->
+    <section id="resultCard" class="hidden paper-box p-5 border-2 border-sky-500 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
+        <div>
+          <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Sert Hoca Sınav Sonuç Karnesi</div>
+          <div id="finalGradeLine" class="text-2xl font-extrabold mt-0.5">0 / 100 — FF</div>
+        </div>
+        <div class="flex gap-2 text-xs font-mono">
+          <span id="p1Badge" class="px-2.5 py-1 rounded bg-slate-800 border border-slate-600">Bölüm 1: 0/30</span>
+          <span id="p2Badge" class="px-2.5 py-1 rounded bg-slate-800 border border-slate-600">Bölüm 2: 0/40</span>
+          <span id="p3Badge" class="px-2.5 py-1 rounded bg-slate-800 border border-slate-600">Bölüm 3: 0/30</span>
+        </div>
+      </div>
+      <div id="feedbackBody" class="space-y-2 text-xs leading-relaxed"></div>
+      <div id="answerKeyBox" class="rounded-lg bg-slate-950 border border-slate-700 p-4 text-xs font-mono whitespace-pre-wrap text-slate-200"></div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- BÖLÜM 1 (30 PUAN): ARENA BOŞLUK DOLDURMA / HATA AVLA  -->
+    <!-- ===================================================== -->
+    <section class="paper-box p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+        <h2 id="s1Title" class="text-base font-extrabold text-sky-300">Bölüm 1 — Arena Boş Kutuları Doldurma</h2>
+        <span class="sec-badge bg-sky-500/20 text-sky-300 border border-sky-500/40">30 PUAN</span>
+      </div>
+      <p id="s1Desc" class="text-xs leading-relaxed text-slate-200"></p>
+      <div id="s1Diagram" class="rounded-lg bg-slate-950 border border-slate-800 p-3 overflow-x-auto"></div>
+      <div id="s1Inputs" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- BÖLÜM 2 (40 PUAN): ARENA SIFIRDAN KAĞIDA TASARIM      -->
+    <!-- ===================================================== -->
+    <section class="paper-box p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+        <h2 id="s2Title" class="text-base font-extrabold text-amber-300">Bölüm 2 — Arena Sıfırdan Tasarım &amp; Kağıt Tabloları</h2>
+        <span class="sec-badge bg-amber-500/20 text-amber-300 border border-amber-500/40">40 PUAN</span>
+      </div>
+      <p id="s2Desc" class="text-xs leading-relaxed text-slate-200"></p>
+
+      <!-- Modül Listesi (Kağıda Çizdiğin Kutular + Properties) -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-bold text-slate-300">1) Kağıda Çizdiğin Modüller (Sırayla Ekle ve İçini Doldur):</div>
+          <div class="no-print flex flex-wrap gap-1.5">
+            <button type="button" data-add="Create" class="addModBtn px-2.5 py-1 rounded text-xs font-bold bg-sky-600/20 border border-sky-500 text-sky-300">+ Create</button>
+            <button type="button" data-add="Assign" class="addModBtn px-2.5 py-1 rounded text-xs font-bold bg-violet-600/20 border border-violet-500 text-violet-300">+ Assign</button>
+            <button type="button" data-add="Process" class="addModBtn px-2.5 py-1 rounded text-xs font-bold bg-amber-600/20 border border-amber-500 text-amber-300">+ Process</button>
+            <button type="button" data-add="Decide" class="addModBtn px-2.5 py-1 rounded text-xs font-bold bg-pink-600/20 border border-pink-500 text-pink-300">+ Decide</button>
+            <button type="button" data-add="Record" class="addModBtn px-2.5 py-1 rounded text-xs font-bold bg-teal-600/20 border border-teal-500 text-teal-300">+ Record</button>
+            <button type="button" data-add="Dispose" class="addModBtn px-2.5 py-1 rounded text-xs font-bold bg-emerald-600/20 border border-emerald-500 text-emerald-300">+ Dispose</button>
+          </div>
+        </div>
+        <div id="s2Modules" class="space-y-2"></div>
+        <div id="s2Empty" class="rounded-lg border border-dashed border-slate-700 p-4 text-center text-xs text-slate-400">
+          Yukarıdaki butonlarla kağıda çizeceğin kutuları tek tek ekle ve her kutunun <strong>Ad, Action/Type, Resource, Değer/Koşul</strong> ve <strong>Kime Bağlandığı (Sonraki)</strong> alanlarını yaz!
+        </div>
+      </div>
+
+      <!-- Resource Kapasite & Run Setup (Kağıdın Altına Yazılan 2 Zorunlu Tablo!) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-700">
+        <div class="rounded-lg bg-slate-950 border border-amber-500/40 p-3 space-y-2">
+          <div class="text-xs font-bold text-amber-300">2) Resource Veri Modülü (Kapasite Tablosu — ZORUNLU!)</div>
+          <p class="text-[11px] text-slate-400">Çalışan / makine sayılarını buraya yaz (ör. <code>Veznedar:2, Katip:3, Noter:1</code>):</p>
+          <input id="s2ResCap" type="text" class="w-full" placeholder="ör. Katip:3, Noter:1, Veznedar:1" />
+        </div>
+        <div class="rounded-lg bg-slate-950 border border-sky-500/40 p-3 space-y-2">
+          <div class="text-xs font-bold text-sky-300">3) Run → Setup Ayarları (ZORUNLU!)</div>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Replications</label>
+              <input id="s2RepCount" type="text" class="w-full" placeholder="ör. 10" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Length (Süre)</label>
+              <input id="s2RepLen" type="text" class="w-full" placeholder="ör. 8 Hours" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Base Time</label>
+              <select id="s2BaseTime" class="w-full">
+                <option value="Minutes">Minutes</option>
+                <option value="Hours">Hours</option>
+                <option value="Seconds">Seconds</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================== -->
+    <!-- BÖLÜM 3 (30 PUAN): MATLAB SIMULINK DİFERANSİYEL DENKLEM -->
+    <!-- ===================================================== -->
+    <section class="paper-box p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
+        <h2 id="s3Title" class="text-base font-extrabold text-emerald-300">Bölüm 3 — MATLAB Simulink Blok Diyagramı</h2>
+        <span class="sec-badge bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">30 PUAN</span>
+      </div>
+      <div id="s3Desc" class="rounded-lg bg-slate-950 border border-slate-800 p-3 text-sm font-mono text-emerald-200"></div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="space-y-1">
+          <label class="font-bold text-slate-300">1) En yüksek türevi yalnız bırak (Denklem):</label>
+          <input id="simIso" type="text" class="w-full font-mono" placeholder="ör. x'' = (1/3)*(F - 4x' - 7x)" />
+        </div>
+        <div class="space-y-1">
+          <label class="font-bold text-slate-300">2) Giriş Bloğu (Source) &amp; Çıkış Bloğu (Sink):</label>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="simSource">
+              <option value="">-- Giriş Seç --</option>
+              <option value="Step">Step</option>
+              <option value="Sine Wave">Sine Wave</option>
+              <option value="Constant">Constant</option>
+              <option value="Ramp">Ramp</option>
+            </select>
+            <select id="simSink">
+              <option value="">-- Çıkış Seç --</option>
+              <option value="Scope">Scope</option>
+              <option value="Display">Display</option>
+              <option value="XY Graph">XY Graph</option>
+            </select>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="font-bold text-slate-300">3) Kaç adet Integrator (<code>1/s</code>) bloğu gerekir?</label>
+          <input id="simIntCount" type="number" min="1" max="4" class="w-full font-mono" placeholder="ör. 2" />
+        </div>
+        <div class="space-y-1">
+          <label class="font-bold text-slate-300">4) Ana <code>Gain</code> (en yüksek türev başındaki) değeri:</label>
+          <input id="simMainGain" type="text" class="w-full font-mono" placeholder="ör. 1/3" />
+        </div>
+        <div class="space-y-1">
+          <label class="font-bold text-slate-300">5) <code>Sum</code> bloğunun işaretleri (F, yüksekten alçağa sırayla):</label>
+          <input id="simSumSigns" type="text" class="w-full font-mono" placeholder="ör. + - -  veya  + + -" />
+        </div>
+        <div class="space-y-1">
+          <label class="font-bold text-slate-300">6) Geri besleme <code>Gain</code> katsayıları (yüksek türevden x'e virgülle):</label>
+          <input id="simFbGains" type="text" class="w-full font-mono" placeholder="ör. 4, 7  (3. türevse: 3, 5, 4)" />
+        </div>
+      </div>
+
+      <!-- Simulink Canlı Ön İzleme SVG (Puanlanınca Doğru Çizimi Gösterir!) -->
+      <div id="simPreviewWrap" class="hidden rounded-lg bg-slate-950 border border-emerald-500/40 p-3 space-y-2">
+        <div class="text-xs font-bold text-emerald-300">Doğru Simulink Blok Diyagramı (Kağıda Birebir Böyle Çiz!):</div>
+        <div id="simSvgHost" class="overflow-x-auto"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const EXAMS = {
+      A: {
+        name: "Deneme A — Çıkmış Final Formatı (Klasik)",
+        s1: {
+          title: "Bölüm 1 (30p) — Liman Gemi / Kargo Ortalama Süre (4 Assign Doldur)",
+          desc: "Boğaza ortalama 1 saatte bir gemi gelir. Kılavuz kaptan ortalama 30 dk'da gemiye ulaşır (<code>Seize Delay</code>), gemiyi sabit 5 saatte geçirir (<code>Delay</code>), ardından kaptan <code>NORM(60,15)</code> dk'da limana dönüp serbest kalır (<code>Delay Release</code>). <strong>Görev:</strong> Aşağıdaki 4 boş Assign kutusunu öyle doldurunuz ki, <strong>kaptanın dönüş süresi hariç gemilerin ortalama boğaz geçiş süresi</strong> hesaplanabilsin.",
+          diagramBoxes: [
+            { t: "Create", n: "Gemi Gelis", s: "EXPO(1) saat", c: "#38bdf8" },
+            { t: "Assign", n: "Assign 1 ?", s: "DOLDUR", c: "#a78bfa", hl: true },
+            { t: "Process", n: "Kaptan Al", s: "Seize Delay", c: "#fbbf24" },
+            { t: "Process", n: "Bogaz Gecis", s: "Delay 5h", c: "#fbbf24" },
+            { t: "Assign", n: "Assign 2 ?", s: "DOLDUR", c: "#a78bfa", hl: true },
+            { t: "Assign", n: "Assign 3 ?", s: "DOLDUR", c: "#a78bfa", hl: true },
+            { t: "Assign", n: "Assign 4 ?", s: "DOLDUR", c: "#a78bfa", hl: true },
+            { t: "Process", n: "Kaptan Donus", s: "Delay Release", c: "#fbbf24" },
+            { t: "Dispose", n: "Cikis", s: "Bitir", c: "#34d399" }
+          ],
+          fields: [
+            { id: "a1", label: "Assign 1 (Gemi Geliş Saati)", typeOpts: ["Attribute", "Variable"], ansType: "Attribute", namePh: "ör. GelisZamani", valPh: "ör. TNOW", mustTokens: ["tnow"], errTip: "Assign 1 kişiye özel saat olduğu için Attribute ve New Value = TNOW olmalı!" },
+            { id: "a2", label: "Assign 2 (Geçen Gemi Sayacı)", typeOpts: ["Attribute", "Variable"], ansType: "Variable", namePh: "ör. GemiSayisi", valPh: "ör. GemiSayisi + 1", mustTokens: ["+", "1"], errTip: "Assign 2 ortak sayaçtır: Variable ve 'GemiSayisi + 1' olmalı (sadece 1 yazarsan hep 1 kalır!)." },
+            { id: "a3", label: "Assign 3 (Birikimli Toplam Geçiş Süresi)", typeOpts: ["Attribute", "Variable"], ansType: "Variable", namePh: "ör. ToplamSure", valPh: "ör. ToplamSure + (TNOW - GelisZamani)", mustTokens: ["+", "tnow", "-"], errTip: "Assign 3: Variable ve 'ToplamSure + (TNOW - GelisZamani)' olmalı! Başına 'ToplamSure +' koymazsan eski gemiler silinir!" },
+            { id: "a4", label: "Assign 4 (Ortalama Geçiş Süresi)", typeOpts: ["Attribute", "Variable"], ansType: "Variable", namePh: "ör. OrtSure", valPh: "ör. ToplamSure / GemiSayisi", mustTokens: ["/"], errTip: "Assign 4: Variable ve 'ToplamSure / GemiSayisi' (bölme) olmalı!" }
+          ],
+          keyText: "BÖLÜM 1 CEVAP ANAHTARI:\n- Assign 1: Type=Attribute | Name=GelisZamani | New Value=TNOW\n- Assign 2: Type=Variable  | Name=GemiSayisi  | New Value=GemiSayisi + 1\n- Assign 3: Type=Variable  | Name=ToplamSure  | New Value=ToplamSure + (TNOW - GelisZamani)\n- Assign 4: Type=Variable  | Name=OrtSure     | New Value=ToplamSure / GemiSayisi"
+        },
+        s2: {
+          title: "Bölüm 2 (40p) — Noter İşlemleri Sistemi Sıfırdan Tasarla",
+          desc: "Notere ortalama <strong>6 dakikada bir</strong> vatandaş gelir ve geliş saati kaydedilir. Katip evrakı en az 4, genelde 7, en çok 12 dk'da hazırlar (<strong>3 katip</strong>). Vatandaşların <strong>%15'i</strong> eksik evrakla işlemsiz ayrılır. Evrakı tam olanlar notere imza için girer (<strong>1 noter</strong>, sabit 2 dk), ardından vezneye geçip 1 ile 3 dk arası ödeme yapar (<strong>1 veznedar</strong>), toplam kalış süresi ölçülerek ayrılır. Mesai <strong>8 saat</strong>, <strong>10 tekrar</strong>. Kağıda yazacağın tüm modülleri, Resource kapasitelerini ve Run Setup ayarlarını gir!",
+          check: {
+            minCreate: 1, minAssign: 1, minProcess: 3, minDecide: 1, minRecord: 1, minDispose: 2,
+            dists: ["expo", "tria", "constant", "unif"],
+            needRes: ["katip", "noter", "vezne"],
+            needHours: "8",
+            keyText: "BÖLÜM 2 CEVAP ANAHTARI:\n1) Create (VatandasGelis): EXPO(6) dk\n2) Assign (GelisSaati): Attribute, Gelis=TNOW\n3) Process (KatipEvrak): Seize Delay Release, Resource=Katip, TRIA(4,7,12) dk\n4) Decide (EvrakTam?): 2-way by Chance, True %85 (False -> EksikEvrak Dispose)\n5) Process (NoterImza): Seize Delay Release, Resource=Noter, Constant(2) dk\n6) Process (VezneOdeme): Seize Delay Release, Resource=Veznedar, UNIF(1,3) dk\n7) Record (KalisSure): Time Interval, Attribute=Gelis\n8) Dispose: IslemTamam & EksikEvrak (2 ayrı çıkış)\n- Resource Capacities: Katip:3, Noter:1, Veznedar:1\n- Run Setup: Replications=10, Length=8 Hours, Base Time=Minutes"
+          }
+        },
+        s3: {
+          eqHtml: "<strong>Soru (30 Puan):</strong> &nbsp; 3x'' + 4x' + 7x = F &nbsp;&nbsp; (Giriş: <strong>Step</strong> fonksiyonu, Çıkış: <strong>Scope</strong>)",
+          source: "Step", sink: "Scope", intCount: 2, mainGain: "1/3", sumSigns: "+--", fbGains: ["4", "7"],
+          isoTokens: ["1/3", "4", "7"],
+          keyText: "BÖLÜM 3 CEVAP ANAHTARI:\n- Yalnız bırakma: x'' = (1/3) * (F - 4x' - 7x)\n- Source: Step | Sink: Scope | Integrator sayısı: 2\n- Ana Gain: 1/3 | Sum işaretleri: + - - | Geri besleme Gain'leri: 4 (x' kolu) ve 7 (x kolu)"
+        }
+      },
+
+      B: {
+        name: "Deneme B — Kuyruk (NQ) & İşaret Tuzaklı Simulink",
+        s1: {
+          title: "Bölüm 1 (30p) — Pasaport & Güvenlik Merkezi (3 Decide + 1 Assign)",
+          desc: "Havalimanına yolcular gelir. 1) Pasaport kuyruğunda bekleyen <strong>10'dan azsa</strong> içeri alınır, yoksa başka terminale gider. 2) Pasaportta <strong>%12'si</strong> vize hatasından reddedilir, <strong>%88'i</strong> geçer. 3) Geçenler ayrı kuyruklu 2 güvenlik kapısından (<code>Kapi1</code>, <code>Kapi2</code>) kısa olanı seçer (eşitse <code>Kapi1</code>). 4) Geçen her yolcuda genel geçen sayacı 1 artırılır. <strong>Görev:</strong> 4 sarı kutuyu doldurunuz.",
+          diagramBoxes: [
+            { t: "Create", n: "Yolcu", s: "EXPO(2)", c: "#38bdf8" },
+            { t: "Decide", n: "Decide 1 ?", s: "DOLDUR", c: "#f472b6", hl: true },
+            { t: "Process", n: "Pasaport", s: "EXPO(6)", c: "#fbbf24" },
+            { t: "Decide", n: "Decide 2 ?", s: "DOLDUR", c: "#f472b6", hl: true },
+            { t: "Decide", n: "Decide 3 ?", s: "DOLDUR", c: "#f472b6", hl: true },
+            { t: "Process", n: "Kapi1 / Kapi2", s: "UNIF(1,3)", c: "#fbbf24" },
+            { t: "Assign", n: "Assign 1 ?", s: "DOLDUR", c: "#a78bfa", hl: true },
+            { t: "Dispose", n: "Cikis", s: "Bitir", c: "#34d399" }
+          ],
+          fields: [
+            { id: "d1", label: "Decide 1 (Pasaport kuyruğu < 10)", typeOpts: ["2-way by Condition", "2-way by Chance"], ansType: "2-way by Condition", namePh: "ör. KuyrukKontrol", valPh: "ör. NQ(Pasaport.Queue) < 10", mustTokens: ["nq", "pasaport", "<", "10"], errTip: "Decide 1: 2-way by Condition ve NQ(Pasaport.Queue) < 10 olmalı!" },
+            { id: "d2", label: "Decide 2 (%88 Onay / %12 Ret)", typeOpts: ["2-way by Chance", "2-way by Condition"], ansType: "2-way by Chance", namePh: "ör. VizeOnay", valPh: "ör. 88", mustTokens: ["88"], errTip: "Decide 2: 2-way by Chance ve Percent True = 88 olmalı (%12 reddedildi)." },
+            { id: "d3", label: "Decide 3 (Kapi1 <= Kapi2 seçimi)", typeOpts: ["2-way by Condition", "2-way by Chance"], ansType: "2-way by Condition", namePh: "ör. KapiSec", valPh: "ör. NQ(Kapi1.Queue) <= NQ(Kapi2.Queue)", mustTokens: ["nq", "kapi1", "<=", "kapi2"], errTip: "Decide 3: 2-way by Condition ve NQ(Kapi1.Queue) <= NQ(Kapi2.Queue)!" },
+            { id: "a1", label: "Assign 1 (Geçen yolcu sayacı +1)", typeOpts: ["Variable", "Attribute"], ansType: "Variable", namePh: "ör. GecenSayisi", valPh: "ör. GecenSayisi + 1", mustTokens: ["+", "1"], errTip: "Assign 1 ortak sayaçtır: Variable ve 'GecenSayisi + 1'!" }
+          ],
+          keyText: "BÖLÜM 1 CEVAP ANAHTARI:\n- Decide 1: 2-way by Condition | NQ(Pasaport.Queue) < 10\n- Decide 2: 2-way by Chance    | Percent True = 88\n- Decide 3: 2-way by Condition | NQ(Kapi1.Queue) <= NQ(Kapi2.Queue)\n- Assign 1: Variable           | GecenSayisi = GecenSayisi + 1"
+        },
+        s2: {
+          title: "Bölüm 2 (40p) — Bilgisayar Teknik Servis (DISC + 2 Uzman + Ciro + Setup)",
+          desc: "Servise ortalama <strong>15 dakikada bir</strong> arızalı laptop gelir. Girişte <strong>%40 Yazılım (Tip 1)</strong>, <strong>%60 Donanım (Tip 2)</strong> etiketi atanır. Tip 1 ise Teknisyen (<strong>2 teknisyen</strong>) 10 ile 20 dk arası format atar; değilse Mühendis (<strong>3 mühendis</strong>) en az 25, genelde 40, en çok 65 dk tamir yapar. Tamir sonrası %70'i ücretli olup kasaya <strong>750 TL</strong> eklenerek çıkar, %30'u garanti kapsamında ücretsiz çıkar. Mesai <strong>9 saat</strong>, <strong>10 tekrar</strong>. Tüm kutuları ve Setup tablolarını doldur!",
+          check: {
+            minCreate: 1, minAssign: 2, minProcess: 2, minDecide: 2, minRecord: 0, minDispose: 1,
+            dists: ["expo", "unif", "tria"],
+            needRes: ["teknisyen", "muhendis"],
+            needHours: "9",
+            keyText: "BÖLÜM 2 CEVAP ANAHTARI:\n1) Create (LaptopGelis): EXPO(15) dk\n2) Assign (TipAta): Attribute, Tip=DISC(0.4, 1, 1.0, 2)\n3) Decide (YazilimMi?): 2-way by Condition, Tip == 1\n4) Process (Yazilim): Seize Delay Release, Resource=Teknisyen, UNIF(10,20) dk\n5) Process (Donanim): Seize Delay Release, Resource=Muhendis, TRIA(25,40,65) dk\n6) Decide (UcretliMi?): 2-way by Chance, True %70\n7) Assign (KasaArtir): Variable, Kasa=Kasa+750\n8) Dispose: Cikis\n- Resource Capacities: Teknisyen:2, Muhendis:3\n- Run Setup: Replications=10, Length=9 Hours, Base Time=Minutes"
+          }
+        },
+        s3: {
+          eqHtml: "<strong>Soru (30 Puan — İŞARET TUZAĞI!):</strong> &nbsp; 5x'' <strong>− 2x'</strong> + 4x = F &nbsp;&nbsp; (Giriş: <strong>Sine Wave</strong>, Çıkış: <strong>Scope</strong>)",
+          source: "Sine Wave", sink: "Scope", intCount: 2, mainGain: "1/5", sumSigns: "++-", fbGains: ["2", "4"],
+          isoTokens: ["1/5", "+2", "4"],
+          keyText: "BÖLÜM 3 CEVAP ANAHTARI (İŞARET TUZAĞI!):\n- Yalnız bırakma: 5x'' = F + 2x' - 4x  =>  x'' = (1/5) * (F + 2x' - 4x)\n- DİKKAT: -2x' karşıya +2x' olarak geçer! Bu yüzden Sum bloğu '+ + -' olmalı!\n- Source: Sine Wave | Sink: Scope | Integrator: 2 | Ana Gain: 1/5 | Geri besleme: 2 (x' -> + ucu) ve 4 (x -> - ucu)"
+        }
+      },
+
+      C: {
+        name: "Deneme C — Sert Final (Sınırlı Döngü + SLA + 3. Türev)",
+        s1: {
+          title: "Bölüm 1 (30p) — En Fazla 2 Kez Tamir + 20 dk SLA Cezası (4 Kutu)",
+          desc: "Hatta gelen her ürünün geliş saati kaydedilir. Testte bozuk çıkan ürünler <strong>en fazla 2 kez</strong> tamir edilebilir (her tamirde <code>Deneme</code> 1 artar, 2'den azsa tamire döner, yoksa Hurda!). Sağlam çıkan ürün içeride <strong>20 dakikadan fazla</strong> kaldıysa şirkete 200 TL ceza yazılır. <strong>Görev:</strong> 4 kritik kutuyu doldurunuz.",
+          diagramBoxes: [
+            { t: "Create", n: "Urun", s: "EXPO(6)", c: "#38bdf8" },
+            { t: "Assign", n: "Assign 1 ?", s: "Geliş", c: "#a78bfa", hl: true },
+            { t: "Process", n: "Tamir/Test", s: "TRIA(5,8,14)", c: "#fbbf24" },
+            { t: "Assign", n: "Assign 2 ?", s: "Deneme+1", c: "#a78bfa", hl: true },
+            { t: "Decide", n: "Decide 1 ?", s: "Hak<2", c: "#f472b6", hl: true },
+            { t: "Decide", n: "Decide 2 ?", s: "SLA>20", c: "#f472b6", hl: true },
+            { t: "Dispose", n: "Cikis", s: "Bitir", c: "#34d399" }
+          ],
+          fields: [
+            { id: "c1", label: "Assign 1 (Ürün geliş saati)", typeOpts: ["Attribute", "Variable"], ansType: "Attribute", namePh: "ör. Gelis", valPh: "ör. TNOW", mustTokens: ["tnow"], errTip: "Assign 1: Attribute + TNOW." },
+            { id: "c2", label: "Assign 2 (Bu ürünün deneme sayacı +1)", typeOpts: ["Attribute", "Variable"], ansType: "Attribute", namePh: "ör. Deneme", valPh: "ör. Deneme + 1", mustTokens: ["+", "1"], errTip: "Her ürünün kendi deneme hakkı vardır: Variable değil Attribute (Deneme = Deneme + 1)!" },
+            { id: "c3", label: "Decide 1 (En fazla 2 tamir kontrolü)", typeOpts: ["2-way by Condition", "2-way by Chance"], ansType: "2-way by Condition", namePh: "ör. HakVarMi", valPh: "ör. Deneme < 2", mustTokens: ["<", "2"], errTip: "Decide 1: 2-way by Condition ve 'Deneme < 2'!" },
+            { id: "c4", label: "Decide 2 (20 dk SLA aşım kontrolü)", typeOpts: ["2-way by Condition", "2-way by Chance"], ansType: "2-way by Condition", namePh: "ör. GeciktiMi", valPh: "ör. TNOW - Gelis > 20", mustTokens: ["tnow", "-", ">", "20"], errTip: "Decide 2: 2-way by Condition ve 'TNOW - Gelis > 20'!" }
+          ],
+          keyText: "BÖLÜM 1 CEVAP ANAHTARI:\n- Assign 1: Attribute | Gelis = TNOW\n- Assign 2: Attribute | Deneme = Deneme + 1 (Variable YAPMA, her ürüne özel!)\n- Decide 1: 2-way by Condition | Deneme < 2\n- Decide 2: 2-way by Condition | TNOW - Gelis > 20"
+        },
+        s2: {
+          title: "Bölüm 2 (40p) — Çift Girişli Acil Servis + 3 Aşamalı Ameliyat + Setup",
+          desc: "Hastaneye <strong>2 ayrı kapıdan</strong> hasta gelir: Ambulansla ortalama 30 dk'da bir (<code>Tip=1</code>), yürüyerek ortalama 8 dk'da bir (<code>Tip=2</code>). İkisi de ortak <strong>Triyaj</strong> odasında (<strong>2 hemşire</strong>, 2 ile 5 dk arası) değerlendirilir. Tip 1 (ambulans) hastaları <strong>Ameliyat Ekibi</strong>'ne (<strong>2 ekip</strong>) gider: Ekip hastayı tutar (<code>Seize Delay</code>, sabit 10 dk hazırlık), ameliyat eder (<code>Delay</code>, ortalama 60 dk, ss 10 dk), teslim edip bırakır (<code>Delay Release</code>, sabit 10 dk) ve çıkar. Yürüyenler (Tip 2) direkt taburcu çıkar. Mesai <strong>24 saat</strong>, <strong>10 tekrar</strong>.",
+          check: {
+            minCreate: 2, minAssign: 2, minProcess: 4, minDecide: 1, minRecord: 0, minDispose: 2,
+            dists: ["expo", "unif", "constant", "norm"],
+            needRes: ["hemsire", "ekip"],
+            needHours: "24",
+            keyText: "BÖLÜM 2 CEVAP ANAHTARI:\n1) Create 1 (Ambulans): EXPO(30) dk -> Assign 1 (Attribute: Tip=1)\n2) Create 2 (Yuruyen): EXPO(8) dk -> Assign 2 (Attribute: Tip=2)\n3) Process (Triyaj): Seize Delay Release, Resource=Hemsire, UNIF(2,5) dk\n4) Decide (AmbulansMi?): 2-way by Condition, Tip == 1 (False -> Taburcu Dispose)\n5) Process (Hazirlik): Seize Delay, Resource=AmeliyatEkibi, Constant(10) dk\n6) Process (Ameliyat): Delay (Resource BOŞ!), NORM(60,10) dk\n7) Process (Teslim): Delay Release, Resource=AmeliyatEkibi, Constant(10) dk -> Yatis Dispose\n- Resource Capacities: Hemsire:2, AmeliyatEkibi:2\n- Run Setup: Replications=10, Length=24 Hours, Base Time=Minutes"
+          }
+        },
+        s3: {
+          eqHtml: "<strong>Soru (30 Puan — 3. TÜREV!):</strong> &nbsp; 2x''' + 3x'' + 5x' + 4x = F &nbsp;&nbsp; (Giriş: <strong>Step</strong>, Çıkış: <strong>Scope</strong>)",
+          source: "Step", sink: "Scope", intCount: 3, mainGain: "1/2", sumSigns: "+---", fbGains: ["3", "5", "4"],
+          isoTokens: ["1/2", "3", "5", "4"],
+          keyText: "BÖLÜM 3 CEVAP ANAHTARI (3. TÜREV):\n- Yalnız bırakma: x''' = (1/2) * (F - 3x'' - 5x' - 4x)\n- Source: Step | Sink: Scope | Integrator (1/s) sayısı: 3\n- Ana Gain: 1/2 | Sum işaretleri: + - - - | Geri besleme Gain'leri: 3 (x''), 5 (x'), 4 (x)"
+        }
+      }
+    };
+
+    let currentKey = "A";
+    let userModules = [];
+    let modUid = 1;
+    let timerSec = 3600;
+    let timerHandle = null;
+
+    const examSelect = document.getElementById("examSelect");
+    const timerPill = document.getElementById("timerPill");
+    const startTimerBtn = document.getElementById("startTimerBtn");
+    const resultCard = document.getElementById("resultCard");
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    function stopTimer() {
+      if (timerHandle) clearInterval(timerHandle);
+      timerHandle = null;
+      startTimerBtn.textContent = "▶ Süreyi Başlat";
+    }
+
+    function renderTimer() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, "0");
+      const s = String(timerSec % 60).padStart(2, "0");
+      timerPill.textContent = `⏱ ${m}:${s}`;
+    }
+
+    startTimerBtn.addEventListener("click", () => {
+      if (timerHandle) { stopTimer(); return; }
+      startTimerBtn.textContent = "⏸ Duraklat";
+      timerHandle = setInterval(() => {
+        if (timerSec > 0) { timerSec--; renderTimer(); }
+        else { stopTimer(); alert("Süre doldu! Sınavı Bitir & Puanla butonuna bas."); }
+      }, 1000);
+    });
+
+    function loadExam(key) {
+      currentKey = key;
+      const ex = EXAMS[key];
+      stopTimer();
+      timerSec = 3600;
+      renderTimer();
+      resultCard.classList.add("hidden");
+      document.getElementById("simPreviewWrap").classList.add("hidden");
+
+      // Bölüm 1
+      document.getElementById("s1Title").textContent = ex.s1.title;
+      document.getElementById("s1Desc").innerHTML = ex.s1.desc;
+
+      // Mini SVG şema
+      const bw = 96, gap = 16;
+      const totalW = ex.s1.diagramBoxes.length * (bw + gap) + 12;
+      let svg = `<svg viewBox="0 0 ${totalW} 68" class="w-full min-w-[680px] h-auto">`;
+      svg += `<defs><marker id="ea" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#64748b"/></marker></defs>`;
+      ex.s1.diagramBoxes.forEach((b, i) => {
+        const x = 8 + i * (bw + gap);
+        if (i < ex.s1.diagramBoxes.length - 1) {
+          svg += `<line x1="${x + bw}" y1="34" x2="${x + bw + gap - 2}" y2="34" stroke="#64748b" stroke-width="1.8" marker-end="url(#ea)"/>`;
+        }
+        const strokeW = b.hl ? "2.6" : "1.8";
+        const fill = b.hl ? "rgba(245,158,11,0.14)" : "#1e293b";
+        svg += `<rect x="${x}" y="12" width="${bw}" height="44" rx="6" fill="${fill}" stroke="${b.hl ? "#f59e0b" : b.c}" stroke-width="${strokeW}"/>`;
+        svg += `<text x="${x + bw / 2}" y="30" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="700">${esc(b.n)}</text>`;
+        svg += `<text x="${x + bw / 2}" y="45" text-anchor="middle" fill="${b.hl ? "#fbbf24" : "#94a3b8"}" font-size="9" font-weight="${b.hl ? "800" : "400"}">${esc(b.s)}</text>`;
+      });
+      svg += `</svg>`;
+      document.getElementById("s1Diagram").innerHTML = svg;
+
+      document.getElementById("s1Inputs").innerHTML = ex.s1.fields.map(f => `
+        <div class="rounded-lg bg-slate-950 border border-slate-700 p-3 space-y-2">
+          <div class="text-xs font-bold text-amber-300">${esc(f.label)}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Type</label>
+              <select id="f1_type_${f.id}" class="w-full text-xs">
+                <option value="">-- Seç --</option>
+                ${f.typeOpts.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Name</label>
+              <input id="f1_name_${f.id}" type="text" class="w-full text-xs" placeholder="${esc(f.namePh)}" />
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">New Value / Koşul</label>
+              <input id="f1_val_${f.id}" type="text" class="w-full text-xs font-mono" placeholder="${esc(f.valPh)}" />
+            </div>
+          </div>
+        </div>
+      `).join("");
+
+      // Bölüm 2
+      document.getElementById("s2Title").textContent = ex.s2.title;
+      document.getElementById("s2Desc").innerHTML = ex.s2.desc;
+      userModules = [];
+      modUid = 1;
+      document.getElementById("s2ResCap").value = "";
+      document.getElementById("s2RepCount").value = "";
+      document.getElementById("s2RepLen").value = "";
+      document.getElementById("s2BaseTime").value = "Minutes";
+      renderUserModules();
+
+      // Bölüm 3
+      document.getElementById("s3Desc").innerHTML = ex.s3.eqHtml;
+      document.getElementById("simIso").value = "";
+      document.getElementById("simSource").value = "";
+      document.getElementById("simSink").value = "";
+      document.getElementById("simIntCount").value = "";
+      document.getElementById("simMainGain").value = "";
+      document.getElementById("simSumSigns").value = "";
+      document.getElementById("simFbGains").value = "";
+    }
+
+    function renderUserModules() {
+      const host = document.getElementById("s2Modules");
+      const empty = document.getElementById("s2Empty");
+      empty.style.display = userModules.length === 0 ? "block" : "none";
+      const colors = { Create: "#38bdf8", Assign: "#a78bfa", Process: "#fbbf24", Decide: "#f472b6", Record: "#2dd4bf", Dispose: "#34d399" };
+
+      host.innerHTML = userModules.map((m, idx) => {
+        let midFields = "";
+        if (m.type === "Create") {
+          midFields = `
+            <input data-id="${m.id}" data-k="dist" value="${esc(m.dist)}" placeholder="EXPO(6) dk" class="text-xs font-mono" />`;
+        } else if (m.type === "Assign") {
+          midFields = `
+            <select data-id="${m.id}" data-k="sub" class="text-xs">
+              <option value="Attribute" ${m.sub === "Attribute" ? "selected" : ""}>Attribute</option>
+              <option value="Variable" ${m.sub === "Variable" ? "selected" : ""}>Variable</option>
+            </select>
+            <input data-id="${m.id}" data-k="dist" value="${esc(m.dist)}" placeholder="Gelis=TNOW / Kasa=Kasa+500" class="text-xs font-mono flex-1" />`;
+        } else if (m.type === "Process") {
+          midFields = `
+            <select data-id="${m.id}" data-k="sub" class="text-xs">
+              <option value="Seize Delay Release" ${m.sub === "Seize Delay Release" ? "selected" : ""}>Seize Delay Release</option>
+              <option value="Seize Delay" ${m.sub === "Seize Delay" ? "selected" : ""}>Seize Delay</option>
+              <option value="Delay" ${m.sub === "Delay" ? "selected" : ""}>Delay (Kaynaksız)</option>
+              <option value="Delay Release" ${m.sub === "Delay Release" ? "selected" : ""}>Delay Release</option>
+            </select>
+            <input data-id="${m.id}" data-k="res" value="${esc(m.res)}" placeholder="Resource (ör. Katip)" class="text-xs w-32" ${m.sub === "Delay" ? "disabled style='opacity:0.4'" : ""} />
+            <input data-id="${m.id}" data-k="dist" value="${esc(m.dist)}" placeholder="TRIA(4,7,12) dk" class="text-xs font-mono w-36" />`;
+        } else if (m.type === "Decide") {
+          midFields = `
+            <select data-id="${m.id}" data-k="sub" class="text-xs">
+              <option value="2-way by Chance" ${m.sub === "2-way by Chance" ? "selected" : ""}>2-way by Chance</option>
+              <option value="2-way by Condition" ${m.sub === "2-way by Condition" ? "selected" : ""}>2-way by Condition</option>
+            </select>
+            <input data-id="${m.id}" data-k="dist" value="${esc(m.dist)}" placeholder="%85 veya Tip == 1" class="text-xs font-mono flex-1" />`;
+        } else if (m.type === "Record") {
+          midFields = `
+            <select data-id="${m.id}" data-k="sub" class="text-xs">
+              <option value="Time Interval" ${m.sub === "Time Interval" ? "selected" : ""}>Time Interval</option>
+              <option value="Count" ${m.sub === "Count" ? "selected" : ""}>Count</option>
+              <option value="Time Between" ${m.sub === "Time Between" ? "selected" : ""}>Time Between</option>
+            </select>
+            <input data-id="${m.id}" data-k="dist" value="${esc(m.dist)}" placeholder="Attribute: Gelis" class="text-xs font-mono flex-1" />`;
+        } else {
+          midFields = `<span class="text-xs text-slate-400">Sistemden Çıkış (Dispose)</span>`;
+        }
+
+        return `
+          <div class="rounded-lg bg-slate-950 border border-slate-700 p-2.5 flex flex-wrap items-center gap-2">
+            <span class="font-mono text-[11px] font-extrabold px-2 py-0.5 rounded" style="background:${colors[m.type]}22;color:${colors[m.type]};border:1px solid ${colors[m.type]}66;">${idx + 1}. ${m.type}</span>
+            <input data-id="${m.id}" data-k="name" value="${esc(m.name)}" placeholder="Kutu Adı" class="text-xs w-32 font-semibold" />
+            ${midFields}
+            ${m.type !== "Dispose" ? `<input data-id="${m.id}" data-k="next" value="${esc(m.next)}" placeholder="→ Sonraki kutu(lar)" class="text-xs w-36" />` : ""}
+            <button type="button" data-del="${m.id}" class="no-print ml-auto px-2 py-1 rounded text-xs text-rose-400 border border-rose-500/40 hover:bg-rose-500/10">Sil</button>
+          </div>`;
+      }).join("");
+
+      host.querySelectorAll("input, select").forEach(el => {
+        el.addEventListener("input", () => {
+          const item = userModules.find(x => x.id === Number(el.dataset.id));
+          if (!item) return;
+          item[el.dataset.k] = el.value;
+          if (el.dataset.k === "sub" && item.type === "Process") renderUserModules();
+        });
+      });
+      host.querySelectorAll("[data-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          userModules = userModules.filter(x => x.id !== Number(btn.dataset.del));
+          renderUserModules();
+        });
+      });
+    }
+
+    document.querySelectorAll(".addModBtn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const type = btn.dataset.add;
+        const defSub = type === "Assign" ? "Attribute" : (type === "Process" ? "Seize Delay Release" : (type === "Decide" ? "2-way by Chance" : (type === "Record" ? "Time Interval" : "")));
+        userModules.push({ id: modUid++, type, name: "", sub: defSub, res: "", dist: "", next: "" });
+        renderUserModules();
+      });
+    });
+
+    function buildSimulinkSvg(s3) {
+      const n = s3.intCount;
+      const w = n === 3 ? 860 : 760;
+      const h = n === 3 ? 295 : 245;
+      const signs = s3.sumSigns.split("");
+      let svg = `<svg viewBox="0 0 ${w} ${h}" class="w-full min-w-[640px] h-auto">`;
+      svg += `<defs><marker id="sa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#f1f5f9"/></marker></defs>`;
+      // Source
+      svg += `<rect x="18" y="34" width="76" height="46" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>`;
+      svg += `<text x="56" y="61" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">${esc(s3.source)}</text>`;
+      svg += `<line x1="94" y1="57" x2="148" y2="57" stroke="#f1f5f9" stroke-width="2" marker-end="url(#sa)"/>`;
+      // Sum
+      svg += `<circle cx="176" cy="57" r="24" fill="#0f172a" stroke="#f1f5f9" stroke-width="2"/>`;
+      svg += `<text x="176" y="61" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="800">${esc(s3.sumSigns)}</text>`;
+      svg += `<line x1="200" y1="57" x2="246" y2="57" stroke="#f1f5f9" stroke-width="2" marker-end="url(#sa)"/>`;
+      // Main Gain
+      svg += `<polygon points="250,32 308,57 250,82" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>`;
+      svg += `<text x="272" y="62" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="800">${esc(s3.mainGain)}</text>`;
+
+      // Integrators
+      let curX = 308;
+      const tapXs = [];
+      for (let i = 0; i < n; i++) {
+        const ix = curX + 46;
+        svg += `<line x1="${curX}" y1="57" x2="${ix - 4}" y2="57" stroke="#f1f5f9" stroke-width="2" marker-end="url(#sa)"/>`;
+        svg += `<rect x="${ix}" y="34" width="64" height="46" rx="5" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>`;
+        svg += `<text x="${ix + 32}" y="62" text-anchor="middle" fill="#f1f5f9" font-size="14" font-weight="800">1/s</text>`;
+        curX = ix + 64;
+        tapXs.push(curX + 24);
+      }
+      // Scope
+      const sx = curX + 46;
+      svg += `<line x1="${curX}" y1="57" x2="${sx - 4}" y2="57" stroke="#f1f5f9" stroke-width="2" marker-end="url(#sa)"/>`;
+      svg += `<rect x="${sx}" y="34" width="68" height="46" rx="5" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>`;
+      svg += `<text x="${sx + 34}" y="61" text-anchor="middle" fill="#4ade80" font-size="12" font-weight="700">${esc(s3.sink)}</text>`;
+
+      // Feedback loops
+      const fbCols = ["#fbbf24", "#f472b6", "#34d399"];
+      s3.fbGains.forEach((g, idx) => {
+        const tx = tapXs[idx];
+        const y = 135 + idx * 65;
+        const col = fbCols[idx % fbCols.length];
+        const sumX = 188 - idx * 12;
+        const sign = signs[idx + 1] || "-";
+        svg += `<circle cx="${tx}" cy="57" r="3.5" fill="${col}"/>`;
+        svg += `<path d="M ${tx} 57 L ${tx} ${y} L 415 ${y}" fill="none" stroke="${col}" stroke-width="1.9" marker-end="url(#sa)"/>`;
+        svg += `<polygon points="410,${y - 20} 355,${y} 410,${y + 20}" fill="#0f172a" stroke="${col}" stroke-width="2"/>`;
+        svg += `<text x="392" y="${y + 4}" text-anchor="middle" fill="${col}" font-size="12" font-weight="800">${esc(g)}</text>`;
+        svg += `<path d="M 355 ${y} L ${sumX} ${y} L ${sumX} 85" fill="none" stroke="${col}" stroke-width="1.9" marker-end="url(#sa)"/>`;
+        svg += `<text x="${sumX - 8}" y="${y - 6}" fill="${col}" font-size="11" font-weight="800">(${sign})</text>`;
+      });
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    // =====================================================
+    // SERT HOCA PUANLAMA MOTORU (0 - 100)
+    // =====================================================
+    document.getElementById("gradeBtn").addEventListener("click", () => {
+      stopTimer();
+      const ex = EXAMS[currentKey];
+      const fb = [];
+
+      // --- BÖLÜM 1 (30p) ---
+      let p1 = 0;
+      const perField = 30 / ex.s1.fields.length;
+      ex.s1.fields.forEach(f => {
+        const typ = document.getElementById(`f1_type_${f.id}`).value.trim();
+        const val = document.getElementById(`f1_val_${f.id}`).value.trim().toLowerCase().replace(/\s+/g, "");
+        let ok = typ === f.ansType;
+        f.mustTokens.forEach(tok => { if (!val.includes(tok)) ok = false; });
+        if (ok) {
+          p1 += perField;
+          fb.push(`<div class="text-emerald-300">✓ <strong>[Bölüm 1 — ${esc(f.label)}]</strong> Tam doğru (+${perField.toFixed(1)}p).</div>`);
+        } else {
+          fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 1 — ${esc(f.label)}]</strong> Hatalı! ${esc(f.errTip)}</div>`);
+        }
+      });
+      p1 = Math.round(p1);
+
+      // --- BÖLÜM 2 (40p) ---
+      let p2 = 0;
+      const c2 = ex.s2.check;
+      const cnt = t => userModules.filter(m => m.type === t).length;
+      const allDist = userModules.map(m => (m.dist || "").toLowerCase()).join(" ");
+      const resCap = document.getElementById("s2ResCap").value.trim().toLowerCase();
+      const repCount = document.getElementById("s2RepCount").value.trim();
+      const repLen = document.getElementById("s2RepLen").value.trim().toLowerCase();
+
+      // 1) Modül sayıları (16p)
+      const modChecks = [
+        ["Create", c2.minCreate], ["Assign", c2.minAssign], ["Process", c2.minProcess],
+        ["Decide", c2.minDecide], ["Record", c2.minRecord], ["Dispose", c2.minDispose]
+      ].filter(x => x[1] > 0);
+      let modOk = 0;
+      modChecks.forEach(([t, need]) => {
+        if (cnt(t) >= need) modOk++;
+        else fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 2]</strong> En az ${need} adet <strong>${t}</strong> olmalı (sende ${cnt(t)}).</div>`);
+      });
+      const modPts = Math.round((modOk / modChecks.length) * 16);
+      p2 += modPts;
+      if (modOk === modChecks.length) fb.push(`<div class="text-emerald-300">✓ <strong>[Bölüm 2 — Modül İskeleti]</strong> Tüm gerekli modüller eklenmiş (+16p).</div>`);
+
+      // 2) Dağılımlar & Duplicate isim kontrolü (8p)
+      let distOk = 0;
+      c2.dists.forEach(d => { if (allDist.includes(d)) distOk++; });
+      const distPts = Math.round((distOk / c2.dists.length) * 6);
+      p2 += distPts;
+      if (distOk < c2.dists.length) fb.push(`<div class="text-amber-300">⚠ <strong>[Bölüm 2 — Dağılımlar]</strong> Bazı dağılımlar eksik (${c2.dists.join(", ").toUpperCase()}).</div>`);
+      else fb.push(`<div class="text-emerald-300">✓ <strong>[Bölüm 2 — Dağılımlar]</strong> Sorudaki tüm dağılımlar yazılmış (+6p).</div>`);
+
+      const names = userModules.map(m => (m.name || "").trim().toLowerCase()).filter(Boolean);
+      const hasDup = new Set(names).size !== names.length;
+      if (!hasDup && names.length >= userModules.length && userModules.length > 0) {
+        p2 += 2;
+      } else {
+        fb.push(`<div class="text-amber-300">⚠ <strong>[Bölüm 2 — İsim Kuralı]</strong> Boş veya birbirinin aynı kutu adları var! Gerçek Arena'da her kutu benzersiz ad almalı (-2p).</div>`);
+      }
+
+      // 3) Resource Kapasite Tablosu (8p)
+      const resOk = resCap.length >= 3 && c2.needRes.every(r => resCap.includes(r));
+      if (resOk) {
+        p2 += 8;
+        fb.push(`<div class="text-emerald-300">✓ <strong>[Bölüm 2 — Resource Kapasite]</strong> Çalışan kapasiteleri eksiksiz (+8p).</div>`);
+      } else {
+        fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 2 — Resource Kapasite]</strong> Eksik! Kapasite tablosuna mutlaka <strong>${c2.needRes.join(", ")}</strong> sayılarını yaz (-8p).</div>`);
+      }
+
+      // 4) Run Setup (8p)
+      if (repCount && repLen.includes(c2.needHours)) {
+        p2 += 8;
+        fb.push(`<div class="text-emerald-300">✓ <strong>[Bölüm 2 — Run Setup]</strong> Tekrar sayısı ve ${c2.needHours} saatlik süre doğru (+8p).</div>`);
+      } else {
+        fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 2 — Run Setup]</strong> Eksik veya yanlış süre! Replications ve <strong>${c2.needHours} Hours</strong> girilmeli (-8p).</div>`);
+      }
+
+      // --- BÖLÜM 3 (30p): SIMULINK ---
+      let p3 = 0;
+      const s3 = ex.s3;
+      const uIso = document.getElementById("simIso").value.toLowerCase().replace(/\s+/g, "");
+      const uSrc = document.getElementById("simSource").value;
+      const uSnk = document.getElementById("simSink").value;
+      const uInt = parseInt(document.getElementById("simIntCount").value, 10);
+      const uGain = document.getElementById("simMainGain").value.replace(/\s+/g, "");
+      const uSigns = document.getElementById("simSumSigns").value.replace(/\s+/g, "");
+      const uFb = document.getElementById("simFbGains").value.replace(/\s+/g, "");
+
+      if (s3.isoTokens.every(t => uIso.includes(t))) { p3 += 5; fb.push(`<div class="text-emerald-300">✓ <strong>[Bölüm 3 — Denklem Yalnız Bırakma]</strong> Doğru (+5p).</div>`); }
+      else fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 3 — Denklem]</strong> En yüksek türev yalnız bırakılırken katsayı/işaret hatası (-5p).</div>`);
+
+      if (uSrc === s3.source && uSnk === s3.sink) { p3 += 5; fb.push(`<div class="text-emerald-300">✓ <strong>[Bölüm 3 — Giriş/Çıkış]</strong> ${s3.source} &amp; ${s3.sink} doğru (+5p).</div>`); }
+      else fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 3 — Giriş/Çıkış]</strong> Giriş=${s3.source}, Çıkış=${s3.sink} olmalı (-5p).</div>`);
+
+      if (uInt === s3.intCount) { p3 += 5; }
+      else fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 3 — Integrator]</strong> ${s3.intCount}. mertebe denklem için <strong>${s3.intCount}</strong> adet 1/s gerekir (-5p).</div>`);
+
+      if (uGain === s3.mainGain) { p3 += 5; }
+      else fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 3 — Ana Gain]</strong> Baş katsayı <strong>${s3.mainGain}</strong> olmalı (-5p).</div>`);
+
+      if (uSigns === s3.sumSigns) { p3 += 5; }
+      else fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 3 — Sum İşaretleri]</strong> İşaretler <strong>${s3.sumSigns.split("").join(" ")}</strong> olmalı! (-5p).</div>`);
+
+      if (s3.fbGains.every(g => uFb.includes(g))) { p3 += 5; }
+      else fb.push(`<div class="text-rose-300">✗ <strong>[Bölüm 3 — Geri Besleme Gain]</strong> Katsayılar <strong>${s3.fbGains.join(", ")}</strong> olmalı (-5p).</div>`);
+
+      const total = Math.min(100, p1 + p2 + p3);
+      const letter = total >= 90 ? "AA" : total >= 85 ? "BA" : total >= 80 ? "BB" : total >= 70 ? "CB" : total >= 60 ? "CC" : "FF (KALDI)";
+      const gradeEl = document.getElementById("finalGradeLine");
+      gradeEl.textContent = `${total} / 100 — ${letter}`;
+      gradeEl.style.color = total >= 80 ? "#4ade80" : (total >= 60 ? "#fbbf24" : "#f87171");
+
+      document.getElementById("p1Badge").textContent = `Bölüm 1: ${p1}/30`;
+      document.getElementById("p2Badge").textContent = `Bölüm 2: ${p2}/40`;
+      document.getElementById("p3Badge").textContent = `Bölüm 3: ${p3}/30`;
+      document.getElementById("feedbackBody").innerHTML = fb.join("");
+      document.getElementById("answerKeyBox").textContent = `${ex.s1.keyText}\n\n${ex.s2.check.keyText}\n\n${ex.s3.keyText}`;
+      resultCard.classList.remove("hidden");
+
+      document.getElementById("simSvgHost").innerHTML = buildSimulinkSvg(s3);
+      document.getElementById("simPreviewWrap").classList.remove("hidden");
+      resultCard.scrollIntoView({ behavior: "smooth" });
+    });
+
+    examSelect.addEventListener("change", e => loadExam(e.target.value));
+    document.getElementById("resetBtn").addEventListener("click", () => loadExam(currentKey));
+    loadExam("A");
+  </script>
+</body>
+</html>
